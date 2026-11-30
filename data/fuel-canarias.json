@@ -2,16 +2,16 @@
   "fuel": "Gasolina 95",
   "area": "Canarias (Las Palmas + Santa Cruz de Tenerife)",
   "source": "Ministerio para la Transición Ecológica - Geoportal de gasolineras",
-  "updated": "2026-11-29T15:28:22Z",
-  "price": 1.456,
-  "stations": 497,
+  "updated": "2026-11-30T19:01:27Z",
+  "price": 1.457,
+  "stations": 498,
   "provinces": {
     "laspalmas": {
-      "price": 1.425,
-      "stations": 255
+      "price": 1.426,
+      "stations": 256
     },
     "tenerife": {
-      "price": 1.487,
+      "price": 1.489,
       "stations": 242
     }
   },
@@ -375,6 +375,10 @@
     {
       "date": "2026-11-29",
       "price": 1.456
+    },
+    {
+      "date": "2026-11-30",
+      "price": 1.457
     }
   ]
 }
