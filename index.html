@@ -1899,11 +1899,11 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
           <div class="hg-photo"></div>
           <div class="hg-clock" id="homeClock"><b></b><span></span></div>
           <div class="info-card-small hg-a">
-            <div class="hga-head"><div class="info-label">Ahorro vs gasolina</div><span class="hga-pill" id="svPct"></span></div>
+            <div class="hga-head"><div class="info-label">Ahorro gasolina</div><span class="hga-pill" id="svPct"></span></div>
             <div class="info-value" data-save="value">—</div>
             <div class="hga-grid">
               <div class="hga-c gas"><div><span>Gasolina</span><b id="svGas">—</b></div></div>
-              <div class="hga-c ele"><div><span>Electricidad</span><b id="svElec">—</b></div></div>
+              <div class="hga-c ele"><div><span>Pagado real</span><b id="svElec">—</b></div></div>
               <div class="hga-c dep"><div><span>Depósitos</span><b id="svTank">—</b></div></div>
               <div class="hga-c kmg"><div><span>Km con la luz</span><b id="svKm">—</b></div></div>
             </div>
@@ -2500,7 +2500,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202611271203';   // AAAAMMDDHHMM
+const APP_VERSION = '202612010745';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3177,7 +3177,12 @@ function freezeFuelPrices(){
 // Ahorro de una sola carga: kWh -> km equivalentes -> gasolina que habrían gastado, frente a lo que costó la carga.
 // Valores de los ajustes que se guardan con cada carga al registrarla.
 function chargeFrozenValues(){
-  return { cons: savingsConsumption(), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15 };
+  return { cons: savingsConsumption(), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: HOME_RATE };
+}
+// Ahorro por cargar gratis en el trabajo: lo que esa carga habría costado en casa (kWh × tarifa de casa guardada con la carga).
+function chargeWorkSaving(ch){
+  if(ch.location !== 'Trabajo' || chargeCostOf(ch) > 0) return 0;
+  return kwhOf(ch) * (Number(ch.homeRate) > 0 ? Number(ch.homeRate) : HOME_RATE);
 }
 function chargeSavingParts(ch, cons, refL, rate){
   // Cada carga conserva el consumo, el consumo del León y la tarifa de cuando se registró: cambiar los ajustes o añadir cargas no reescribe el pasado.
@@ -3199,14 +3204,15 @@ function computeSavings(){
   const auto = !!(fuelAuto && Number(fuelAuto.price) > 0);
   const price = currentFuelPrice();
   const rate = Number(c.electricRate) || 0.15;
-  let gas = 0, elec = 0, kmEq = 0, kwhTotal = 0, refKm = 0, fuelEst = 0;
+  let gas = 0, elec = 0, work = 0, kmEq = 0, kwhTotal = 0, refKm = 0, fuelEst = 0;
   state.charges.forEach(ch=>{
+    work += chargeWorkSaving(ch);
     const r = chargeSavingParts(ch, cons, refL, rate);
     if(!r) return;
     kmEq += r.km; kwhTotal += r.kwh; gas += r.gas; elec += r.cost; refKm += r.refL * r.km; if(chargeFuelIsEst(ch)) fuelEst++;
   });
   // consumos medios reales de las cargas (cada una conserva los suyos), no los ajustes de ahora
-  return { gas, elec, saved: gas - elec, kmEq, kwhTotal, cons: kmEq > 0 ? kwhTotal / kmEq * 100 : cons, refL: kmEq > 0 ? refKm / kmEq : refL, fuelEst, price, auto, measured: consumptionSource() !== 'config', source: consumptionSource() };
+  return { gas, elec, work, saved: gas - elec, kmEq, kwhTotal, cons: kmEq > 0 ? kwhTotal / kmEq * 100 : cons, refL: kmEq > 0 ? refKm / kmEq : refL, fuelEst, price, auto, measured: consumptionSource() !== 'config', source: consumptionSource() };
 }
 function renderSavings(){
   const vals = document.querySelectorAll('[data-save="value"]');
@@ -3217,7 +3223,7 @@ function renderSavings(){
   const title = 'SEAT León FR 2018 125 CV (' + nf(r.refL, 1) + ' l/100 km) · gasolina 95 a ' + nf(r.price, 3) + ' €/l' + (r.auto ? ' (media Canarias' + (fuelAuto.updated ? ', ' + fuelAuto.updated.slice(0,10) : '') + ')' : ' (precio manual)')
     + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio de la gasolina es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
   vals.forEach(el=>{ el.textContent = has ? fmtEUR(r.saved) : '—'; el.style.color = r.saved < 0 ? 'var(--danger)' : 'var(--accent)'; });
-  document.querySelectorAll('[data-save="sub"]').forEach(el=>{ el.textContent = has ? 'Gasolina: ' + fmtEUR(r.gas) + ' - Electricidad: ' + fmtEUR(r.elec) : 'Gasolina: — - Electricidad: —'; el.title = title; });
+  document.querySelectorAll('[data-save="sub"]').forEach(el=>{ el.textContent = has ? 'Gasolina: ' + fmtEUR(r.gas) + ' - Pagado real: ' + fmtEUR(r.elec) : 'Gasolina: — - Pagado real: —'; el.title = title; });
   document.querySelectorAll('[data-save="price"]').forEach(el=>{ el.textContent = priceText; el.title = title; });
   { const q = id => document.getElementById(id); if(q('svGas')){
       q('svGas').textContent = has ? fmtEUR(r.gas) : '—'; q('svElec').textContent = has ? fmtEUR(r.elec) : '—';
@@ -3367,7 +3373,7 @@ function chargeView(c){
   const priceEst = price != null && !free && (kwhEst || costEst);   // coste 0 anotado (gratis) => 0 €/kWh exacto
   const pts = (c.socStart != null && c.socEnd != null) ? Number(c.socEnd) - Number(c.socStart) : null;
   return {
-    c, time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
+    c, work: chargeWorkSaving(c), time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
     soc: (c.socStart != null && c.socEnd != null) ? { a: Number(c.socStart), b: Number(c.socEnd) } : null,
     tips: {
       time: 'Estimada: no indicaste la hora; es la de cuando añadiste la carga',
@@ -3423,7 +3429,7 @@ function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
   return '<article class="chg-card' + (v.soc || inc ? '' : ' no-soc') + '">' +
     '<div class="chg-top">' + locIconHtml(c) + '<b class="chg-when">' + t.date + (v.time ? ' <span class="t">' + t.time + '</span>' : '') + '</b></div>' +
-    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? '' : t.cost) + '</div></div></div>' +
+    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? (v.work > 0 ? 'Ahorro trabajo ' + fmtEUR(v.work) : '') : t.cost) + '</div></div></div>' +
     '<div class="chg-bot"><span class="chg-chip">' + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + (v.free ? '<span class="chg-chip free">Gratis</span>' : '') + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
 }
 // Fila de la tabla (tablet horizontal y escritorio): columnas rotuladas, más fáciles de comparar.
@@ -3435,7 +3441,7 @@ function chargeRowHtml(v){
     '<td class="loc">' + locIconHtml(c) + '</td>' +
     '<td>' + ((car && actBarHtml(c)) || (v.soc ? chargeSocHtml(v) : '—')) + '</td>' +
     '<td class="num">' + kwh + '</td>' +
-    '<td class="num">' + (v.free ? '<span class="chg-chip free">Gratis</span>' : t.cost) + '</td>' +
+    '<td class="num">' + (v.free ? '<span class="chg-chip free">Gratis</span>' + (v.work > 0 ? '<small class="kmd">Ahorro trabajo ' + fmtEUR(v.work) + '</small>' : '') : t.cost) + '</td>' +
     '<td class="num">' + (c.km ? fmtNum(c.km) : '—') + (incompleteInfo(c) && incompleteInfo(c).km ? '<small class="kmd">+' + fmtNum(incompleteInfo(c).km) + ' km</small>' : '') + '</td>' +
     '<td class="num">' + chargeActionsHtml(c) + '</td></tr>';
 }
@@ -3476,10 +3482,11 @@ function renderChargesSummary(){
   const est = (txt, tip) => estSpan(txt, tip);
   const base = has ? 'León ' + nf(sv.refL, 1) + ' l/100 km · EVO ' + nf(sv.cons, 1) + ' kWh/100 km · gasolina ' + nf(effPrice, 3) + ' €/l' + (sv.fuelEst ? ' (estimada en ' + sv.fuelEst + (sv.fuelEst === 1 ? ' carga' : ' cargas') + ')' : '') + ' · tarifa ' + nf(effRate, 3) + ' €/kWh' : 'Registra cargas con kWh para calcular el ahorro';
   el.innerHTML =
-    '<div class="chg-save"><div class="chg-save-l"><div class="chg-lbl">Ahorro vs gasolina</div>' +
+    '<div class="chg-save"><div class="chg-save-l"><div class="chg-lbl">Ahorro gasolina</div>' +
       '<div class="chg-save-val"' + (has && sv.saved < 0 ? ' style="color:var(--danger)"' : '') + '>' + (has ? est(fmtEUR(sv.saved), 'Estimado: gasolina ' + fmtEUR(sv.gas) + ' − electricidad ' + fmtEUR(sv.elec)) : '—') + '</div></div>' +
       '<div class="chg-save-r"><div>Gasolina <b>' + (has ? est(fmtEUR(sv.gas), 'Estimado: km equivalentes (kWh ÷ consumo del EVO × 100) × consumo del León ÷ 100 × precio de la gasolina de cada día') : '—') + '</b></div>' +
-      '<div>Electricidad <b>' + (has ? (nCostEst ? est(fmtEUR(sv.elec), 'Incluye ' + nCostEst + (nCostEst === 1 ? ' carga sin coste anotado' : ' cargas sin coste anotado') + ', estimado con kWh × tarifa') : fmtEUR(sv.elec)) : '—') + '</b></div></div>' +
+      '<div>Pagado real <b>' + (has ? (nCostEst ? est(fmtEUR(sv.elec), 'Incluye ' + nCostEst + (nCostEst === 1 ? ' carga sin coste anotado' : ' cargas sin coste anotado') + ', estimado con kWh × tarifa') : fmtEUR(sv.elec)) : '—') + '</b></div>' +
+      '<div>Ahorro trabajo <b>' + (has ? est(fmtEUR(sv.work), 'Lo que habrías pagado en casa por las cargas gratis del trabajo: kWh × tarifa de casa de cada carga') : '—') + '</b></div></div>' +
       '<div class="chg-base">' + base + '</div></div>' +
     '<div class="chg-minis">' +
       '<div class="chg-mini"><div class="chg-lbl">Cargas</div><div class="chg-mini-val">' + state.charges.length + '</div></div>' +
