@@ -1192,7 +1192,11 @@ html[data-page="charges"] .topbar h1{visibility:hidden}
 .chg-chip{display:inline-block;background:var(--bg-2);border:1px solid var(--border-strong);color:var(--text-muted);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .chg-chip.free{background:var(--accent-soft);color:var(--accent)}
 .chg-table td.num .wk{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px}
-html.car .chg-table td.num .wk .chg-chip{font-size:15px;padding:2px 12px}
+html.car .chg-table td.num .wk .chg-chip{font-size:14px;padding:2px 12px}
+.chg-table td.num .wk>span:first-child{font-size:24px;font-weight:800;line-height:1;color:var(--text)}
+html.car .chg-table td.num .wk>span:first-child{font-size:34px}
+.chg-table td.num .wk .chg-chip.free,.chg-bot .chg-chip.free{font-size:11px;padding:1px 9px;opacity:.85}
+.chg-kwh-sub{font-size:20px;font-weight:800;color:var(--text);line-height:1.1}
 .chg-act{margin-left:auto;display:flex;gap:4px}
 .est{color:var(--est);text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
 .est:focus-visible{outline:2px solid var(--est);outline-offset:2px}
@@ -2502,7 +2506,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612011000';   // AAAAMMDDHHMM
+const APP_VERSION = '202612011030';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
