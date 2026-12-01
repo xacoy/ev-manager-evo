@@ -1908,13 +1908,13 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
           <div class="hg-photo"></div>
           <div class="hg-clock" id="homeClock"><b></b><span></span></div>
           <div class="info-card-small hg-a">
-            <div class="hga-head"><div class="info-label">Ahorro gasolina</div><span class="hga-pill" id="svPct"></span></div>
-            <div class="info-value" data-save="value">—</div>
+            <div class="hga-head"><div class="info-label">Resumen de gasto</div><span class="hga-pill" id="svPct"></span></div>
+            <div class="info-value" data-save="value" style="display:none">—</div>
             <div class="hga-grid">
               <div class="hga-c gas"><div><span>Gasolina</span><b id="svGas">—</b></div></div>
               <div class="hga-c wrk"><div><span>Electricidad</span><b id="svWork">—</b></div></div>
               <div class="hga-c ele"><div><span>Costo real</span><b id="svElec">—</b></div></div>
-              <div class="hga-c dep"><div><span>Depósitos</span><b id="svTank">—</b></div></div>
+              <div class="hga-c dep"><div><span>Ahorro vs gasolina</span><b id="svSave">—</b></div></div>
             </div>
             <div class="hga-hide"><div data-save="sub"></div><div data-save="price"></div></div>
           </div>
@@ -2509,7 +2509,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612010909';   // AAAAMMDDHHMM
+const APP_VERSION = '202612010917';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3236,8 +3236,7 @@ function renderSavings(){
   document.querySelectorAll('[data-save="price"]').forEach(el=>{ el.textContent = priceText; el.title = title; });
   { const q = id => document.getElementById(id); if(q('svGas')){
       q('svGas').textContent = has ? fmtEUR(r.gas) : '—'; q('svElec').textContent = has ? fmtEUR(r.elec) : '—';
-      const tanks = has ? r.saved / (50 * currentFuelPrice()) : null;
-      q('svTank').textContent = tanks != null && isFinite(tanks) ? nf(tanks, 1) : '—';
+      q('svSave').textContent = has ? fmtEUR(r.saved) : '—'; q('svSave').style.color = r.saved < 0 ? 'var(--danger)' : '';
       q('svWork').textContent = has ? fmtEUR(r.work) : '—';
       q('svPct').textContent = has && r.gas > 0 ? '−' + Math.round((1 - r.elec / r.gas) * 100) + ' %' : ''; } }
   document.querySelectorAll('[data-save="gas"]').forEach(el=>{ el.textContent = has ? fmtEUR(r.gas) : '—'; });
