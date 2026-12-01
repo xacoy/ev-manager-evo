@@ -1912,9 +1912,9 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
             <div class="info-value" data-save="value">—</div>
             <div class="hga-grid">
               <div class="hga-c gas"><div><span>Gasolina</span><b id="svGas">—</b></div></div>
-              <div class="hga-c ele"><div><span>Pagado real</span><b id="svElec">—</b></div></div>
+              <div class="hga-c wrk"><div><span>Electricidad</span><b id="svWork">—</b></div></div>
+              <div class="hga-c ele"><div><span>Costo real</span><b id="svElec">—</b></div></div>
               <div class="hga-c dep"><div><span>Depósitos</span><b id="svTank">—</b></div></div>
-              <div class="hga-c kmg"><div><span>Km con la luz</span><b id="svKm">—</b></div></div>
             </div>
             <div class="hga-hide"><div data-save="sub"></div><div data-save="price"></div></div>
           </div>
@@ -2509,7 +2509,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612010907';   // AAAAMMDDHHMM
+const APP_VERSION = '202612010909';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3238,7 +3238,7 @@ function renderSavings(){
       q('svGas').textContent = has ? fmtEUR(r.gas) : '—'; q('svElec').textContent = has ? fmtEUR(r.elec) : '—';
       const tanks = has ? r.saved / (50 * currentFuelPrice()) : null;
       q('svTank').textContent = tanks != null && isFinite(tanks) ? nf(tanks, 1) : '—';
-      q('svKm').textContent = has && r.kmEq > 0 ? fmtNum(Math.round(r.kmEq)) : '—';
+      q('svWork').textContent = has ? fmtEUR(r.work) : '—';
       q('svPct').textContent = has && r.gas > 0 ? '−' + Math.round((1 - r.elec / r.gas) * 100) + ' %' : ''; } }
   document.querySelectorAll('[data-save="gas"]').forEach(el=>{ el.textContent = has ? fmtEUR(r.gas) : '—'; });
   document.querySelectorAll('[data-save="elec"]').forEach(el=>{ el.textContent = has ? fmtEUR(r.elec) : '—'; });
