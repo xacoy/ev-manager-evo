@@ -2500,7 +2500,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612010745';   // AAAAMMDDHHMM
+const APP_VERSION = '202612010815';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3429,7 +3429,7 @@ function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
   return '<article class="chg-card' + (v.soc || inc ? '' : ' no-soc') + '">' +
     '<div class="chg-top">' + locIconHtml(c) + '<b class="chg-when">' + t.date + (v.time ? ' <span class="t">' + t.time + '</span>' : '') + '</b></div>' +
-    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? (v.work > 0 ? 'Ahorro trabajo ' + fmtEUR(v.work) : '') : t.cost) + '</div></div></div>' +
+    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? (v.work > 0 ? 'Ahorro ' + fmtEUR(v.work) : '') : t.cost) + '</div></div></div>' +
     '<div class="chg-bot"><span class="chg-chip">' + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + (v.free ? '<span class="chg-chip free">Gratis</span>' : '') + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
 }
 // Fila de la tabla (tablet horizontal y escritorio): columnas rotuladas, más fáciles de comparar.
@@ -3441,7 +3441,7 @@ function chargeRowHtml(v){
     '<td class="loc">' + locIconHtml(c) + '</td>' +
     '<td>' + ((car && actBarHtml(c)) || (v.soc ? chargeSocHtml(v) : '—')) + '</td>' +
     '<td class="num">' + kwh + '</td>' +
-    '<td class="num">' + (v.free ? '<span class="chg-chip free">Gratis</span>' + (v.work > 0 ? '<small class="kmd">Ahorro trabajo ' + fmtEUR(v.work) + '</small>' : '') : t.cost) + '</td>' +
+    '<td class="num">' + (v.free ? '<span class="chg-chip free">Gratis</span>' + (v.work > 0 ? '<small class="kmd">Ahorro ' + fmtEUR(v.work) + '</small>' : '') : t.cost) + '</td>' +
     '<td class="num">' + (c.km ? fmtNum(c.km) : '—') + (incompleteInfo(c) && incompleteInfo(c).km ? '<small class="kmd">+' + fmtNum(incompleteInfo(c).km) + ' km</small>' : '') + '</td>' +
     '<td class="num">' + chargeActionsHtml(c) + '</td></tr>';
 }
