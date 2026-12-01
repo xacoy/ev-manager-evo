@@ -1191,10 +1191,8 @@ html[data-page="charges"] .topbar h1{visibility:hidden}
 .chg-bot{display:flex;align-items:center;gap:8px}
 .chg-chip{display:inline-block;background:var(--bg-2);border:1px solid var(--border-strong);color:var(--text-muted);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .chg-chip.free{background:var(--accent-soft);color:var(--accent)}
-.chg-chip.gift{background:color-mix(in srgb,var(--accent-2) 16%,transparent);color:var(--accent-2);border-color:var(--accent-2)}
-.chg-table td.num .chg-chip+.chg-chip{margin-left:6px}
-html.car .chg-table td.num .wk{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px}
-html.car .chg-table td.num .wk .chg-chip+.chg-chip{margin-left:0;font-size:15px;padding:2px 12px}
+.chg-table td.num .wk{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px}
+html.car .chg-table td.num .wk .chg-chip{font-size:15px;padding:2px 12px}
 .chg-act{margin-left:auto;display:flex;gap:4px}
 .est{color:var(--est);text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
 .est:focus-visible{outline:2px solid var(--est);outline-offset:2px}
@@ -2504,7 +2502,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612010930';   // AAAAMMDDHHMM
+const APP_VERSION = '202612011000';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3429,18 +3427,17 @@ function chargeSocHtml(v){
 function chargeActionsHtml(c){
   return '<span class="chg-act"><button type="button" class="icon-action" onclick="editCharge(' + c.id + ')" aria-label="Editar carga"><span class="ico-def">' + ICONS.edit + '</span><svg class="ico-car" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button></span>';
 }
-// Carga gratis: «Gratis»; si es del trabajo, «lo que costaría en casa - lo que habría costado en gasolina».
+// Chip azul bajo el coste: gasolina que habría costado la carga; en las gratis del trabajo, antes lo que costaría en casa.
 function workChipHtml(v){
-  const free = '<span class="chg-chip gift">🎁 Gratis</span>';
-  if(!(v.work > 0)) return free;
-  return free + '<span class="chg-chip free">⚡ ' + fmtEUR(v.work) + ' - ⛽ ' + (v.gas != null ? fmtEUR(v.gas) : '—') + '</span>';
+  if(v.gas == null) return '';
+  return '<span class="chg-chip free">' + (v.free && v.work > 0 ? '⚡ ' + fmtEUR(v.work) + ' - ' : '') + '⛽ ' + fmtEUR(v.gas) + '</span>';
 }
 function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
   return '<article class="chg-card' + (v.soc || inc ? '' : ' no-soc') + '">' +
     '<div class="chg-top">' + locIconHtml(c) + '<b class="chg-when">' + t.date + (v.time ? ' <span class="t">' + t.time + '</span>' : '') + '</b></div>' +
-    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? '' : t.cost) + '</div></div></div>' +
-    '<div class="chg-bot"><span class="chg-chip">' + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + (v.free ? workChipHtml(v) : '') + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
+    '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + t.cost + '</div></div></div>' +
+    '<div class="chg-bot"><span class="chg-chip">' + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + workChipHtml(v) + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
 }
 // Fila de la tabla (tablet horizontal y escritorio): columnas rotuladas, más fáciles de comparar.
 function chargeRowHtml(v){
@@ -3451,7 +3448,7 @@ function chargeRowHtml(v){
     '<td class="loc">' + locIconHtml(c) + '</td>' +
     '<td>' + ((car && actBarHtml(c)) || (v.soc ? chargeSocHtml(v) : '—')) + '</td>' +
     '<td class="num">' + kwh + '</td>' +
-    '<td class="num">' + (v.free ? '<span class="wk">' + workChipHtml(v) + '</span>' : t.cost) + '</td>' +
+    '<td class="num">' + '<span class="wk"><span>' + t.cost + '</span>' + workChipHtml(v) + '</span></td>' +
     '<td class="num">' + (c.km ? fmtNum(c.km) : '—') + (incompleteInfo(c) && incompleteInfo(c).km ? '<small class="kmd">+' + fmtNum(incompleteInfo(c).km) + ' km</small>' : '') + '</td>' +
     '<td class="num">' + chargeActionsHtml(c) + '</td></tr>';
 }
