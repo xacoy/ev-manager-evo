@@ -1,6 +1,0 @@
-Agregar-UsuarioAGrupo.bat  -> doble clic. Pide usuario/contraseña de administrador en la consola
-                              y abre http://localhost:8081/ en el navegador.
-Agregar-UsuarioAGrupo.ps1  -> servidor local (igual que BuscadorUsuario_DA_V2.ps1).
-Agregar-UsuarioAGrupo.html -> interfaz web (los tres ficheros deben estar en la misma carpeta).
-
-Uso: escribir el grupo (ej. PRN_0100000064_N) y uno o varios UID -> Comprobar -> Agregar.
