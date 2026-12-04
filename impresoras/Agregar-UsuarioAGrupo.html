@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agregar usuario a grupo de impresoras</title>
+<style>
+    :root {
+        --azul: #3b82f6; --azul-suave: rgba(59,130,246,0.15);
+        --verde: #4ade80; --verde-suave: rgba(74,222,128,0.12);
+        --rojo: #f87171; --rojo-suave: rgba(248,113,113,0.12);
+        --ambar: #fbbf24; --ambar-suave: rgba(251,191,36,0.12);
+        --gris: #9ca3af; --gris-suave: rgba(156,163,175,0.15);
+        --borde: #2d2f36; --fondo: #16171b; --fondo-tarjeta: #1e2025;
+        --texto: #e5e7eb; --texto-tenue: #9198a1;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fondo); color: var(--texto); margin: 0; padding: 32px 16px; }
+    .contenedor { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px 0; color: #f9fafb; }
+    .subtitulo { color: var(--texto-tenue); font-size: 14px; margin: 0; }
+
+    .tarjeta-busqueda { background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+    label.campo { display: block; font-size: 12px; color: var(--texto-tenue); margin: 0 0 4px 2px; }
+    input[type="text"], textarea { width: 100%; padding: 10px 14px; font-family: inherit; font-size: 14px; background: #26282e; border: 1px solid #3a3d45; color: var(--texto); border-radius: 8px; outline: none; margin-bottom: 12px; }
+    textarea { resize: vertical; font-size: 13px; line-height: 1.5; }
+    input[type="text"]::placeholder, textarea::placeholder { color: #6b7280; }
+    input[type="text"]:focus, textarea:focus { border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-suave); }
+    .ayuda { font-size: 12px; color: var(--texto-tenue); margin: 0 0 12px 2px; }
+    .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button { padding: 10px 20px; font-family: inherit; font-size: 14px; font-weight: 600; background: var(--azul); border: none; color: white; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    button:hover:not(:disabled) { background: #1d4ed8; }
+    button:disabled { background: #4b5563; cursor: default; }
+    button.verde { background: #16a34a; }
+    button.verde:hover:not(:disabled) { background: #15803d; }
+    button.secundario { background: #2d2f36; color: var(--texto); font-size: 12px; padding: 6px 12px; font-weight: 500; }
+    button.secundario:hover:not(:disabled) { background: #3a3d45; }
+
+    #resultados { display: flex; flex-direction: column; gap: 14px; }
+    .barra-global { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--texto-tenue); }
+
+    .tarjeta { background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-left: 4px solid var(--gris); border-radius: 10px; padding: 16px 18px; }
+    .tarjeta.ok { border-left-color: var(--verde); }
+    .tarjeta.rojo { border-left-color: var(--rojo); }
+    .tarjeta.aviso { border-left-color: var(--ambar); }
+    .cabecera-tarjeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .nombre-usuario { font-weight: 700; font-size: 15px; color: #f9fafb; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .badge.alta { background: var(--verde-suave); color: var(--verde); }
+    .badge.baja { background: var(--rojo-suave); color: var(--rojo); }
+    .badge.aviso { background: var(--ambar-suave); color: var(--ambar); }
+    .badge.neutro { background: var(--gris-suave); color: var(--gris); }
+
+    .campos { display: grid; grid-template-columns: 150px 1fr; row-gap: 6px; column-gap: 12px; font-size: 14px; margin-top: 10px; }
+    .etiqueta { color: var(--texto-tenue); }
+    .valor { color: var(--texto); word-break: break-word; }
+    .banner { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: flex; gap: 8px; }
+    .banner.verde { background: var(--verde-suave); color: var(--verde); }
+    .banner.rojo { background: var(--rojo-suave); color: var(--rojo); }
+    .banner.ambar { background: var(--ambar-suave); color: var(--ambar); }
+    .pie-tarjeta { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; }
+    .estado-vacio { text-align: center; color: var(--texto-tenue); font-size: 14px; padding: 32px 0; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 6px; animation: girar 0.7s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="contenedor">
+    <header>
+        <div>
+            <h1>Agregar usuario a grupo de impresoras</h1>
+            <p class="subtitulo">Grupos de EDUCACION · usuarios del dominio GOBCAN</p>
+        </div>
+        <button class="secundario" id="botonSalir" title="Detiene el servidor local">Cerrar</button>
+    </header>
+
+    <div class="tarjeta-busqueda">
+        <label class="campo" for="entradaGrupo">Grupo</label>
+        <input type="text" id="entradaGrupo" placeholder="Nombre del grupo (ej. PRN_0100000064_N)" autocomplete="off">
+        <label class="campo" for="entradaUsuarios">Usuarios</label>
+        <textarea id="entradaUsuarios" rows="3" placeholder="UID del usuario (o varios separados por comas o saltos de línea)"></textarea>
+        <p class="ayuda">Primero se comprueba; no se modifica nada hasta que pulses «Agregar».</p>
+        <div class="acciones"><button id="botonBuscar">Comprobar</button></div>
+    </div>
+
+    <div id="resultados">
+        <div class="estado-vacio">Introduce el grupo y uno o varios UID para empezar.</div>
+    </div>
+</div>
+
+<script>
+const TOKEN = '__TOKEN__';
+const entradaGrupo = document.getElementById('entradaGrupo');
+const entradaUsuarios = document.getElementById('entradaUsuarios');
+const boton = document.getElementById('botonBuscar');
+const resultados = document.getElementById('resultados');
+
+let estado = { grupo: '', usuarios: {} };   // usuarios[uid] = { datos, agregado, mensaje }
+
+function escapeHtml(t) {
+    const d = document.createElement('div');
+    d.textContent = t == null ? '' : t;
+    return d.innerHTML;
+}
+
+async function api(ruta, cuerpo) {
+    const r = await fetch(ruta, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN },
+        body: JSON.stringify(cuerpo)
+    });
+    const datos = await r.json();
+    if (!r.ok) throw new Error(datos.Error || ('El servidor respondió con un error: ' + r.status));
+    return datos;
+}
+
+async function copiar(texto, btn, original) {
+    try { await navigator.clipboard.writeText(texto); btn.textContent = 'Copiado ✓'; }
+    catch (e) { btn.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { btn.textContent = original; }, 1800);
+}
+
+function textoTicket(uid) {
+    const e = estado.usuarios[uid], r = e.datos;
+    const l = [`Grupo: ${estado.grupo}`, `Usuario: ${r.Usuario}`, '------------------------------'];
+    if (!r.Encontrado) l.push(`El usuario '${r.Usuario}' no fue encontrado en el Directorio Activo.`);
+    else {
+        l.push(`Nombre completo   : ${r.NombreCompleto}`, `Comentario        : ${r.Comentario}`, `Unidad Organizativa: ${r.OU}`, '');
+        if (e.agregado) l.push(e.mensaje);
+        else if (r.YaMiembro) l.push(`El usuario ya es miembro de '${estado.grupo}'.`);
+        else l.push(`Pendiente de agregar a '${estado.grupo}'.`);
+    }
+    l.push('------------------------------');
+    return l.join('\n');
+}
+
+function pendientes() {
+    return Object.keys(estado.usuarios).filter(u => {
+        const e = estado.usuarios[u];
+        return e.datos.Encontrado && !e.datos.YaMiembro && !e.agregado;
+    });
+}
+
+function renderizar() {
+    resultados.innerHTML = '';
+    const uids = Object.keys(estado.usuarios);
+    const pend = pendientes();
+
+    if (uids.length > 1 && pend.length) {
+        const barra = document.createElement('div');
+        barra.className = 'barra-global';
+        barra.innerHTML = `<span>${pend.length} pendiente(s) de agregar a <strong>${escapeHtml(estado.grupo)}</strong></span>
+            <button class="verde" id="agregarTodos">Agregar todos</button>`;
+        resultados.appendChild(barra);
+        barra.querySelector('#agregarTodos').addEventListener('click', () => agregar(pend));
+    }
+
+    uids.forEach(uid => resultados.appendChild(tarjeta(uid)));
+}
+
+function tarjeta(uid) {
+    const e = estado.usuarios[uid], r = e.datos;
+    const t = document.createElement('div');
+    let clase, badge, html = '';
+
+    if (!r.Encontrado) { clase = 'rojo'; badge = '<span class="badge baja">No encontrado</span>'; }
+    else if (r.EnBaja && !e.agregado && !r.YaMiembro) { clase = 'aviso'; badge = '<span class="badge aviso">De baja</span>'; }
+    else if (e.agregado) { clase = 'ok'; badge = '<span class="badge alta">Agregado ✓</span>'; }
+    else if (r.YaMiembro) { clase = 'aviso'; badge = '<span class="badge aviso">Ya es miembro</span>'; }
+    else { clase = 'ok'; badge = '<span class="badge neutro">Pendiente de agregar</span>'; }
+    if (e.error) { clase = 'rojo'; badge = '<span class="badge baja">Error</span>'; }
+    t.className = `tarjeta ${clase}`;
+
+    html += `<div class="cabecera-tarjeta"><div class="nombre-usuario">${escapeHtml(r.Usuario)}</div><div>${badge}</div></div>`;
+
+    if (r.Error) html += `<div class="banner ambar"><span>⚠️</span><span>${escapeHtml(r.Error)}</span></div>`;
+
+    if (r.Encontrado) {
+        html += `<div class="campos">
+            <div class="etiqueta">Nombre completo</div><div class="valor">${escapeHtml(r.NombreCompleto)}</div>
+            <div class="etiqueta">Comentario (DNI)</div><div class="valor">${escapeHtml(r.Comentario)}</div>
+            <div class="etiqueta">Unidad Organizativa</div><div class="valor">${escapeHtml(r.OU)}</div>
+        </div>`;
+        if (r.EnBaja) html += `<div class="banner ambar"><span>⚠️</span><span>El DNI empieza por «-»: el usuario figura <strong>de baja</strong> en el dominio. Revisa antes de agregarlo.</span></div>`;
+        if (e.agregado) html += `<div class="banner verde"><span>✅</span><span>${escapeHtml(e.mensaje)}</span></div>`;
+        else if (r.YaMiembro) html += `<div class="banner ambar"><span>⚠️</span><span>Ya es miembro de <strong>${escapeHtml(estado.grupo)}</strong>. No hay nada que hacer.</span></div>`;
+    } else if (!r.Error) {
+        html += `<div class="banner rojo"><span>✕</span><span>El usuario no fue encontrado en el Directorio Activo.</span></div>`;
+    }
+    if (e.error) html += `<div class="banner rojo"><span>✕</span><span>${escapeHtml(e.error)}</span></div>`;
+
+    html += `<div class="pie-tarjeta">
+        <button class="secundario" data-copiar>Copiar para el ticket</button>
+        ${r.Encontrado && !r.YaMiembro && !e.agregado ? '<button class="verde" data-agregar>Agregar al grupo</button>' : ''}
+    </div>`;
+    t.innerHTML = html;
+
+    const bc = t.querySelector('[data-copiar]');
+    bc.addEventListener('click', () => copiar(textoTicket(uid), bc, 'Copiar para el ticket'));
+    const ba = t.querySelector('[data-agregar]');
+    if (ba) ba.addEventListener('click', () => agregar([uid]));
+    return t;
+}
+
+async function buscar() {
+    const grupo = entradaGrupo.value.trim();
+    const usuarios = entradaUsuarios.value.trim();
+    if (!grupo || !usuarios) return;
+
+    boton.disabled = true;
+    boton.innerHTML = '<span class="spinner"></span>Comprobando...';
+    resultados.innerHTML = '';
+    try {
+        const r = await api('/api/comprobar', { grupo, usuarios });
+        if (!r.GrupoEncontrado) {
+            resultados.innerHTML = `<div class="tarjeta rojo"><div class="banner rojo"><span>✕</span><span>${escapeHtml(r.Error)}</span></div></div>`;
+            return;
+        }
+        estado = { grupo, usuarios: {} };
+        (r.Usuarios || []).forEach(u => { estado.usuarios[u.Usuario] = { datos: u, agregado: false, mensaje: '', error: '' }; });
+        renderizar();
+    } catch (err) {
+        resultados.innerHTML = `<div class="tarjeta rojo"><div class="banner rojo"><span>⚠️</span><span>Error al consultar: ${escapeHtml(err.message)}</span></div></div>`;
+    } finally {
+        boton.disabled = false;
+        boton.textContent = 'Comprobar';
+    }
+}
+
+async function agregar(uids) {
+    if (!uids.length) return;
+    if (!confirm(`¿Agregar ${uids.length} usuario(s) al grupo ${estado.grupo}?\n\n${uids.join(', ')}`)) return;
+    document.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
+        const res = await api('/api/agregar', { grupo: estado.grupo, usuarios: uids.join(',') });
+        (Array.isArray(res) ? res : [res]).forEach(x => {
+            const e = estado.usuarios[x.Usuario];
+            if (!e) return;
+            if (x.Ok) { e.agregado = true; e.mensaje = x.Mensaje; e.error = ''; }
+            else e.error = x.Mensaje;
+        });
+    } catch (err) {
+        uids.forEach(u => { estado.usuarios[u].error = err.message; });
+    }
+    renderizar();
+    boton.disabled = false;
+}
+
+boton.addEventListener('click', buscar);
+entradaGrupo.addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+document.getElementById('botonSalir').addEventListener('click', async () => {
+    if (!confirm('¿Cerrar el servidor local?')) return;
+    try { await api('/api/salir', {}); } catch (e) { }
+    document.body.innerHTML = '<div class="estado-vacio">Servidor detenido. Ya puedes cerrar esta pestaña.</div>';
+});
+</script>
+</body>
+</html>
