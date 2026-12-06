@@ -3,6 +3,8 @@ name: Actualizar precio gasolina Canarias
 on:
   schedule:
     - cron: "17 6 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 18 * * *"  # reintentos por si el servicio del Ministerio está caído
   workflow_dispatch:
     inputs:
       desde:
