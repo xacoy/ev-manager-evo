@@ -16,7 +16,7 @@ FIELDS = ["Precio Gasolina 95 E5", "Precio Gasolina 95 E10"]
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "fuel-canarias.json")
 
 
-def fetch(url, tries=4):
+def fetch(url, tries=6):
     last = None
     for i in range(tries):
         try:
@@ -25,7 +25,7 @@ def fetch(url, tries=4):
                 return json.load(r)
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(5 * (i + 1))
+            time.sleep(10 * (i + 1))
     raise RuntimeError(f"No se pudo descargar {url}: {last}")
 
 
@@ -81,13 +81,19 @@ def backfill(hist, start, end, limit=70):
 def main():
     per, allp = {}, []
     for name, pid in PROVINCES.items():
-        p = prices(fetch(BASE + pid))
+        try:
+            p = prices(fetch(BASE + pid))
+        except RuntimeError as e:
+            # El servicio del Ministerio a veces devuelve 503 durante días: no es un fallo nuestro.
+            # Se sale sin error y sin tocar el JSON; el próximo día que responda, rellena los huecos (últimos 14 días).
+            print(f"Servicio del Ministerio no disponible; se reintenta en la próxima ejecución ({e})", file=sys.stderr)
+            return 0
         if p:
             per[name] = {"price": round(sum(p) / len(p), 3), "stations": len(p)}
             allp += p
     if not allp:
         print("Sin precios; no se actualiza", file=sys.stderr)
-        return 1
+        return 0
     avg = round(sum(allp) / len(allp), 3)
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
