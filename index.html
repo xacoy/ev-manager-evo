@@ -2511,7 +2511,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612010955';   // AAAAMMDDHHMM
+const APP_VERSION = '202612211010';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3195,6 +3195,11 @@ function chargeWorkSaving(ch){
   if(ch.location !== 'Trabajo' || chargeCostOf(ch) > 0) return 0;
   return kwhOf(ch) * (Number(ch.homeRate) > 0 ? Number(ch.homeRate) : HOME_RATE);
 }
+// Chip de «lo que costaría en casa»: cualquier carga gratis fuera de casa (trabajo, Lidl u otros) con kWh.
+function chargeFreeHomeEquiv(ch){
+  if(ch.location === 'Casa' || chargeCostOf(ch) > 0) return 0;
+  return kwhOf(ch) * (Number(ch.homeRate) > 0 ? Number(ch.homeRate) : HOME_RATE);
+}
 function chargeSavingParts(ch, cons, refL, rate){
   // Cada carga conserva el consumo, el consumo del León y la tarifa de cuando se registró: cambiar los ajustes o añadir cargas no reescribe el pasado.
   cons = Number(ch.cons) > 0 ? Number(ch.cons) : cons;
@@ -3383,7 +3388,7 @@ function chargeView(c){
   const priceEst = price != null && !free && (kwhEst || costEst);   // coste 0 anotado (gratis) => 0 €/kWh exacto
   const pts = (c.socStart != null && c.socEnd != null) ? Number(c.socEnd) - Number(c.socStart) : null;
   return {
-    c, work: chargeWorkSaving(c), gas: (r=>r ? r.gas : null)(chargeSavingParts(c, savingsConsumption(), Number(state.config.refConsumption) || 6.5, Number(state.config.electricRate) || 0.15)), time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
+    c, work: chargeFreeHomeEquiv(c), gas: (r=>r ? r.gas : null)(chargeSavingParts(c, savingsConsumption(), Number(state.config.refConsumption) || 6.5, Number(state.config.electricRate) || 0.15)), time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
     soc: (c.socStart != null && c.socEnd != null) ? { a: Number(c.socStart), b: Number(c.socEnd) } : null,
     tips: {
       time: 'Estimada: no indicaste la hora; es la de cuando añadiste la carga',
