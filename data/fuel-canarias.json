@@ -387,6 +387,101 @@
     {
       "date": "2026-12-02",
       "price": 1.448
+    },
+    {
+      "date": "2026-12-03",
+      "price": 1.44,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 1.438,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 1.436,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-06",
+      "price": 1.435,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-07",
+      "price": 1.433,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-08",
+      "price": 1.431,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-09",
+      "price": 1.424,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-10",
+      "price": 1.42,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-11",
+      "price": 1.416,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-12",
+      "price": 1.414,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-13",
+      "price": 1.413,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-14",
+      "price": 1.41,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-15",
+      "price": 1.404,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-16",
+      "price": 1.4,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-17",
+      "price": 1.397,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-18",
+      "price": 1.395,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-19",
+      "price": 1.393,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-20",
+      "price": 1.393,
+      "via": "Precioil"
+    },
+    {
+      "date": "2026-12-21",
+      "price": 1.39,
+      "via": "Precioil"
     }
   ]
 }

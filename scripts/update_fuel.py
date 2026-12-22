@@ -4,6 +4,9 @@
 Fuente: Geoportal de gasolineras del Ministerio para la Transición Ecológica
 (datos abiertos). Escribe data/fuel-canarias.json con el precio medio actual y un
 histórico diario que la web usa para calcular el ahorro frente a la gasolina.
+
+Reserva: si el Ministerio no responde se usa Precioil (api.precioil.es), que publica los precios de
+cada gasolinera. Comparada con el dato oficial de 31 días (nov-dic 2026), la media difiere como mucho 0,004 €/l.
 """
 import json, os, sys, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -15,6 +18,10 @@ HIST = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precios
 FIELDS = ["Precio Gasolina 95 E5", "Precio Gasolina 95 E10"]
 # Días hacia atrás en los que se buscan huecos: el servicio ha llegado a estar caído varias semanas seguidas.
 GAP_DAYS = 60
+# Todas las gasolineras de Canarias en una sola petición (radio de 300 km desde el centro del archipiélago).
+BACKUP = "https://api.precioil.es/estaciones/radio?latitud=28.4&longitud=-15.8&radio=300&limite=1000"
+BACKUP_PROVINCES = {"PALMAS (LAS)": "laspalmas", "SANTA CRUZ DE TENERIFE": "tenerife"}
+MIN_STATIONS = 100   # por provincia (hay unas 250): con menos, la respuesta está incompleta y no se usa
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "fuel-canarias.json")
 
 
@@ -44,6 +51,25 @@ def prices(data):
                 if 0.8 < v < 3.5:
                     out.append(v)
                 break
+    return out
+
+
+def backup_prices(now):
+    """Precios por provincia desde la fuente de reserva; lanza RuntimeError si faltan datos o no son recientes."""
+    out, limit, newest = {n: [] for n in BACKUP_PROVINCES.values()}, (now - timedelta(days=30)).strftime("%Y-%m-%d"), ""
+    for st in fetch(BACKUP, tries=3):
+        name, seen = BACKUP_PROVINCES.get(st.get("provincia")), str(st.get("lastUpdate") or "")
+        try:
+            v = float(st.get("Gasolina95") or 0)
+        except (TypeError, ValueError):
+            continue
+        if name and 0.8 < v < 3.5 and seen >= limit:
+            out[name].append(v)
+            newest = max(newest, seen)
+    if any(len(p) < MIN_STATIONS for p in out.values()):
+        raise RuntimeError("la fuente de reserva no trae todas las gasolineras")
+    if newest < (now - timedelta(days=2)).strftime("%Y-%m-%d"):
+        raise RuntimeError(f"la fuente de reserva tampoco se actualiza (último dato: {newest})")
     return out
 
 
@@ -81,15 +107,21 @@ def backfill(hist, start, end, limit=70):
 
 
 def main():
-    per, allp = {}, []
-    for name, pid in PROVINCES.items():
+    per, allp, now, via = {}, [], datetime.now(timezone.utc), None
+    try:
+        found = {name: prices(fetch(BASE + pid, tries=3)) for name, pid in PROVINCES.items()}
+        if not all(found.values()):
+            raise RuntimeError("respuesta sin precios")
+    except RuntimeError as e:
+        print(f"Ministerio no disponible ({e}); se usa la fuente de reserva")
         try:
-            p = prices(fetch(BASE + pid))
-        except RuntimeError as e:
+            found, via = backup_prices(now), "Precioil"
+        except Exception as e2:  # noqa: BLE001
             # El servicio del Ministerio a veces devuelve 503 durante días: no es un fallo nuestro.
             # Se sale sin error y sin tocar el JSON; el próximo día que responda, rellena los huecos (últimos GAP_DAYS días).
-            print(f"::warning::Servicio del Ministerio no disponible; se reintenta en la próxima ejecución ({e})")
+            print(f"::warning::Ni el Ministerio ni la fuente de reserva están disponibles; se reintenta en la próxima ejecución ({e2})")
             return 0
+    for name, p in found.items():
         if p:
             per[name] = {"price": round(sum(p) / len(p), 3), "stations": len(p)}
             allp += p
@@ -97,7 +129,6 @@ def main():
         print("Sin precios; no se actualiza", file=sys.stderr)
         return 0
     avg = round(sum(allp) / len(allp), 3)
-    now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
     try:
         with open(OUT, encoding="utf-8") as fh:
@@ -105,7 +136,7 @@ def main():
     except Exception:  # noqa: BLE001
         old = {}
     hist = [h for h in old.get("history", []) if h.get("date") != today]
-    hist.append({"date": today, "price": avg})
+    hist.append({"date": today, "price": avg, **({"via": via} if via else {})})
     # Huecos: los últimos GAP_DAYS días siempre; y desde BACKFILL_FROM (AAAA-MM-DD) si se indica al lanzar la acción a mano.
     hoy = now.date()
     desde = hoy - timedelta(days=GAP_DAYS)
@@ -114,12 +145,14 @@ def main():
             desde = min(desde, date.fromisoformat(os.environ["BACKFILL_FROM"].strip()))
         except ValueError:
             print("BACKFILL_FROM no válido; se ignora", file=sys.stderr)
-    hist = backfill(hist, desde, hoy - timedelta(days=1))
+    if not via:   # el histórico oficial es del mismo servicio: si está caído, no se intenta
+        hist = backfill(hist, desde, hoy - timedelta(days=1))
     hist = sorted(hist, key=lambda h: h["date"])[-730:]
     doc = {
         "fuel": "Gasolina 95",
         "area": "Canarias (Las Palmas + Santa Cruz de Tenerife)",
         "source": "Ministerio para la Transición Ecológica - Geoportal de gasolineras",
+        **({"via": via} if via else {}),
         "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "price": avg,
         "stations": len(allp),

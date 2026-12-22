@@ -190,7 +190,7 @@ MIT
 
 ## ⚖️ Aviso legal
 
-Proyecto personal e independiente. **No está afiliado, patrocinado ni respaldado por BYD** ni por ninguna otra marca mencionada; los nombres y marcas pertenecen a sus titulares. Los intervalos de mantenimiento son orientativos: consulta siempre el manual oficial. Precio de la gasolina: datos abiertos del Ministerio para la Transición Ecológica (Geoportal de gasolineras).
+Proyecto personal e independiente. **No está afiliado, patrocinado ni respaldado por BYD** ni por ninguna otra marca mencionada; los nombres y marcas pertenecen a sus titulares. Los intervalos de mantenimiento son orientativos: consulta siempre el manual oficial. Precio de la gasolina: datos abiertos del Ministerio para la Transición Ecológica (Geoportal de gasolineras); si su servicio no responde, los mismos precios a través de [Precioil](https://precioil.es).
 
 ## 🔗 Enlaces
 
