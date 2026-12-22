@@ -1,14 +1,15 @@
 // Service worker mínimo: permite instalar la web como app y que abra sin conexión.
 // La página, las letras y las imágenes salen de la copia guardada al momento y se actualizan por detrás: con mala cobertura no se espera
 // a la red. Si hay una versión nueva, la página lo pregunta (mensaje «comprobar») y se recarga o avisa. Los datos van por red primero.
-const CACHE = 'ev-manager-v9';
+const CACHE = 'ev-manager-v10';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './images/atto3-evo-front.png', './images/atto3-evo-34.png', './images/bg-atto3.jpg', './fonts/fonts.css', './fonts/exo2-latin-32270d.woff2', './fonts/exo2-latin-ext-5a1f43.woff2', './fonts/plusjakartasans-latin-fdb05b.woff2', './fonts/plusjakartasans-latin-ext-9f6257.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // solo las copias de esta web: otras páginas en la misma dirección github.io tienen las suyas
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('ev-manager-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const INDEX = './index.html';
 const versionOf = async res => { const m = res && /const APP_VERSION = '(\d+)'/.exec(await res.text()); return m ? m[1] : null; };
@@ -47,6 +48,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => {
+    if (hit && url.pathname.startsWith(root + 'vendor/')) return hit;   // carpeta con versión: no cambia
     const net = refresh(req);
     if (!hit) return net;
     e.waitUntil(net.catch(() => {}));

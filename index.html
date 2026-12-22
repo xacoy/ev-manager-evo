@@ -2,10 +2,20 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<!-- Solo se carga y se envía a esta web y a Google (Drive): si se colara código, no podría mandar los datos a otro sitio con una petición -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src blob: https://accounts.google.com; worker-src 'self'; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="EV Manager Evo — gestor integral del BYD Atto 3 EVO: cargas, mantenimiento, revisiones y notas.">
 <meta name="theme-color" content="#070b14">
 <script>try{var _t=localStorage.getItem("evManagerEvo:theme");if(_t)document.documentElement.setAttribute("data-theme",_t);if(localStorage.getItem("evManagerEvo:deco")==="0")document.documentElement.setAttribute("data-deco","off")}catch(e){}</script>
+<style>html.framed body{display:none!important}</style>
+<script>
+// Metida en otra página podrían engañarte para pulsar algo sin verlo: ahí no se muestra, solo un enlace para abrirla aparte.
+if(window.top !== window.self){
+  document.documentElement.classList.add('framed');
+  document.addEventListener('DOMContentLoaded', ()=>{ const a = document.createElement('a'); a.href = location.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir EV Manager Evo en su propia ventana'; a.style.cssText = 'display:block;padding:24px;color:#0ac2dd;font:16px sans-serif'; document.documentElement.appendChild(a); });
+}
+</script>
 <title>EV Manager Evo · BYD Atto 3 EVO</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2.5'%3E%3Cpolygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
@@ -2521,7 +2531,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221125';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221132';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3708,7 +3718,8 @@ const ATT_MAX_BYTES = 10 * 1024 * 1024;
 function formatSize(b){ return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
 // Las fotos se reducen (máx. 1600 px, JPEG) antes de subirlas; los PDF se suben tal cual.
 async function prepareAttachment(file){
-  let blob = file, mime = file.type || 'application/octet-stream', name = file.name || 'adjunto';
+  const EXT = { pdf:'application/pdf', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', heic:'image/heic' };
+  let blob = file, name = file.name || 'adjunto', mime = file.type || EXT[name.split('.').pop().toLowerCase()] || 'application/octet-stream';   // algunos móviles no dicen el tipo
   if(mime.startsWith('image/') && mime !== 'image/gif'){
     try{
       const bmp = await createImageBitmap(file);
@@ -3719,6 +3730,7 @@ async function prepareAttachment(file){
       if(out && out.size < file.size){ blob = out; mime = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; }
     }catch(e){}
   }
+  if(!viewableType(mime)) throw new Error('"' + name + '" no es un PDF ni una foto (JPG, PNG, WebP…)');
   if(blob.size > ATT_MAX_BYTES) throw new Error('"' + name + '" pesa más de 10 MB');
   return { blob, name, mime, size: blob.size };
 }
@@ -3734,8 +3746,8 @@ async function driveUploadFile(blob, name, mime){
   const r = await driveApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
   return (await r.json()).id;
 }
-async function driveDeleteFile(id){ try{ await driveApi('https://www.googleapis.com/drive/v3/files/' + id, { method: 'DELETE' }); }catch(e){} }
-async function driveFetchBlob(id){ return await (await driveApi('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media')).blob(); }
+async function driveDeleteFile(id){ try{ await driveApi('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id), { method: 'DELETE' }); }catch(e){} }
+async function driveFetchBlob(id){ return await (await driveApi('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media')).blob(); }
 /* ---------------- documentos y taller (los archivos van a la carpeta privada de tu Drive) ---------------- */
 const DOC_CATS = ['Taller','Seguro','ITV','Vehículo','Facturas','Multas','Otros'];
 const DOC_SUBS = {
@@ -4036,6 +4048,11 @@ async function submitDoc(e){
   closeDocForm(); renderDocs(); renderRevisions(); renderAlerts(); renderDashboard();
   toast(wasEditing ? 'Documento actualizado' : 'Documento guardado', 'success');
 }
+// Tipo con el que se puede enseñar un archivo sin riesgo: PDF o imagen normal. HTML, SVG y lo demás podrían ejecutar código aquí dentro: solo se descargan.
+function viewableType(mime){
+  const m = String(mime || '').toLowerCase();
+  return m === 'application/pdf' || /^image\/(jpeg|png|webp|gif|avif|heic|heif|bmp)$/.test(m) ? m : '';
+}
 async function fetchDocFile(f){ await driveEnsureToken(); return await driveFetchBlob(f.id); }
 function openDocFiles(d){
   document.getElementById('docViewTitle').textContent = d.name || 'Archivos';
@@ -4047,14 +4064,19 @@ function openDocFiles(d){
     const btn = v || dl, f = d.files[Number((v || dl).dataset[v ? 'fv' : 'fd'])], old = btn.textContent;
     btn.disabled = true; btn.textContent = 'Cargando…';
     try{
-      const url = URL.createObjectURL(await fetchDocFile(f));
+      const type = viewableType(f.mime), raw = await fetchDocFile(f);
+      if(!dl && !type){
+        document.getElementById('docSlot' + btn.dataset.fv).innerHTML = '<p style="margin-top:8px;color:var(--text-dim)">Este tipo de archivo no se abre aquí por seguridad. Puedes descargarlo.</p>';
+        btn.disabled = false; btn.textContent = old; return;
+      }
+      const url = URL.createObjectURL(new Blob([raw], { type: type || 'application/octet-stream' }));   // el tipo lo fija la aplicación, no el archivo
       if(dl){
         const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(()=>URL.revokeObjectURL(url), 30000);
       } else {
         const slot = document.getElementById('docSlot' + btn.dataset.fv);
         const link = '<p style="margin-top:8px"><a class="att-item" style="display:inline-block" href="' + url + '" target="_blank" rel="noopener">Abrir en pestaña nueva</a></p>';
-        slot.innerHTML = (f.mime || '').startsWith('image/') ? '<img class="att-prev" alt="' + escapeAttr(f.name) + '" src="' + url + '">' + link
+        slot.innerHTML = type.startsWith('image/') ? '<img class="att-prev" alt="' + escapeAttr(f.name) + '" src="' + url + '">' + link
           : '<iframe src="' + url + '" style="width:100%;height:60vh;margin-top:8px;border:1px solid var(--border);border-radius:8px;background:#fff"></iframe>' + link;
       }
     }catch(err){ toast('No se pudo abrir: ' + err.message, 'danger'); }
@@ -4759,11 +4781,14 @@ function parseBydShot(words){
   return out;
 }
 
+// Lector de texto servido desde esta misma web (vendor/): no se carga código de otros sitios.
+const OCR_PATH = new URL('vendor/tesseract-5.1.1/', document.baseURI).href;
+const ocrWorker = () => Tesseract.createWorker('eng', 1, { workerPath: OCR_PATH + 'worker.min.js', corePath: OCR_PATH, langPath: OCR_PATH.replace(/\/$/, ''), workerBlobURL: false });
 let _tessP = null;
 function loadTesseract(){
   if(window.Tesseract) return Promise.resolve();
   return _tessP || (_tessP = new Promise((res, rej)=>{
-    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+    const sc = document.createElement('script'); sc.src = OCR_PATH + 'tesseract.min.js';
     sc.onload = res; sc.onerror = ()=>{ _tessP = null; rej(new Error('No se pudo cargar el lector de texto')); }; document.head.appendChild(sc);
   }));
 }
@@ -4772,7 +4797,7 @@ async function scanBydImage(file){
   btn.disabled = true; st.textContent = 'Leyendo la imagen… (la primera vez tarda un poco)';
   try{
     await loadTesseract();
-    const worker = await Tesseract.createWorker('eng');
+    const worker = await ocrWorker();
     const r = await worker.recognize(file);
     await worker.terminate();
     const raw = r.data.words || [];
@@ -4786,7 +4811,7 @@ async function scanBydImage(file){
         for(let i = 0; i < d.length; i += 4){ const g = (d[i] + d[i+1] + d[i+2]) / 3; if(g < mn) mn = g; if(g > mx) mx = g; }
         for(let i = 0; i < d.length; i += 4){ const g = ((d[i] + d[i+1] + d[i+2]) / 3 - mn) / Math.max(1, mx - mn) * 255, v = g < 200 ? 0 : 255; d[i] = d[i+1] = d[i+2] = v; }
         cx.putImageData(im, 0, 0);
-        const w2 = await Tesseract.createWorker('eng'), r2 = await w2.recognize(cv); await w2.terminate();
+        const w2 = await ocrWorker(), r2 = await w2.recognize(cv); await w2.terminate();
         const o2 = parseBydShot((r2.data.words || []).map(w=>({ t: w.text, x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 })));
         if(o2.date) o.date = o2.date;
       }catch(e){}

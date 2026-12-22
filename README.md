@@ -218,3 +218,10 @@ node --test tests/*.test.js
 ```
 
 GitHub las ejecuta en cada subida.
+
+## 🔒 Seguridad
+
+- La página solo puede cargar código de esta web y de Google, y solo conectarse con ellas (política CSP).
+- Los adjuntos se abren aquí solo si son PDF o fotos; los demás se descargan.
+- El lector de capturas está en `vendor/`, con sus huellas comprobadas en las pruebas.
+- Dentro de otra página, la web no se muestra.
