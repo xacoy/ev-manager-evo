@@ -16,7 +16,8 @@ function decl(name){
 const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO2_PETROL','effOf','avgEff','kwhIsEst','kwhPerPercentWall','kwhOf','currentHomeRate','homeRateOf','homeEstCost',
   'chargeCostOf','chargeCostIsAuto','getCurrentKm','consumptionIsReliable','getChargeWindow','socSegments','getSocConsumption','carConsumption','consumptionSource','computeAvgConsumption',
   'savingsConsumption','currentFuelPrice','fuelPriceInfo','fuelPriceForDate','chargeFuelIsEst','chargeFrozenValues','chargeWorkSaving','chargeSavingParts','computeSavings','readingList','readingInterval',
-  'CAR_PURCHASE_MIN','looksLikePurchase','otherCosts','dayNum','costShare','inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','monthSeries','readingsConsumption','periodMetrics'];
+  'CAR_PURCHASE_MIN','looksLikePurchase','otherCosts','dayNum','costShare','inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','placeKind','monthSeries','readingsConsumption','periodMetrics',
+  'firstRecordIso','dataStartIso','isoFromDay','futureRenewals','forecast','SEASONS','SEASON_MIN_KM','seasonConsumption','isFastCharge','BAT_MIN_N','BAT_MIN_DAYS','batteryTrend','csvCell','csvText','chargesCsv','monthsCsv'];
 const CODE = NAMES.map(decl).join('\n');
 
 const HOY = '2026-12-22';
@@ -102,4 +103,69 @@ test('el pasado no cambia: ajustes, lecturas o cargas nuevas no reescriben el ah
   const b = app({ charges: [...CARGAS, nueva], carReadings: [lectura('2026-12-20', 1500, 13)], config: { avgConsumption: 25, refConsumption: 9, electricRate: 0.9, homeRate: 0.5, fuelPrice: 3 } });
   const solo = b.chargeSavingParts(nueva), total = b.computeSavings();
   cerca(total.gas - solo.gas, antes.gas); cerca(total.elec - solo.cost, antes.elec); cerca(total.work, antes.work);
+});
+
+/* ---- pestaña Datos ---- */
+const poliza = (id, date, expires, price, category) => ({ id, date, expires, price, category: category || 'Seguro', name: 'Póliza' });
+const mas = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+test('los kWh en casa, trabajo y fuera suman los del mes', () => {
+  const m = app({ charges: CARGAS }).monthSeries(null, null);
+  m.forEach(x => cerca(x.home + x.work + x.out, x.kwh));
+  assert.deepEqual([...m].map(x => [x.home, x.work, x.out]), [[41, 0, 0], [0, 50, 0], [0, 0, 58]]);
+  assert.equal(app({}).isoFromDay(app({}).dayNum('2026-12-22')), '2026-12-22');
+  cerca(m[2].price, 25 / 58); cerca(m[1].price, 0);
+});
+
+test('el consumo de los meses y el de las estaciones dan el mismo peso a cada km', () => {
+  const a = app({ charges: CARGAS }), it = a.consumptionByTrip().items, wh = it.reduce((s, t) => s + t.value * t.km, 0);
+  cerca(a.monthSeries(null, null).reduce((s, x) => s + (x.cons || 0) * it.filter(t => t.date.startsWith(x.key)).reduce((n, t) => n + t.km, 0), 0), wh);
+  const e = a.seasonConsumption();
+  cerca(e.reduce((s, x) => s + x.kwh, 0) * 100, wh);
+  assert.deepEqual([...e].map(x => x.km), [400, 0, 0, 400]);   // diciembre es invierno; noviembre, otoño
+  assert.equal(e[1].value, null);
+});
+
+test('la previsión suma energía, renovaciones y taller sin contar nada dos veces', () => {
+  const a = app({ charges: CARGAS, docs: [poliza(1, '2025-12-28', '2026-12-28', 380), poliza(2, '2024-12-28', '2025-12-28', 300)] });
+  const f = a.forecast('2026-12-31');
+  assert.equal(f.left, 9);
+  cerca(f.energy, (4.67 + 0 + 25) / 79 * 9);
+  assert.deepEqual([...f.renew].map(x => [x.date, x.cost]), [['2026-12-28', 380]]);   // solo la póliza vigente
+  cerca(f.total, f.energy + 380);
+  assert.equal(f.maint, null);   // sin un año de historial no se inventa el taller
+  assert.equal(a.forecast('2027-12-31').renew.length, 2);
+  assert.equal(app({ charges: [carga(1, '2026-12-10', 100, 20, 80, 50, 5, 'Casa')] }).forecast('2026-12-31'), null);
+});
+
+test('una póliza caducada sin renovar no se prevé', () => {
+  assert.equal(app({ docs: [poliza(1, '2025-06-01', '2026-06-01', 380)] }).futureRenewals('2027-12-31').length, 0);
+});
+
+test('la batería no se valora hasta tener bastantes cargas y tiempo', () => {
+  const mk = (n, cada, f) => Array.from({ length: n }, (_, i) => carga(i, mas('2025-10-01', i * cada), 1000 + i, 20, 80, f(i), 5, 'Casa'));
+  assert.equal(app({ charges: mk(10, 40, () => 50) }).batteryTrend().ready, false);
+  assert.equal(app({ charges: mk(40, 5, () => 50) }).batteryTrend().ready, false);
+  const igual = app({ charges: mk(40, 10, i => 50 + (i % 2)) }).batteryTrend();
+  assert.ok(igual.ready && Math.abs(igual.pct) <= igual.margin);
+  const baja = app({ charges: mk(40, 10, i => (i < 20 ? 50 : 47.5) + (i % 2) * .4) }).batteryTrend();
+  assert.ok(baja.pct < -4 && baja.pct > -6 && Math.abs(baja.pct) > baja.margin);
+});
+
+test('el CSV se abre bien en Excel y un lugar no puede ser una fórmula', () => {
+  const a = app({ charges: [carga(1, '2026-12-05', 1300, 15, 85, 58.5, 25, '=HYPERLINK("http://x";"y")')] });
+  const l = a.chargesCsv(null, null).split('\r\n');
+  assert.equal(l[0].charCodeAt(0), 0xFEFF);
+  assert.match(l[1], /;"'=HYPERLINK\(""http:\/\/x"";""y""\)";/);
+  assert.match(l[1], /;58,5;no;25;0,4274;1,4;/);
+  assert.equal(a.csvCell(-3.5), '-3,5');
+  assert.equal(a.monthsCsv(null, null).trim().split('\r\n').length, 2);
+});
+
+test('los periodos cerrados y sus comparaciones', () => {
+  const code = ['STATS_MONTHS', 'shiftMonths', 'isoLocal', 'statsRange'].map(decl).join('\n');
+  const en = (p, hoy) => { class D extends Date { constructor(...x){ x.length ? super(...x) : super(hoy + 'T12:00:00'); } } const c = vm.createContext({ Date: D, statsPeriod: p, statsCustom: {} }); vm.runInContext(code, c); const r = c.statsRange(); return [r.from, r.to, r.pfrom, r.pto]; };
+  assert.deepEqual(en('pm', '2027-01-31'), ['2026-12-01', '2026-12-31', '2026-11-01', '2026-11-30']);
+  assert.deepEqual(en('py', '2027-03-05'), ['2026-01-01', '2026-12-31', '2025-01-01', '2025-12-31']);
+  assert.deepEqual(en('y', '2027-03-05'), ['2027-01-01', '2027-03-05', '2026-01-01', '2026-03-05']);
 });

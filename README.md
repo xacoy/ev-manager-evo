@@ -230,3 +230,10 @@ GitHub las ejecuta en cada subida.
 
 - Las ventanas se cierran con Escape, el tabulador no se sale de ellas y al cerrar se vuelve a donde estabas.
 - Los logos de los enlaces están en `icons/logos.js` y solo se piden cuando hacen falta.
+
+## 📊 Datos
+
+- Todo se calcula al mostrarse, con los valores guardados en cada carga: abrir la pestaña no modifica nada.
+- «Cada 100 km» usa los km del cuentakilómetros; «Frente al León» usa los km que salen de los kWh de cada carga.
+- La previsión suma la energía al ritmo de los últimos 90 días y las renovaciones de seguro e ITV.
+- La batería no se valora hasta tener 20 cargas lentas válidas y 300 días de diferencia.

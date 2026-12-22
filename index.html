@@ -653,15 +653,6 @@ button{cursor:pointer}
 .seg button{border:0;background:transparent;color:var(--text-muted);font:700 12.5px var(--font);padding:7px 14px;border-radius:var(--radius-full);cursor:pointer;white-space:nowrap}
 .seg button:hover{color:var(--text)}
 .seg button.on{background:var(--accent);color:var(--on-accent)}
-.period-pick{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.period-btn{font-weight:700}
-.period-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:220px;padding:6px;background:var(--bg-2);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px -8px rgba(0,0,0,.3)}
-.period-menu.open{display:block}
-.period-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);font:600 13.5px var(--font);padding:10px 12px;border-radius:9px;cursor:pointer}
-.period-menu button:hover{background:var(--glass,rgba(0,0,0,.05))}
-.period-menu button.on{background:var(--accent);color:var(--on-accent)}
-.range-chip{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--accent);color:var(--on-accent);font:700 12.5px var(--font);padding:8px 8px 8px 14px;border-radius:99px;cursor:pointer}
-.range-chip .x{padding:0 6px;opacity:.85}
 .rp-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .rp-nav .btn{padding:4px 14px;font-size:18px;min-height:0;height:34px}
 .rp-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-bottom:10px}
@@ -693,23 +684,9 @@ button{cursor:pointer}
 .vsb-row .t b{font-family:var(--font-display);font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
 .vsb-row .bar{height:14px;border-radius:7px;background:var(--border);overflow:hidden}
 .vsb-row .bar i{display:block;height:100%;border-radius:7px}
-.vsb-save{margin-top:4px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--text-muted);font-weight:600}
-.vsb-save b{font-family:var(--font-display);font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
 .what{display:none;font-size:12.5px;line-height:1.45;color:var(--text-faint);font-weight:500}
-#page-stats.help .what{display:block}
 #page-stats .card-head + .what{margin:-10px 0 16px}
 #page-stats .stat-card .what{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
-.stats-top .help-toggle{padding:0 12px;min-height:32px;height:32px;font-size:12px;font-weight:600;width:auto;border-radius:var(--radius-full)}
-.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media(max-width:900px){.sum3{grid-template-columns:1fr}}
-.sum-grp{border:1px solid var(--border);border-radius:14px;padding:16px 18px;background:color-mix(in srgb,var(--text) 3%,transparent)}
-.sum-grp h3{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-faint);font-weight:800;margin-bottom:10px}
-.sum-big{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--border)}
-.sum-big .l{font-size:12.5px;color:var(--text-muted);font-weight:600}
-.sum-big .n{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.4px}
-.sum-big .s{font-size:11.5px;color:var(--text-faint);font-weight:600;margin-top:2px}
-.sum-grp .kv-row{padding:7px 0;border-bottom:0}
-.sum-grp .kv-row:first-of-type{padding-top:0}
 .kv-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
 .kv-row:last-child{border-bottom:0;padding-bottom:0}
 .kv-row:first-child{padding-top:0}
@@ -737,20 +714,10 @@ button{cursor:pointer}
 .rec .rs{font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:500}
 #page-stats .stat-card{background:linear-gradient(135deg,var(--accent-soft),transparent 65%),var(--bg-card)}
 #page-stats .stat-card{padding:22px 24px}
-#page-stats .stat-card .spark{position:absolute;right:16px;bottom:14px;width:34%;max-width:130px;opacity:.95}
-#page-stats .stat-card .spark svg{display:block;width:100%;height:auto;overflow:visible}
 @media(max-width:560px){#page-stats .stat-card{padding:16px}#page-stats .stat-card .value{font-size:23px;white-space:nowrap}#page-stats .stat-card .vsb-row .t b{font-size:14px}}
-#page-stats .stat-card .vsb{gap:10px;margin-top:14px;padding-top:0}
-#page-stats .stat-card .vsb-row .t{font-size:12px;margin-bottom:4px}
-#page-stats .stat-card .vsb-row .t b{font-size:16px}
-#page-stats .stat-card .vsb-row .bar{height:10px}
 #page-stats .card-head h2{display:flex;align-items:center}
 #page-stats .ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;margin-right:10px;background:var(--ts);color:var(--t);flex-shrink:0}
 #page-stats .ico svg{width:16px;height:16px;stroke:currentColor}
-.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.ins{padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-2);border:1px solid var(--border)}
-.ins b{display:block;font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;margin-bottom:4px}
-.ins span{font-size:12.5px;color:var(--text-muted);font-weight:500;line-height:1.45}
 .sub-title{margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--border);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint)}
 .vs{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:0}
 .vs-h{display:flex;align-items:center;gap:7px;font-family:var(--font-display);font-weight:800;font-size:13.5px;padding:0 0 10px;border-bottom:2px solid var(--c)}
@@ -1653,11 +1620,84 @@ html.car #page-stats .what,html.car #page-stats p{font-size:16px;line-height:1.3
 html.car #page-stats .label-row .label{font-size:18px}
 html.car #page-stats .stat-card{padding:20px 24px}
 html.car .dr-act .icon-action,html.car .dr-act button{min-width:52px;min-height:52px}
-html.car .stats-top .seg button{padding:12px 22px;font-size:17px}
-html.car .stats-top .help-toggle{height:48px;min-height:48px;font-size:15px;padding:0 18px}
 html.car .stat-card .label{font-size:17px}html.car .stat-card .value{font-size:50px}html.car .stat-card .sub{font-size:16px}
 html.car #page-stats .card h3,html.car #page-stats h3{font-size:22px}
 html.car #page-stats .card p,html.car #page-stats .card span{font-size:inherit}
+
+/* Ordenadores de pantalla justa: que quepa el último botón de la barra */
+@media(min-width:821px) and (max-width:1420px){html:not(.car) .topbar{gap:10px}html:not(.car) .tab-item{padding:9px 13px}html:not(.car) .top-right{gap:4px}html:not(.car) .top-right .icon-btn{width:44px;height:44px}html:not(.car) .topbar .brand-pill small{display:none}}
+@media(min-width:821px) and (max-width:1060px){html:not(.car) .tab-item:not(.active) span{display:none}}
+/* Datos: gráficos y tarjetas. Colores comprobados para daltonismo en claro y en oscuro; siempre van con leyenda y tabla. */
+:root{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23}
+:root[data-theme="light"],:root[data-theme="mint"],:root[data-theme="unicornio"]{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17}
+.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{border:1px solid var(--border-strong);background:var(--glass,var(--bg-card));color:var(--text);font:650 13px var(--font);padding:0 14px;min-height:38px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.pchip:hover{border-color:var(--accent)}
+.pchip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.st-card{margin-bottom:16px}
+.st-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.st-two>.st-card{height:calc(100% - 16px);min-width:0}
+.st-q{display:inline-grid;place-items:center;width:32px;height:32px;margin:-6px 0;border:0;background:none;cursor:pointer;flex-shrink:0;padding:0}
+.st-q i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--text-faint);color:var(--text-muted);font:700 12px/1 var(--font)}
+.st-q:hover i,.st-q[aria-expanded="true"] i{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.what-on>.what{display:block}
+#page-stats .label-row .st-q{margin-left:auto}
+#page-stats .card-head h2{margin-right:auto}
+.st-open{display:none}
+.st-more{margin-top:14px}
+.st-more summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--text-muted);padding:8px 0}
+.st-csv{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.st-csv b{display:block}.st-csv span{font-size:13px;color:var(--text-muted)}
+.st-csv-b{display:flex;gap:8px;flex-wrap:wrap}
+.st-note{font-size:12.5px;line-height:1.45;color:var(--text-muted);margin-top:12px}
+.st-big{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--text)}
+.st-big+span{display:block;font-size:12.5px;color:var(--text-muted);margin:2px 0 12px}
+.vsb+.st-kv{margin-top:16px}
+/* gráfico por meses: botones de verdad, para tocar y para el teclado */
+.mc-views{margin-bottom:16px}
+.mc-plot{position:relative;height:190px;margin-left:44px}
+.mc-grid{position:absolute;left:0;right:0;border-top:1px solid var(--border)}
+.mc-grid span{position:absolute;right:calc(100% + 8px);top:-8px;font-size:11.5px;line-height:16px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-cols{position:absolute;inset:0;display:flex}
+.mc-col{flex:1 1 0;min-width:0;height:100%;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border-radius:8px 8px 0 0}
+.mc-col:hover,.mc-col.on{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.mc-bar{width:min(62%,34px);display:flex;flex-direction:column-reverse;gap:2px}
+.mc-bar i{display:block;min-height:2px}
+.mc-bar i:last-child{border-radius:4px 4px 0 0}
+.mc-none{font-size:12px;color:var(--text-faint)}
+.mc-x{display:flex;margin:6px 0 0 44px}
+.mc-x span{flex:1 1 0;min-width:0;text-align:center;font-size:11.5px;line-height:1.25;color:var(--text-muted)}
+.mc-x span.on{color:var(--text);font-weight:750}
+.mc-x small{display:block;font-size:10.5px}
+.mc-legend{display:flex;gap:6px 16px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--text-muted)}
+.lg-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:0}
+.mc-detail{margin-top:16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--text) 4%,transparent);display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:12px}
+.mc-detail h3{grid-column:1/-1;font-size:14px;font-weight:750;color:var(--text)}
+.mc-detail div{font-size:12px;color:var(--text-muted)}
+.mc-detail b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.kd-bar{display:flex;gap:2px;height:16px;margin-bottom:14px}
+.kd-bar i{display:block;min-width:3px}
+.kd-bar i:first-child{border-radius:5px 0 0 5px}.kd-bar i:last-child{border-radius:0 5px 5px 0}.kd-bar i:only-child{border-radius:5px}
+@media(max-width:900px){.st-two{grid-template-columns:minmax(0,1fr);gap:0}.st-two>.st-card{height:auto}}
+@media(max-width:560px){
+  .stats-top .pchips,.mc-views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:3px;margin-left:-3px}
+  .pchips::-webkit-scrollbar{display:none}
+  .stats-top .pchips{width:100%}
+  .mc-plot{height:170px;margin-left:36px}.mc-x{margin-left:36px}.mc-x span{font-size:10.5px}
+  #page-stats .st-card{padding:20px 18px}
+  .mc-views{gap:4px}.mc-views .pchip{padding:0 8px;font-size:12.5px}
+  .st-open{display:grid;place-items:center;width:32px;height:32px;margin:-6px -6px -6px 0;border:0;background:none;color:var(--text-muted);cursor:pointer;padding:0}
+  .st-open svg{width:20px;height:20px;stroke:currentColor;transition:transform .2s var(--ease)}
+  .st-fold>.card-head{cursor:pointer}
+  .st-fold.open .st-open svg{transform:rotate(180deg)}
+  .st-fold:not(.open)>.card-head{margin-bottom:0}
+  .st-fold:not(.open)>.card-head .st-q,.st-fold>.card-head .hint,.st-fold:not(.open)>*:not(.card-head){display:none}
+}
+html.car .pchip{min-height:50px;font-size:17px;padding:0 20px}
+html.car .mc-x span,html.car .mc-grid span,html.car .mc-legend,html.car .mc-detail div,html.car .st-note{font-size:15px}
+html.car #page-stats .kv-row,html.car #page-stats .st-more summary,html.car #page-stats .vsb-row .t,html.car .stats-top .range{font-size:17px}html.car #page-stats .kv-row .v small{font-size:14px}
+html.car .st-q{width:44px;height:44px;margin:-12px 0}html.car .st-q i{width:26px;height:26px;font-size:15px}
+html.car .mc-detail b{font-size:20px}html.car .mc-plot{height:230px}
 
 /* Accesos: botones que llenan toda la tarjeta (escritorio y coche) */
 @media(min-width:821px){
@@ -2141,49 +2181,75 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
 <!-- STATS -->
       <section class="page" id="page-stats">
         <div class="stats-top">
-          <div class="period-pick">
-            <button type="button" class="btn btn-ghost period-btn" id="statsPeriodBtn" aria-haspopup="listbox" onclick="toggleStatsMenu(event)"></button>
-            <button type="button" class="range-chip" id="statsRangeChip" style="display:none" onclick="openRangePicker()"><span id="statsRangeChipTxt"></span><span class="x" role="button" aria-label="Quitar rango" onclick="clearStatsRange(event)">✕</span></button>
-            <div class="period-menu" id="statsMenu" role="listbox"></div>
-          </div>
+          <div class="pchips" id="statsChips" role="group" aria-label="Periodo"></div>
           <div class="range" id="statsRangeLabel"></div>
-          <button type="button" class="btn btn-ghost help-toggle" id="statsHelpBtn" onclick="toggleStatsHelp()">Ocultar explicaciones</button>
         </div>
 
         <div class="grid grid-4" style="margin-bottom:16px">
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Gasto</div><span id="dl_total"></span></div><div class="value" id="st_total">—</div><div class="sub" id="st_totalSub"></div><p class="what">Todo lo pagado en el periodo: cargas, taller, seguro, ITV y otras facturas, sin la compra del coche. En la media al mes, el seguro y la ITV se reparten hasta su caducidad.</p></div>
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Cada 100 km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub"></div><p class="what">Todos los gastos entre los km reales del cuentakilómetros. El seguro y la ITV se reparten hasta su caducidad.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía de la batería que gasta el coche cada 100 km, igual que en Inicio. «De la red» suma lo que se pierde al cargar.</p></div>
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Coste / km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub">todos los gastos</div><p class="what">Lo que te cuesta cada km: cargas, taller, seguro, ITV y otras facturas (sin la compra del coche). El seguro y la ITV se reparten hasta su caducidad.</p></div>
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">León vs EVO</div></div><div class="vsb" id="chAhorro"></div><p class="what">Gasolina que habría gastado el León frente a la electricidad del EVO.</p></div>
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro vs gasolina</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub">acumulado</div><p class="what">Lo que te has ahorrado frente a hacer los mismos km con el SEAT León.</p></div>
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub"></div><p class="what">Gasolina que habría gastado el SEAT León menos lo que han costado las cargas. El detalle está en «Frente al León».</p></div>
         </div>
 
-        <div class="card" style="margin-bottom:16px" id="insightsCard">
-          <div class="card-head"><h2>Lo que dicen tus datos</h2></div>
-          <div class="insights" id="statsInsights"></div>
+        <div class="card st-card">
+          <div class="card-head"><h2>Mes a mes</h2><span class="hint" id="monthTblHint"></span></div>
+          <p class="what">Cada barra es un mes; tócala para ver su detalle. Los km cuentan en el mes de la carga, lectura o visita al taller en que se anotaron. El consumo sale de tus cargas (% de batería o kWh, y km), así que puede no coincidir con el que marca el coche.</p>
+          <div class="pchips mc-views" id="monthViews" role="group" aria-label="Qué ver en el gráfico"></div>
+          <div class="mc" id="monthChart"></div>
+          <details class="st-more"><summary>Ver en tabla</summary><div class="table-wrap"><table class="places-table" id="tblMonths"></table></div></details>
         </div>
 
-        <div class="card" style="margin-bottom:16px;display:none" id="carDataCard">
+        <div class="st-two">
+          <div class="card st-card">
+            <div class="card-head"><h2>Frente al León</h2></div>
+            <p class="what">Aquí los km salen de los kWh cargados y del consumo guardado con cada carga, no del cuentakilómetros: así cada carga se compara con la gasolina de su día. Por eso el coste cada 100 km no es el mismo que el de arriba.</p>
+            <div class="vsb" id="chAhorro"></div>
+            <div id="blkLeon" class="st-kv"></div>
+          </div>
+          <div class="card st-card">
+            <div class="card-head"><h2>Casa, trabajo y fuera</h2></div>
+            <p class="what">De dónde sale la energía que cargas y cuánto te cuesta en cada sitio. Para ver cómo cambia, elige «Energía» en «Mes a mes».</p>
+            <div id="blkKinds"></div>
+            <details class="st-more"><summary>Ver cada lugar</summary><div class="table-wrap"><table class="places-table" id="chLugares"></table></div></details>
+          </div>
+        </div>
+
+        <div class="st-two">
+          <div class="card st-card st-fold">
+            <div class="card-head"><h2>Resumen del periodo</h2></div>
+            <div id="blkSummary" class="st-kv"></div>
+          </div>
+          <div class="card st-card st-fold">
+            <div class="card-head"><h2>Previsión</h2><span class="hint">No depende del periodo</span></div>
+            <p class="what">Energía al ritmo de los últimos 90 días, más el seguro y la ITV que vencen (al mismo precio que la última vez). El taller solo se prevé cuando hay un año de historial con alguna visita.</p>
+            <div id="blkForecast" class="st-kv"></div>
+          </div>
+        </div>
+
+        <div class="card st-card" style="display:none" id="carDataCard">
           <div class="card-head"><h2>Consumo del coche</h2><span class="hint" id="carDataHint"></span></div>
           <p class="what">Lo que mide el propio coche (capturas de la app de BYD), día a día. Es consumo de batería, no de red.</p>
           <div class="rd-tiles" id="carDataTiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
           <div class="rd-daily-chart" id="carDataChart"></div>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-head"><h2>Resumen del periodo</h2></div>
-          <p class="what">Cuánto gastas, cuánto usas el coche y cómo sale frente al León. El CO₂ evitado es una estimación.</p>
-          <div class="sum3" id="blkSummary"></div>
+        <div class="st-two">
+          <div class="card st-card st-fold">
+            <div class="card-head"><h2>Consumo por época</h2><span class="hint">Todo el historial</span></div>
+            <p class="what">Media de cada estación en kWh / 100 km, dando a cada km el mismo peso. Sirve para ver cuánto influyen el aire acondicionado y el frío.</p>
+            <div class="vsb" id="blkSeasons"></div>
+          </div>
+          <div class="card st-card st-fold">
+            <div class="card-head"><h2>Batería</h2><span class="hint">Todo el historial</span></div>
+            <p class="what">Compara los kWh que entran por cada punto de batería en las primeras cargas y en las últimas. Solo cuentan cargas lentas con los kWh escritos y un 30 % o más de subida. Es orientativo: no sustituye al diagnóstico del taller.</p>
+            <div id="blkBattery"></div>
+          </div>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-head"><h2>Mes a mes</h2><span class="hint" id="monthTblHint"></span></div>
-          <p class="what">Tus últimos 12 meses: energía cargada, gasto (energía, mantenimiento y otros: seguro, ITV…) y km recorridos.</p>
-          <div class="table-wrap"><table class="places-table" id="tblMonths"></table></div>
-        </div>
-
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-head"><h2>Dónde cargas</h2></div>
-          <div class="table-wrap"><table class="places-table" id="chLugares"></table></div>
+        <div class="card st-card st-csv">
+          <div><b>Abrir en Excel</b><span>Archivos CSV con lo registrado en el periodo elegido.</span></div>
+          <div class="st-csv-b"><button type="button" class="btn btn-ghost" onclick="downloadCsv('cargas')">Descargar cargas</button><button type="button" class="btn btn-ghost" onclick="downloadCsv('meses')">Descargar meses</button></div>
         </div>
       </section>
 
@@ -2534,7 +2600,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221149';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221202';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3775,7 +3841,7 @@ function maintList(){
 const CAR_PURCHASE_MIN = 5000;
 const looksLikePurchase = d => d.category !== 'Taller' && Number(d.price) >= CAR_PURCHASE_MIN;
 function otherCosts(){
-  return (state.docs || []).filter(d=>d.category !== 'Taller' && !d.noCount && Number(d.price) > 0 && d.date && !looksLikePurchase(d)).map(d=>({ date:d.date, cost:Number(d.price), name:d.name || d.category,
+  return (state.docs || []).filter(d=>d.category !== 'Taller' && !d.noCount && Number(d.price) > 0 && d.date && !looksLikePurchase(d)).map(d=>({ date:d.date, cost:Number(d.price), name:d.name || d.category, cat:d.category,
     until: (d.category === 'Seguro' || d.category === 'ITV') && d.expires > d.date ? d.expires : '' }));
 }
 const dayNum = iso => Math.round(Date.parse(iso + 'T12:00:00Z') / 864e5);
@@ -4959,9 +5025,10 @@ const SETTING_GROUPS = [
     { key:'avgConsumption', label:'Consumo de respaldo', unit:'kWh/100 km', dec:1, min:5, max:60, hint: ()=>'Solo si aún no hay lecturas del coche' } ] },
   { title: 'Comparativa con el León', items: [
     { key:'refConsumption', label:'León FR 125 CV', unit:'l/100 km', dec:1, min:2, max:30, hint: ()=>'Consumo de referencia para el ahorro' },
+    { key:'refMaint', label:'Taller del León', unit:'€/año', dec:0, min:0, max:20000, hint: ()=>'Opcional: lo que gastaba al año en taller. Se ve aparte en Datos' },
     { key:'fuelPrice', label:'Gasolina de respaldo', unit:'€/l', dec:3, min:0.5, max:4, hint: ()=>'Solo si no hay precio del día' } ] }
 ];
-const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, homeRate:0.114, avgConsumption:17, refConsumption:6.5, fuelPrice:1.35 };
+const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, homeRate:0.114, avgConsumption:17, refConsumption:6.5, refMaint:0, fuelPrice:1.35 };
 const settingDef = key => SETTING_GROUPS.flatMap(g=>g.items).find(i=>i.key === key);
 const settingValue = key => key === 'currentKm' ? getCurrentKm() : state.config[key] != null && state.config[key] !== '' ? state.config[key] : SETTING_DEFAULTS[key];
 const trimNum = (v, dec) => Number(v).toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace('.', ',');
@@ -5101,10 +5168,11 @@ function shortDate(d){ const x = new Date(d); return isNaN(x) ? '' : x.getDate()
 const CO2_PETROL = 2.31, CO2_GRID = 0.5;   // kg CO₂ por litro de gasolina y por kWh de la red (estimación para Canarias)
 let statsPeriod = 'all', placeSort = { key: 'kwh', dir: -1 };
 try{ statsPeriod = localStorage.getItem('statsPeriod') || 'all'; }catch(e){}
-if(!['all','y1','m6','m3','m1','m','custom'].includes(statsPeriod)) statsPeriod = 'all';
+statsPeriod = { m6:'y1', m1:'m' }[statsPeriod] || statsPeriod;   // periodos que ya no se ofrecen
+if(!['all','m','pm','y','py','m3','y1','custom'].includes(statsPeriod)) statsPeriod = 'all';
 let statsCustom = { from: '', to: '' };
 try{ statsCustom = Object.assign(statsCustom, JSON.parse(localStorage.getItem('statsCustom') || '{}')); }catch(e){}
-const STATS_MONTHS = { y1: 12, m6: 6, m3: 3, m1: 1 };
+const STATS_MONTHS = { y1: 12, m3: 3 };
 const isoLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function shiftMonths(d, k){
   const x = new Date(d), day = x.getDate();
@@ -5126,7 +5194,11 @@ function statsRange(){
     return { all: false, from: f, to: t, pfrom: isoLocal(pf), pto: isoLocal(pt) };
   }
   let s, k;
-  if(statsPeriod === 'm'){ s = new Date(now.getFullYear(), now.getMonth(), 1); k = 1; }
+  const Y = now.getFullYear(), M = now.getMonth(), closed = (a, b, c, d) => ({ all: false, from: isoLocal(a), to: isoLocal(b), pfrom: isoLocal(c), pto: isoLocal(d) });
+  if(statsPeriod === 'pm') return closed(new Date(Y, M - 1, 1), new Date(Y, M, 0), new Date(Y, M - 2, 1), new Date(Y, M - 1, 0));
+  if(statsPeriod === 'py') return closed(new Date(Y - 1, 0, 1), new Date(Y - 1, 11, 31), new Date(Y - 2, 0, 1), new Date(Y - 2, 11, 31));
+  if(statsPeriod === 'm'){ s = new Date(Y, M, 1); k = 1; }
+  else if(statsPeriod === 'y'){ s = new Date(Y, 0, 1); k = 12; }
   else { k = STATS_MONTHS[statsPeriod] || 12; s = shiftMonths(now, k); s.setDate(s.getDate() + 1); }
   return { all: false, from: isoLocal(s), to, pfrom: isoLocal(shiftMonths(s, k)), pto: isoLocal(shiftMonths(now, k)) };
 }
@@ -5134,30 +5206,37 @@ function statsRange(){
 function firstRecordIso(){ const d = [...state.charges.map(c=>c.date), ...maintList().map(x=>x.date)].filter(Boolean).sort(); return d[0] || null; }
 function dataStartIso(){ return state.config.purchaseDate || firstRecordIso(); }
 const inRange = (date, from, to) => !!date && (!from || (date >= from && date <= to));
-function applyStatsHelp(){
-  let on = true; try{ on = localStorage.getItem('statsHelp') !== '0'; }catch(e){}
-  document.getElementById('page-stats').classList.toggle('help', on);
-  document.getElementById('statsHelpBtn').textContent = on ? 'Ocultar explicaciones' : 'Ver explicaciones';
-}
-function toggleStatsHelp(){
-  const on = !document.getElementById('page-stats').classList.contains('help');
-  try{ localStorage.setItem('statsHelp', on ? '1' : '0'); }catch(e){}
-  applyStatsHelp();
+// El «?» de cada tarjeta enseña su explicación.
+function addStatsHelp(){
+  document.querySelectorAll('#page-stats .what').forEach((w, i)=>{
+    const card = w.parentElement, head = card.querySelector('.label-row,.card-head'); if(!head || head.querySelector('.st-q')) return;
+    w.id = 'stWhat' + i;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'st-q'; b.innerHTML = '<i aria-hidden="true">?</i>';
+    b.setAttribute('aria-label', 'Qué significa: ' + head.querySelector('h2,.label').textContent); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', w.id);
+    b.addEventListener('click', ()=>b.setAttribute('aria-expanded', String(card.classList.toggle('what-on'))));
+    head.appendChild(b);
+  });
+  // en el móvil, las tarjetas secundarias empiezan plegadas
+  document.querySelectorAll('#page-stats .st-fold>.card-head').forEach(h=>{
+    if(h.querySelector('.st-open')) return;
+    const b = document.createElement('button'), name = h.querySelector('h2').textContent; b.type = 'button'; b.className = 'st-open'; b.setAttribute('aria-label', 'Ver ' + name); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    h.appendChild(b);
+    h.addEventListener('click', e=>{ if(e.target.closest('.st-q') || !b.getClientRects().length) return; b.setAttribute('aria-expanded', String(h.parentElement.classList.toggle('open'))); });
+  });
 }
 function setStatsPeriod(p){
   statsPeriod = p;
   try{ localStorage.setItem('statsPeriod', p); }catch(e){}
   renderStats();
 }
-const STATS_PERIODS = [['all','Todo'],['y1','Últimos 12 meses'],['m6','Últimos 6 meses'],['m3','Últimos 3 meses'],['m1','Último mes'],['m','Este mes'],['custom','Rango personalizado…']];
-function toggleStatsMenu(e){ if(e) e.stopPropagation(); document.getElementById('statsMenu').classList.toggle('open'); }
-document.addEventListener('click', ()=>{ const m = document.getElementById('statsMenu'); if(m) m.classList.remove('open'); });
-document.addEventListener('keydown', e=>{ if(e.key === 'Escape'){ const m = document.getElementById('statsMenu'); if(m) m.classList.remove('open'); } });
-function pickStatsPeriod(p){
-  document.getElementById('statsMenu').classList.remove('open');
-  if(p === 'custom') openRangePicker(); else setStatsPeriod(p);
+const STATS_PERIODS = [['all','Todo'],['m','Este mes'],['pm','Mes pasado'],['y','Este año'],['py','Año pasado'],['m3','3 meses'],['y1','12 meses'],['custom','Elegir fechas']];
+// Fila de botones: se crea una vez y después solo se marca el elegido, para no perder el foco del teclado.
+function chipRow(box, list, on, pick){
+  if(!box.children.length) list.forEach(([k, label])=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'pchip'; b.dataset.k = k; b.textContent = label; b.addEventListener('click', ()=>pick(k)); box.appendChild(b); });
+  [...box.children].forEach(b=>{ const is = b.dataset.k === on; b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is)); });
 }
-function clearStatsRange(e){ if(e) e.stopPropagation(); setStatsPeriod('all'); }
+function pickStatsPeriod(p){ if(p === 'custom') openRangePicker(); else setStatsPeriod(p); }
 /* selector de rango con calendario */
 let rp = { y: 0, m: 0, from: '', to: '' };
 const RP_MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -5247,7 +5326,7 @@ function consumptionByTrip(){
     socIds.add(c.id);
     const km = Number(c.km) - Number(p.km), drop = Number(p.socEnd) - Number(c.socStart);
     if(km < 20 || drop < 5) continue;                       // tramos muy cortos dan ruido
-    items.push({ ts: chargeTs(c), date: c.date, label: shortDate(c.date), value: drop / 100 * VEHICLE_BATTERY_KWH / km * 100 });
+    items.push({ ts: chargeTs(c), date: c.date, label: shortDate(c.date), km, value: drop / 100 * VEHICLE_BATTERY_KWH / km * 100 });
   }
   const list = all.filter(c=>Number(c.km) > 0);
   for(let i = 1; i < list.length; i++){
@@ -5255,7 +5334,7 @@ function consumptionByTrip(){
     const km = Number(list[i].km) - Number(list[i-1].km), kwh = kwhOf(list[i]);
     if(km < 20 || kwh <= 0) continue;
     const v = kwh * effOf(list[i]) / km * 100;
-    if(v >= 5 && v <= 60) items.push({ ts: chargeTs(list[i]), date: list[i].date, label: shortDate(list[i].date), value: v });
+    if(v >= 5 && v <= 60) items.push({ ts: chargeTs(list[i]), date: list[i].date, label: shortDate(list[i].date), km, value: v });
   }
   items.sort((a,b)=> a.ts - b.ts);
   return { items };
@@ -5263,9 +5342,11 @@ function consumptionByTrip(){
 function monthLabel(k){ return new Date(k + '-01T12:00:00').toLocaleDateString('es-ES', { month: 'short', year: '2-digit' }); }
 
 // Series por mes (gasto en energía y en mantenimiento, kWh y km), con los meses vacíos incluidos; máximo 24.
-function monthSeries(from, to){
-  const E = {}, M = {}, O = {}, K = {}, Q = {}, add = (o,k,v)=>{ o[k] = (o[k] || 0) + v; };
-  state.charges.forEach(c=>{ if(inRange(c.date, from, to)){ const k = c.date.slice(0, 7); add(E, k, chargeCostOf(c)); add(K, k, kwhOf(c)); } });
+const placeKind = c => c.location === 'Casa' ? 'home' : c.location === 'Trabajo' ? 'work' : 'out';
+function monthSeries(from, to, max){
+  const E = {}, M = {}, O = {}, K = {}, Q = {}, P = { home: {}, work: {}, out: {} }, PK = {}, PC = {}, CK = {}, CW = {}, add = (o,k,v)=>{ o[k] = (o[k] || 0) + v; };
+  state.charges.forEach(c=>{ if(inRange(c.date, from, to)){ const k = c.date.slice(0, 7); add(E, k, chargeCostOf(c)); add(K, k, kwhOf(c)); add(P[placeKind(c)], k, kwhOf(c)); if(kwhOf(c) > 0 && c.cost != null && c.cost !== ''){ add(PK, k, kwhOf(c)); add(PC, k, Number(c.cost) || 0); } } });
+  consumptionByTrip().items.forEach(t=>{ if(inRange(t.date, from, to)){ const k = t.date.slice(0, 7); add(CK, k, t.km); add(CW, k, t.value * t.km / 100); } });
   maintList().forEach(m=>{ if(inRange(m.date, from, to)) add(M, m.date.slice(0, 7), Number(m.cost || 0)); });
   otherCosts().forEach(x=>{ if(inRange(x.date, from, to)) add(O, x.date.slice(0, 7), x.cost); });
   // los km cuentan en el mes del registro en que aparecen; los del primer registro, desde 0, para que los meses sumen el total
@@ -5279,10 +5360,10 @@ function monthSeries(from, to){
   for(let y = +a.slice(0, 4), m = +a.slice(5, 7); ; ){
     const k = y + '-' + String(m).padStart(2, '0');
     if(k > b) break;
-    out.push({ key: k, label: monthLabel(k), energy: E[k] || 0, maint: M[k] || 0, other: O[k] || 0, kwh: K[k] || 0, km: Q[k] || 0 });
+    out.push({ key: k, label: monthLabel(k), energy: E[k] || 0, maint: M[k] || 0, other: O[k] || 0, kwh: K[k] || 0, km: Q[k] || 0, home: P.home[k] || 0, work: P.work[k] || 0, out: P.out[k] || 0, price: PK[k] > 0 ? PC[k] / PK[k] : null, cons: CK[k] > 0 ? CW[k] / CK[k] * 100 : null });
     if(++m > 12){ m = 1; y++; }
   }
-  return out.slice(-24);
+  return out.slice(-(max || 24));
 }
 
 // Consumo de un periodo según el propio coche: entre la última lectura anterior (o la primera del periodo) y la última del periodo.
@@ -5354,67 +5435,212 @@ function renderPlaces(m){
       '<td class="num hide-sm">' + r.n + '</td><td class="num">' + nf(r.kwh, 1) + '</td><td class="num">' + fmtEUR(r.cost) + '</td><td class="num">' + nf(r.price, 3) + '</td></tr>').join('') + '</tbody>';
 }
 
-// Conclusiones en lenguaje llano a partir de los datos del periodo.
-function renderInsights(m){
-  const el = document.getElementById('statsInsights'); if(!el) return;
-  const out = [], card = (big, txt) => out.push('<div class="ins"><b>' + big + '</b><span>' + txt + '</span></div>');
-  const isHome = c => c.location === 'Casa', isWork = c => c.location === 'Trabajo';
-  const homeKwh = state.charges.filter(c=>isHome(c) && kwhOf(c) > 0 && c.cost != null && c.cost !== '' && Number(c.cost) > 0);
-  const homePrice = homeKwh.length ? homeKwh.reduce((s,c)=>s + Number(c.cost), 0) / homeKwh.reduce((s,c)=>s + kwhOf(c), 0) : currentHomeRate();
-  // 1. ahorro anual a este ritmo (con todo el historial: un periodo corto engaña)
-  const all = computeSavings(), since = dataStartIso();
-  if(all.saved > 0 && since){
-    const days = Math.max(1, Math.round((Date.now() - new Date(since + 'T12:00:00')) / 864e5) + 1);   // mismos días que la proyección anual del resumen
-    if(days >= 30) card('≈ ' + fmtEUR(all.saved / days * 365), 'es lo que ahorrarías al año frente al León si sigues a este ritmo.');
+/* ---- previsión, estaciones, batería y CSV: solo cuentas, sin pantalla ---- */
+// inversa de dayNum (que cuenta desde el mediodía y redondea hacia arriba)
+const isoFromDay = n => new Date((n - .5) * 864e5).toISOString().slice(0, 10);
+// Seguro e ITV que vencen hasta una fecha: se supone que se renuevan por el mismo tiempo y precio que la última vez.
+function futureRenewals(to){
+  const today = isoToday(), last = {}, out = [], end = dayNum(to);
+  const all = otherCosts();
+  all.forEach(x=>{ if(x.until && (!last[x.cat] || x.until > last[x.cat].until)) last[x.cat] = x; });
+  all.forEach(x=>{ if(x.date > today && x.date <= to) out.push({ name: x.name, date: x.date, cost: x.cost }); });   // facturas ya registradas con fecha futura
+  Object.values(last).forEach(x=>{
+    const len = dayNum(x.until) - dayNum(x.date);
+    if(x.until < today || len < 28) return;
+    for(let d = dayNum(x.until); d <= end; d += len) out.push({ name: x.cat, date: isoFromDay(d), cost: x.cost });
+  });
+  return out.sort((a,b)=> a.date.localeCompare(b.date));
+}
+// Lo que falta por gastar hasta una fecha. Sin 30 días de cargas no se calcula.
+function forecast(to){
+  const today = isoToday(), T = dayNum(today), first = state.charges.map(c=>c.date).filter(d=>d && d <= today).sort()[0];
+  if(!first) return null;
+  const from = Math.max(dayNum(first), T - 89), days = T - from + 1;
+  if(days < 30) return null;
+  const iso = isoFromDay(from), left = Math.max(0, dayNum(to) - T);
+  const energy = state.charges.filter(c=>inRange(c.date, iso, today)).reduce((s,c)=>s + chargeCostOf(c), 0) / days * left;
+  const start = dataStartIso(), year = isoFromDay(T - 364);
+  const visits = maintList().filter(m=>inRange(m.date, year, today) && Number(m.cost) > 0);
+  const maint = start && T - dayNum(start) >= 364 && visits.length ? visits.reduce((s,m)=>s + Number(m.cost), 0) / 365 * left : null;
+  const renew = futureRenewals(to);
+  return { left, days, energy, maint, renew, total: energy + (maint || 0) + renew.reduce((s,x)=>s + x.cost, 0) };
+}
+// Consumo medio por estación (meteorológica), con el mismo peso para cada km.
+const SEASONS = ['Invierno','Primavera','Verano','Otoño'];
+const SEASON_MIN_KM = 200;
+function seasonConsumption(){
+  const a = SEASONS.map(name=>({ name, km: 0, kwh: 0 }));
+  consumptionByTrip().items.forEach(t=>{ const x = a[Math.floor(Number(t.date.slice(5, 7)) % 12 / 3)]; x.km += t.km; x.kwh += t.value * t.km / 100; });
+  return a.map(x=>({ ...x, value: x.km >= SEASON_MIN_KM ? x.kwh / x.km * 100 : null }));
+}
+// Batería: kWh que entran por cada punto de %, primeras cargas frente a últimas. El % no tiene decimales, así que hacen falta muchas cargas.
+const BAT_MIN_N = 20;
+const BAT_MIN_DAYS = 300;
+function batteryTrend(){
+  const l = state.charges.filter(c=>!isFastCharge(c) && Number(c.kwh) > 0 && c.socStart != null && c.socEnd != null && c.date && Number(c.socEnd) - Number(c.socStart) >= 30)
+    .map(c=>({ day: dayNum(c.date), v: Number(c.kwh) * effOf(c) / (Number(c.socEnd) - Number(c.socStart)) * 100 })).filter(x=>x.v > VEHICLE_BATTERY_KWH * .7 && x.v < VEHICLE_BATTERY_KWH * 1.3).sort((a,b)=> a.day - b.day);
+  const n = l.length, days = n ? l[n-1].day - l[0].day : 0;
+  if(n < BAT_MIN_N || days < BAT_MIN_DAYS) return { ready: false, n, days };
+  const k = Math.floor(n / 3), st = g=>{ const m = g.reduce((s,x)=>s + x.v, 0) / g.length; return { m, e: g.reduce((s,x)=>s + (x.v - m) ** 2, 0) / (g.length - 1) / g.length }; };
+  const a = st(l.slice(0, k)), b = st(l.slice(-k));
+  return { ready: true, n, days, pct: (b.m - a.m) / a.m * 100, margin: 1.96 * Math.sqrt(a.e + b.e) / a.m * 100 };
+}
+// CSV para Excel en español: punto y coma, coma decimal; un texto que empiece como una fórmula se guarda como texto.
+function csvCell(v){
+  if(v == null || (typeof v === 'number' && !isFinite(v))) return '';
+  if(typeof v === 'number') return String(Math.round(v * 1e4) / 1e4).replace('.', ',');
+  const t = /^[=+\-@\t\r]/.test(v) ? "'" + v : String(v);
+  return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+const csvText = rows => '\uFEFF' + rows.map(r=>r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+function chargesCsv(from, to){
+  const n = v => v == null || v === '' ? null : Number(v);
+  const c0 = savingsConsumption(), refL = Number(state.config.refConsumption) || 6.5, rate = Number(state.config.electricRate) || 0.15;
+  return csvText([['Fecha','Hora','Lugar','Tipo','Km','Batería inicial (%)','Batería final (%)','kWh','kWh estimados','Coste (€)','€/kWh','Gasolina (€/l)','Gasolina estimada','Ahorro frente al León (€)']].concat(
+    state.charges.filter(c=>inRange(c.date, from, to)).sort((a,b)=> chargeTs(a) - chargeTs(b)).map(c=>{
+      const k = kwhOf(c), co = chargeCostOf(c), r = chargeSavingParts(c, c0, refL, rate);
+      return [c.date, c.time || '', c.location || 'Otro', isFastCharge(c) ? 'Rápida' : 'Lenta', n(c.km), n(c.socStart), n(c.socEnd), k > 0 ? k : null, kwhIsEst(c) ? 'sí' : 'no', co, k > 0 ? co / k : null, n(c.fuelPrice), chargeFuelIsEst(c) ? 'sí' : 'no', r ? r.gas - r.cost : null];
+    })));
+}
+function monthsCsv(from, to){
+  return csvText([['Mes','kWh','kWh en casa','kWh en el trabajo','kWh fuera','Energía (€)','Taller (€)','Seguro, ITV y otros (€)','Total (€)','€/kWh','Km','Consumo (kWh/100 km)']].concat(
+    monthSeries(from, to, 600).map(x=>[x.key, x.kwh, x.home, x.work, x.out, x.energy, x.maint, x.other, x.energy + x.maint + x.other, x.price, x.km, x.cons])));
+}
+function downloadCsv(what){
+  const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to;
+  const blob = new Blob([what === 'meses' ? monthsCsv(from, to) : chargesCsv(from, to)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'ev-manager-evo-' + what + '-' + (from ? from + '-a-' + to : isoToday()) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 30000);
+  toast('Archivo descargado', 'success');
+}
+
+/* ---- gráfico por meses ---- */
+const MONTH_VIEWS = {
+  gasto: { label:'Gasto', unit:' €', parts:[['energy','Energía','--c1'],['maint','Taller','--c2'],['other','Seguro, ITV y otros','--c3']] },
+  energia: { label:'Energía', unit:' kWh', parts:[['home','Casa','--c4'],['work','Trabajo','--c5'],['out','Fuera','--c6']] },
+  km: { label:'Km', unit:' km', parts:[['km','Km','--accent']] },
+  consumo: { label:'Consumo', unit:' kWh/100 km', parts:[['cons','Consumo','--accent']] },
+  precio: { label:'€/kWh', unit:' €/kWh', parts:[['price','Precio medio','--accent']] }
+};
+let monthView = 'gasto', monthSel = '', monthData = [];
+function niceMax(v){ const p = 10 ** Math.floor(Math.log10(v)); return p * [1, 2, 4, 6, 8, 10].find(m=>m * p >= v * .9999); }
+const monthLong = k => { const t = new Date(k + '-01T12:00:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
+function showMonth(k){
+  const x = monthData.find(m=>m.key === k), box = document.getElementById('monthDetail'); if(!x || !box) return;
+  const it = (l, v, c) => '<div><b>' + v + '</b>' + (c ? '<i class="lg-sw" style="background:var(' + c + ')"></i>' : '') + l + '</div>';
+  const V = MONTH_VIEWS[monthView], sw = f => (V.parts.length > 1 && (V.parts.find(p=>p[0] === f) || [])[2]) || '';
+  const list = [it('Total', fmtEUR(x.energy + x.maint + x.other)), it('Energía', fmtEUR(x.energy), sw('energy'))];
+  if(x.maint > 0) list.push(it('Taller', fmtEUR(x.maint), sw('maint')));
+  if(x.other > 0) list.push(it('Seguro, ITV y otros', fmtEUR(x.other), sw('other')));
+  if(monthView === 'energia') V.parts.forEach(p=>{ if(x[p[0]] > 0) list.push(it(p[1], nf(x[p[0]], 1) + ' kWh', p[2])); });
+  else list.push(it('Cargado', x.kwh > 0 ? nf(x.kwh, 1) + ' kWh' : '—'));
+  list.push(it('Recorrido', x.km > 0 ? fmtNum(x.km) + ' km' : '—'), it('kWh / 100 km', x.cons != null ? nf(x.cons, 1) : '—'), it('€/kWh de media', x.price != null ? nf(x.price, 3) : '—'));
+  box.innerHTML = '<h3>' + monthLong(k) + '</h3>' + list.join('');
+}
+function selectMonth(k){
+  monthSel = k; showMonth(k);
+  document.querySelectorAll('#monthChart .mc-col').forEach(b=>{ const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('#monthChart .mc-x span').forEach(b=>b.classList.toggle('on', b.dataset.k === k));
+}
+function renderMonthChart(){
+  const box = document.getElementById('monthChart'), V = MONTH_VIEWS[monthView], d = monthData;
+  chipRow(document.getElementById('monthViews'), Object.entries(MONTH_VIEWS).map(([k, v])=>[k, v.label]), monthView, k=>{ monthView = k; renderMonthChart(); });
+  const total = x => V.parts.reduce((s, p)=>s + (x[p[0]] || 0), 0), top = Math.max(0, ...d.map(total));
+  if(!(top > 0)){ box.innerHTML = '<div class="empty-mini">Sin datos en este periodo</div>'; return; }
+  const max = niceMax(top), dec = max <= 1 ? (max < .2 ? 3 : 2) : max < 10 ? 1 : 0, val = v => dec ? nf(v, dec) : fmtNum(v), used = V.parts.filter(p=>d.some(x=>x[p[0]] > 0));
+  const say = x => monthLong(x.key) + ': ' + (total(x) > 0 ? nf(total(x), monthView === 'precio' ? 3 : monthView === 'km' ? 0 : monthView === 'gasto' ? 2 : 1) + V.unit : 'sin datos');
+  box.innerHTML = '<div class="mc-legend">' + (V.parts.length > 1 ? used.map(p=>'<span><i class="lg-sw" style="background:var(' + p[2] + ')"></i>' + p[1] + '</span>').join('') + '<span>en' + V.unit + '</span>' : '<span>' + V.parts[0][1] + (monthView === 'km' ? '' : ', en' + V.unit) + '</span>') + '</div>' +
+    '<div class="mc-plot">' + [max, max / 2, 0].map(v=>'<div class="mc-grid" style="top:' + (100 - v / max * 100) + '%"><span>' + val(v) + '</span></div>').join('') +
+    '<div class="mc-cols">' + d.map(x=>'<button type="button" class="mc-col" data-k="' + x.key + '" aria-label="' + say(x) + '" title="' + say(x) + '">' + (total(x) > 0 ? '<span class="mc-bar" style="height:' + (total(x) / max * 100) + '%">' + V.parts.filter(p=>x[p[0]] > 0).map(p=>'<i style="flex:' + x[p[0]] + ' 1 0;background:var(' + p[2] + ')"></i>').join('') + '</span>' : '<span class="mc-none">·</span>') + '</button>').join('') + '</div></div>' +
+    '<div class="mc-x" aria-hidden="true">' + d.map((x, i)=>'<span data-k="' + x.key + '">' + MONTHS_SHORT[Number(x.key.slice(5)) - 1] + (i === 0 || x.key.endsWith('-01') ? '<small>' + x.key.slice(0, 4) + '</small>' : '') + '</span>').join('') + '</div>' +
+    '<div class="mc-detail" id="monthDetail" aria-live="polite"></div>';
+  const has = d.filter(x=>x.energy + x.maint + x.other + x.kwh + x.km > 0);
+  selectMonth(d.some(x=>x.key === monthSel) ? monthSel : (has[has.length - 1] || d[d.length - 1]).key);
+}
+const MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function initMonthChart(){
+  const box = document.getElementById('monthChart');
+  box.addEventListener('click', e=>{ const b = e.target.closest('.mc-col'); if(b) selectMonth(b.dataset.k); });
+}
+
+/* ---- tarjetas ---- */
+const vsbRow = (l, v, w, c) => '<div class="vsb-row"><div class="t"><span>' + l + '</span><b>' + v + '</b></div><div class="bar"><i style="width:' + Math.max(2, w) + '%;background:' + c + '"></i></div></div>';
+function renderLeon(m, days){
+  const bars = document.getElementById('chAhorro'), kv = document.getElementById('blkLeon');
+  if(!(m.kwhS > 0 && m.gas > 0)){ bars.innerHTML = '<div class="empty-mini">Registra cargas con kWh para comparar.</div>'; kv.innerHTML = ''; return; }
+  const top = Math.max(m.gas, m.elec), p100 = v => fmtEUR(v / m.kmEq * 100), all = computeSavings(), since = dataStartIso();
+  bars.innerHTML = vsbRow('SEAT León, en gasolina', fmtEUR(m.gas), m.gas / top * 100, 'var(--text-faint)') + vsbRow('BYD EVO, en cargas', fmtEUR(m.elec), m.elec / top * 100, 'var(--accent)');
+  const age = since ? Math.max(1, dayNum(isoToday()) - dayNum(since) + 1) : 0, tanks = m.saved / (50 * currentFuelPrice());
+  const leon = (Number(state.config.refMaint) || 0) * days / 365;
+  kv.innerHTML = kvRow('Cada 100 km, el León', p100(m.gas)) + kvRow('Cada 100 km, el EVO', p100(m.elec), 'según los kWh cargados') +
+    (age >= 30 && all.saved > 0 ? kvRow('Ahorro al año, a este ritmo', '≈ ' + fmtEUR(all.saved / age * 365), 'con todo el historial') : '') +
+    (m.saved > 0 && tanks >= .3 ? kvRow('Ahorro en depósitos de 50 l', nf(tanks, 1)) : '') +
+    kvRow('CO₂ evitado', m.co2 != null ? '≈ ' + fmtKg(m.co2) : '—') +
+    (leon > 0 ? kvRow('Taller del León en este tiempo', '≈ ' + fmtEUR(leon), 'EVO: ' + fmtEUR(m.mCost)) + kvRow('Ahorro contando el taller', '≈ ' + fmtEUR(m.saved + leon - m.mCost)) : '') +
+    (leon > 0 ? '' : '<p class="st-note">Solo compara gasolina con electricidad. Para contar también el taller, pon en Configuración lo que gastaba el León al año.</p>');
+}
+function renderKinds(m){
+  const box = document.getElementById('blkKinds'), K = MONTH_VIEWS.energia.parts.map(([k, name, c])=>{ const l = m.ch.filter(x=>placeKind(x) === k); return { k, name, c, n: l.length, kwh: l.reduce((s,x)=>s + kwhOf(x), 0), cost: l.reduce((s,x)=>s + chargeCostOf(x), 0) }; }).filter(x=>x.n);
+  const kwh = K.reduce((s,x)=>s + x.kwh, 0);
+  if(!(kwh > 0)){ box.innerHTML = '<div class="empty-mini">Sin cargas en este periodo</div>'; return; }
+  const notes = [], paid = l => l.filter(c=>kwhOf(c) > 0 && c.cost != null && c.cost !== '' && Number(c.cost) > 0), sum = (l, f) => l.reduce((s,c)=>s + f(c), 0);
+  const home = paid(state.charges.filter(c=>placeKind(c) === 'home')), homePrice = home.length ? sum(home, c=>Number(c.cost)) / sum(home, kwhOf) : currentHomeRate();
+  const pub = paid(m.ch.filter(c=>placeKind(c) === 'out'));
+  if(pub.length){ const kw = sum(pub, kwhOf), pd = sum(pub, c=>Number(c.cost)), diff = pd - kw * homePrice; if(diff >= 1) notes.push('Cargando en casa lo que se pagó fuera habrían sido <b>' + fmtEUR(diff) + '</b> menos.'); }
+  if(m.free.length){ const kw = sum(m.free, kwhOf); notes.push('<b>' + m.free.length + (m.free.length === 1 ? ' carga gratis' : ' cargas gratis') + '</b> (' + nf(kw, 0) + ' kWh): en casa habrían costado ' + fmtEUR(kw * homePrice) + '.'); }
+  box.innerHTML = '<div class="kd-bar" aria-hidden="true">' + K.filter(x=>x.kwh > 0).map(x=>'<i style="flex:' + x.kwh + ' 1 0;background:var(' + x.c + ')"></i>').join('') + '</div><div class="st-kv">' +
+    K.map(x=>kvRow('<i class="lg-sw" style="background:var(' + x.c + ')"></i>' + x.name + ' · ' + nf(x.kwh / kwh * 100, 0) + ' %', fmtEUR(x.cost), nf(x.kwh, 0) + ' kWh' + (x.kwh > 0 ? ' a ' + nf(x.cost / x.kwh, 3) + ' €' : '') + ' · ' + x.n + (x.n === 1 ? ' carga' : ' cargas'))).join('') + '</div>' + (notes.length ? '<p class="st-note">' + notes.join(' ') + '</p>' : '');
+}
+function renderForecast(){
+  const box = document.getElementById('blkForecast'), today = isoToday(), y = today.slice(0, 4), f = forecast(y + '-12-31'), g = forecast(isoFromDay(dayNum(today) + 365));
+  if(!f || !g){ box.innerHTML = '<div class="empty-mini">Hacen falta 30 días de cargas para calcularla.</div>'; return; }
+  const spent = periodMetrics(y + '-01-01', today).total, names = l => l.map(x=>escapeHtml(x.name) + ' (' + shortDate(x.date) + '): ' + fmtEUR(x.cost)).join('<br>');
+  box.innerHTML = '<div class="st-big">≈ ' + fmtEUR(spent + f.total) + '</div><span>al acabar ' + y + '</span>' +
+    kvRow('Gastado hasta hoy', fmtEUR(spent)) + kvRow('Energía hasta fin de año', '≈ ' + fmtEUR(f.energy), f.left + (f.left === 1 ? ' día' : ' días')) + (f.renew.length ? kvRow('Seguro, ITV y facturas', '≈ ' + fmtEUR(f.renew.reduce((s,x)=>s + x.cost, 0)), names(f.renew)) : '') +
+    (f.maint != null ? kvRow('Taller hasta fin de año', '≈ ' + fmtEUR(f.maint)) : '') +
+    kvRow('Próximos 12 meses', '≈ ' + fmtEUR(g.total), 'energía ' + fmtEUR(g.energy) + (g.renew.length ? '<br>' + names(g.renew) : '') + (g.maint != null ? '<br>taller ' + fmtEUR(g.maint) : '')) +
+    (g.maint == null ? '<p class="st-note">Sin contar el taller: hace falta un año de historial con alguna visita.</p>' : '') + (g.renew.length ? '' : '<p class="st-note">Sin seguro ni ITV: añade sus documentos con precio y caducidad para incluirlos.</p>');
+}
+function renderSeasons(){
+  const a = seasonConsumption(), ok = a.filter(x=>x.value != null), box = document.getElementById('blkSeasons');
+  if(!ok.length){ box.innerHTML = '<div class="empty-mini">Hacen falta al menos ' + SEASON_MIN_KM + ' km entre cargas con los km anotados.</div>'; return; }
+  const top = Math.max(...ok.map(x=>x.value)), lo = ok.reduce((m,x)=>x.value < m.value ? x : m), hi = ok.reduce((m,x)=>x.value > m.value ? x : m);
+  box.innerHTML = a.filter(x=>x.km > 0).map(x=>x.value != null ? vsbRow(x.name + ' · ' + fmtNum(Math.round(x.km)) + ' km', nf(x.value, 1), x.value / top * 100, 'var(--accent)') : '<p class="st-note" style="margin:0">' + x.name + ': aún pocos km</p>').join('') +
+    '<p class="st-note" style="margin:0">' + (ok.length > 1 ? hi.name + ' gasta un ' + nf((hi.value / lo.value - 1) * 100, 0) + ' % más que ' + lo.name.toLowerCase() + '.' : 'Se podrá comparar cuando haya datos de otra estación.') + '</p>';
+}
+function renderBattery(){
+  const b = batteryTrend(), box = document.getElementById('blkBattery');
+  if(!b.ready){
+    box.innerHTML = '<div class="st-kv">' + kvRow('Cargas válidas', b.n + ' de ' + BAT_MIN_N) + kvRow('Tiempo entre la primera y la última', b.days + ' de ' + BAT_MIN_DAYS + ' días') + '</div><p class="st-note">Todavía no hay datos para decir algo fiable. Se calculará solo cuando se completen.</p>'; return;
   }
-  // 2. depósitos
-  if(m.saved != null && m.saved > 0){
-    const tanks = m.saved / (50 * currentFuelPrice());
-    if(tanks >= 0.3) card(nf(tanks, 1) + ' depósitos', 'de 50 l de gasolina es lo que llevas ahorrado en este periodo.');
-  }
-  // 3. cargar en casa
-  const pub = m.ch.filter(c=>!isHome(c) && !isWork(c) && kwhOf(c) > 0 && c.cost != null && c.cost !== '' && Number(c.cost) > 0);
-  if(pub.length){
-    const kw = pub.reduce((s,c)=>s + kwhOf(c), 0), paid = pub.reduce((s,c)=>s + Number(c.cost), 0), diff = paid - kw * homePrice;
-    if(diff >= 1) card(fmtEUR(diff), 'habrías ahorrado cargando en casa los ' + nf(kw, 0) + ' kWh que pagaste fuera (' + nf(paid / kw, 2) + ' frente a ' + nf(homePrice, 3) + ' €/kWh).');
-  }
-  // 4. cargas gratis
-  if(m.free.length){
-    const kw = m.free.reduce((s,c)=>s + kwhOf(c), 0);
-    card(fmtEUR(kw * homePrice), m.free.length + (m.free.length === 1 ? ' carga gratis' : ' cargas gratis') + ' (' + nf(kw, 0) + ' kWh): lo que costarían a tarifa de casa.');
-  }
-  // 5. tendencia del consumo
-  if(m.trips.length >= 6){
-    const h = Math.floor(m.trips.length / 2), avg = a=>a.reduce((s,t)=>s + t.value, 0) / a.length;
-    const first = avg(m.trips.slice(0, h)), last = avg(m.trips.slice(-h)), d = (last - first) / first * 100;
-    if(Math.abs(d) >= 3) card((d < 0 ? '▼ ' : '▲ ') + Math.abs(d).toFixed(0) + ' %', 'ha ' + (d < 0 ? 'bajado' : 'subido') + ' tu consumo en la segunda mitad del periodo (' + nf(first, 1) + ' → ' + nf(last, 1) + ' kWh/100 km).');
-  }
-  el.innerHTML = out.length ? out.slice(0, 4).join('') : '<div class="empty-mini" style="grid-column:1/-1">Registra cargas con kWh, coste y km para ver conclusiones.</div>';
+  const sure = Math.abs(b.pct) > b.margin;
+  box.innerHTML = '<div class="st-big">' + (sure ? '≈ ' + (b.pct > 0 ? '+' : '−') + nf(Math.abs(b.pct), 1) + ' %' : 'Sin cambio claro') + '</div><span>de capacidad entre las primeras y las últimas cargas</span><div class="st-kv">' + kvRow('Diferencia medida', (b.pct > 0 ? '+' : '−') + nf(Math.abs(b.pct), 1) + ' % (± ' + nf(b.margin, 1) + ')') + kvRow('Cargas usadas', b.n) + '</div>';
 }
 function renderStats(){
-  if(!document.getElementById('chAhorro')) return;
-  applyStatsHelp();
-  const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to;
-  const m = periodMetrics(from, to), pm = r.all ? null : periodMetrics(r.pfrom, r.pto);
-  const cur = STATS_PERIODS.find(x=>x[0] === statsPeriod) || STATS_PERIODS[0];
-  document.getElementById('statsPeriodBtn').textContent = (statsPeriod === 'custom' ? 'Rango' : cur[1]) + ' ▾';
-  document.getElementById('statsMenu').innerHTML = STATS_PERIODS.map(x=>'<button type="button" role="option" class="' + (x[0] === statsPeriod ? 'on' : '') + '" onclick="pickStatsPeriod(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
+  const chips = document.getElementById('statsChips'); if(!chips) return;
+  addStatsHelp();
+  chipRow(chips, STATS_PERIODS, statsPeriod, pickStatsPeriod);
+  const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to, today = isoToday();
+  const m = periodMetrics(from, to), pm0 = r.all ? null : periodMetrics(r.pfrom, r.pto), pm = pm0 && dataStartIso() && r.pfrom >= dataStartIso() ? pm0 : null;   // solo se compara con un periodo completo con el coche
   renderStatsCar(r);
-  const chip = document.getElementById('statsRangeChip'), isCu = statsPeriod === 'custom' && statsCustom.from;
-  chip.style.display = isCu ? '' : 'none';
-  if(isCu) document.getElementById('statsRangeChipTxt').textContent = fmtDate(r.from) + ' – ' + fmtDate(r.to);
-  document.getElementById('statsRangeLabel').textContent = r.all ? 'Todo el historial' : fmtDate(r.from) + ' – ' + fmtDate(r.to) + ' · comparado con ' + fmtDate(r.pfrom) + ' – ' + fmtDate(r.pto);
-  const fr = firstRecordIso(), full = r.all || !fr || r.from <= fr;   // el periodo ya incluye todos los registros: mismas cifras que «Todo»
-  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  document.getElementById('statsRangeLabel').textContent = r.all ? 'Todo el historial' : fmtDate(r.from) + ' – ' + fmtDate(r.to) + (pm ? ' · comparado con ' + fmtDate(r.pfrom) + ' – ' + fmtDate(r.pto) : '');
+  const fr = firstRecordIso(), full = r.all || ((!fr || r.from <= fr) && r.to >= today);   // el periodo ya incluye todos los registros: mismas cifras que «Todo»
+  const set = (id, v) => { document.getElementById(id).textContent = v; }, delta = (id, a, b, up) => { document.getElementById(id).innerHTML = deltaHtml(a, b, up); };
+  // días que abarca el periodo: nunca empieza antes de la compra o el primer registro ni acaba después de hoy
+  const first = dataStartIso(), startIso = r.all ? first : (first && first > r.from ? first : r.from), endIso = r.all || r.to > today ? today : r.to;
+  const days = startIso && startIso <= endIso ? dayNum(endIso) - dayNum(startIso) + 1 : 0;
 
-  // destacadas
-  set('st_saved', m.saved != null ? fmtEUR(m.saved) : '—');
-  set('st_savedSub', m.saved != null ? (m.gas > 0 ? Math.round(m.saved / m.gas * 100) + ' % menos que con el León' : 'acumulado') : 'Registra cargas con kWh');
-  document.getElementById('dl_saved').innerHTML = deltaHtml(m.saved, pm && pm.saved, true);
+  set('st_total', fmtEUR(m.total));
+  set('st_totalSub', days >= 30 ? fmtEUR(m.used / (days / 30.44)) + ' al mes de media' : 'pagado en el periodo');
+  delta('dl_total', m.total, pm && pm.total, false);
   const cpk = full ? (m.used > 0 && m.km > 0 ? m.used / m.km : null) : m.costKm;
-  set('st_costPerKm', cpk != null ? nf(cpk, 3) + ' €' : '—');
-  set('st_costPerKmSub', cpk != null ? nf(cpk * 100, 2) + ' €/100 km (cargas ' + nf((m.eKm || 0) * 100, 2) + ') · ' + fmtNum(m.km) + ' km' : 'Anota los km en tus registros');
-  document.getElementById('dl_costKm').innerHTML = deltaHtml(cpk, pm && pm.costKm, false);
+  set('st_costPerKm', cpk != null ? fmtEUR(cpk * 100) : '—');
+  set('st_costPerKmSub', cpk != null ? 'solo en cargas, ' + fmtEUR((m.eKm || 0) * 100) : 'Anota los km en tus registros');
+  delta('dl_costKm', cpk, pm && pm.costKm, false);
+  set('st_saved', m.saved != null ? fmtEUR(m.saved) : '—');
+  set('st_savedSub', m.saved != null ? (m.gas > 0 ? Math.round(m.saved / m.gas * 100) + ' % menos que la gasolina del León' : 'frente al León') : 'Registra cargas con kWh');
+  delta('dl_saved', m.saved, pm && pm.saved, true);
   const car = carConsumption(), cons = full ? (car.value > 0 ? car.value : null) : m.cons, consSrc = full ? car.source : m.consSrc;
   set('st_cons', cons != null ? nf(cons, 1) : '—');
   // lo que se paga: el consumo del coche más las pérdidas de las cargas del periodo
@@ -5423,51 +5649,25 @@ function renderStats(){
   document.getElementById('st_consSub').innerHTML = cons == null ? 'Sin tramos en este periodo' : 'kWh / 100 km · ' + CONS_SOURCES[consSrc] + (consSrc === 'config' ? '' : ' · ' + estSpan(nf(cons / eff, 1) + ' de la red', wallTip));
   document.getElementById('dl_cons').innerHTML = pm && !full && pm.consSrc === m.consSrc ? deltaHtml(m.cons, pm.cons, false) : '';
 
-  // gasto mensual
-  const series = monthSeries(from, to);
-  // mismo cálculo en todos los periodos: gasto del periodo repartido por los días que abarca (un periodo nunca empieza antes de la compra o el primer registro)
-  const first = dataStartIso(), startIso = r.all ? first : (first && first > r.from ? first : r.from), endIso = r.all ? isoLocal(new Date()) : r.to;
-  const days = startIso ? Math.max(1, Math.round((new Date(endIso + 'T12:00:00') - new Date(startIso + 'T12:00:00')) / 864e5) + 1) : 0;
-  const monthlyAvg = days ? m.used / (days / 30.44) : null;
-  // Previsión anual de energía: km al ritmo del periodo × consumo del coche × precio medio real del kWh (mezcla de casa, trabajo gratis y otros).
-  // No incluye mantenimiento (es irregular) y necesita al menos 30 días de datos.
-  const cons100 = savingsConsumption() * CHARGE_EFF / avgEff(state.charges), kmYear = days >= 30 && m.km > 0 ? m.km / days * 365 : null;
-  const yearProj = kmYear != null && cons100 > 0 && m.price != null ? kmYear * cons100 / 100 * m.price : null;
-  const yearTip = yearProj != null ? 'Estimado: ' + fmtNum(kmYear) + ' km/año (a tu ritmo) × ' + nf(cons100, 1) + ' kWh/100 km de la red × ' + nf(m.price, 4) + ' €/kWh (precio medio real, con la carga gratis incluida). No incluye mantenimiento.' : '';
-  const p100 = (v) => m.kwhS > 0 && m.kmEq > 0 ? fmtEUR(v / m.kmEq * 100) : '—', leonTip = 'SEAT León FR 2018 125 CV: solo combustible, al precio de la gasolina de cada día de carga.';
-  const grp = (title, bl, bv, bs, rows) => '<div class="sum-grp"><h3>' + title + '</h3><div class="sum-big"><div class="l">' + bl + '</div><div class="n">' + bv + '</div>' + (bs ? '<div class="s">' + bs + '</div>' : '') + '</div>' + rows + '</div>';
   document.getElementById('blkSummary').innerHTML =
-    grp('Gasto', 'Total pagado en el periodo', fmtEUR(m.total), '', 
-      kvRow('Cada mes, de media', monthlyAvg != null ? fmtEUR(monthlyAvg) : '—', null, 'Seguro e ITV se reparten por días entre su fecha y su caducidad') +
-      kvRow('Previsión de energía al año', yearProj != null ? estSpan(fmtEUR(yearProj), yearTip) : '—', yearProj != null ? '≈ ' + fmtNum(kmYear) + ' km' : (days < 30 ? 'faltan datos (mín. 30 días)' : '')) +
-      kvRow('En cargas', fmtEUR(m.eCost)) +
-      kvRow('En mantenimiento', fmtEUR(m.mCost), m.mt.length + (m.mt.length === 1 ? ' registro' : ' registros')) +
-      kvRow('En seguro, ITV y otros', fmtEUR(m.oCost), Math.abs(m.oUsed - m.oCost) >= 0.01 ? fmtEUR(m.oUsed) + ' de este periodo' : m.ot.length + (m.ot.length === 1 ? ' documento' : ' documentos'), m.ot.length ? m.ot.map(x=>x.name + ': ' + fmtEUR(x.cost)).join(' · ') : 'Importes de tus documentos que no son de Taller')) +
-    grp('Uso', 'Km recorridos', m.km > 0 ? fmtNum(m.km) + ' km' : '—', '',
-      kvRow('Cargas', m.ch.length) +
-      kvRow('Media por carga', m.ch.length ? nf(m.kwh / m.ch.length, 1) + ' kWh' : '—') +
-      kvRow('Energía cargada', nf(m.kwh, 1) + ' kWh') +
-      kvRow('Precio medio', m.price != null ? nf(m.price, 3) + ' €/kWh' : '—')) +
-    grp('Frente al León', 'Cada 100 km con el EVO', p100(m.elec), '',
-      kvRow('Cada 100 km con el León', p100(m.gas), null, leonTip) +
-      kvRow('CO₂ evitado', m.co2 != null ? fmtKg(m.co2) : '—', null, 'Estimación: gasolina ' + CO2_PETROL + ' kg/l frente a ' + CO2_GRID + ' kg/kWh de la red eléctrica'));
+    kvRow('En cargas', fmtEUR(m.eCost)) + kvRow('En taller', fmtEUR(m.mCost), m.mt.length ? m.mt.length + (m.mt.length === 1 ? ' registro' : ' registros') : '') +
+    kvRow('En seguro, ITV y otros', fmtEUR(m.oCost), Math.abs(m.oUsed - m.oCost) >= 0.01 ? fmtEUR(m.oUsed) + ' corresponden a este periodo' : '') +
+    kvRow('Km recorridos', m.km > 0 ? fmtNum(m.km) + ' km' : '—', m.km > 0 && days >= 7 ? fmtNum(Math.round(m.km / days)) + ' al día' : '') +
+    kvRow('Cargas', m.ch.length, m.ch.length ? nf(m.kwh / m.ch.length, 1) + ' kWh de media' : '') + kvRow('Energía cargada', nf(m.kwh, 1) + ' kWh') +
+    kvRow('Precio medio', m.price != null ? nf(m.price, 3) + ' €/kWh' : '—', m.free.length ? 'con las cargas gratis' : '');
 
-  // mes a mes
-  const mtb = document.getElementById('tblMonths'), rowsM = series.filter(x=>x.energy + x.maint + x.other + x.kwh + x.km > 0).reverse().slice(0, 12);
-  document.getElementById('monthTblHint').textContent = series.length > rowsM.length && rowsM.length ? 'últimos ' + rowsM.length + ' meses' : '';
-  mtb.innerHTML = rowsM.length ?
-    '<thead><tr><th>Mes</th><th class="num">kWh</th><th class="num">Energía</th><th class="num hide-sm">Mant.</th><th class="num hide-sm" title="Seguro, ITV, facturas y multas, en el mes en que se pagaron">Otros</th><th class="num">Total</th><th class="num" title="Cuentan en el mes de la carga, lectura o visita al taller en que los anotaste">Km</th></tr></thead><tbody>' +
-    rowsM.map(x=>'<tr><td style="font-weight:700">' + x.label + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.energy > 0 ? fmtEUR(x.energy) : '—') + '</td><td class="num hide-sm">' + (x.maint > 0 ? fmtEUR(x.maint) : '—') + '</td><td class="num hide-sm">' + (x.other > 0 ? fmtEUR(x.other) : '—') + '</td><td class="num" style="font-weight:700">' + (x.energy + x.maint + x.other > 0 ? fmtEUR(x.energy + x.maint + x.other) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td></tr>').join('') + '</tbody>' :
+  // mes a mes: sin los meses vacíos de antes del primer dato
+  const series = monthSeries(from, to), has = x=>x.energy + x.maint + x.other + x.kwh + x.km > 0, i0 = series.findIndex(has), live = i0 < 0 ? [] : series.slice(i0).filter(x=>x.key <= today.slice(0, 7) || has(x));
+  monthData = live.slice(-12);
+  document.getElementById('monthTblHint').textContent = live.length > 12 ? 'últimos 12 meses' : '';
+  renderMonthChart();
+  const rowsM = monthData.filter(has).reverse(), eur = v => v > 0 ? fmtEUR(v) : '—';
+  document.getElementById('tblMonths').innerHTML = rowsM.length ?
+    '<thead><tr><th>Mes</th><th class="num">Total</th><th class="num">Energía</th><th class="num">Taller</th><th class="num">Otros</th><th class="num">kWh</th><th class="num">€/kWh</th><th class="num">Km</th><th class="num">kWh/100</th></tr></thead><tbody>' +
+    rowsM.map(x=>'<tr><td style="font-weight:700;white-space:nowrap">' + x.label + '</td><td class="num" style="font-weight:700">' + eur(x.energy + x.maint + x.other) + '</td><td class="num">' + eur(x.energy) + '</td><td class="num">' + eur(x.maint) + '</td><td class="num">' + eur(x.other) + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.price != null ? nf(x.price, 3) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td><td class="num">' + (x.cons != null ? nf(x.cons, 1) : '—') + '</td></tr>').join('') + '</tbody>' :
     '<tbody><tr><td><div class="empty-mini">Sin datos en este periodo</div></td></tr></tbody>';
 
-  const aEl = document.getElementById('chAhorro');
-  if(m.kwhS > 0 && m.gas > 0){
-    const top = Math.max(m.gas, m.elec);
-    const row = (l, v, c) => '<div class="vsb-row"><div class="t"><span>' + l + '</span><b>' + fmtEUR(v) + '</b></div><div class="bar"><i style="width:' + Math.max(2, v / top * 100) + '%;background:' + c + '"></i></div></div>';
-    aEl.innerHTML = row('SEAT León', m.gas, 'var(--text-faint)') + row('BYD EVO', m.elec, 'var(--accent)');
-  } else aEl.innerHTML = '<div class="empty-mini">Sin datos de kWh</div>';
-  renderInsights(m);
-  renderPlaces(m);
+  renderLeon(m, days); renderKinds(m); renderPlaces(m); renderForecast(); renderSeasons(); renderBattery();
 }
 
 /* ---------------- export / import ---------------- */
@@ -5542,6 +5742,7 @@ function setupEventListeners(){
       if(el) el.addEventListener('click', handler);
     };
 
+    initMonthChart();
     tryAdd('homeBtn', ()=>navigate('dashboard'));
     tryAdd('homeTopBtn', ()=>{ navigate('dashboard'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
     tryAdd('setupTopBtn', ()=>{ navigate('setup'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
