@@ -1,8 +1,8 @@
 // Service worker mínimo: permite instalar la web como app y que abra sin conexión.
 // La página, las letras y las imágenes salen de la copia guardada al momento y se actualizan por detrás: con mala cobertura no se espera
 // a la red. Si hay una versión nueva, la página lo pregunta (mensaje «comprobar») y se recarga o avisa. Los datos van por red primero.
-const CACHE = 'ev-manager-v10';
-const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './images/atto3-evo-front.png', './images/atto3-evo-34.png', './images/bg-atto3.jpg', './fonts/fonts.css', './fonts/exo2-latin-32270d.woff2', './fonts/exo2-latin-ext-5a1f43.woff2', './fonts/plusjakartasans-latin-fdb05b.woff2', './fonts/plusjakartasans-latin-ext-9f6257.woff2'];
+const CACHE = 'ev-manager-v11';
+const SHELL = ['./', './index.html', './manifest.json', './icons/logos.js', './icons/icon-192.png', './icons/icon-512.png', './images/atto3-evo-front.png', './images/atto3-evo-34.png', './images/bg-atto3.jpg', './fonts/fonts.css', './fonts/exo2-latin-32270d.woff2', './fonts/exo2-latin-ext-5a1f43.woff2', './fonts/plusjakartasans-latin-fdb05b.woff2', './fonts/plusjakartasans-latin-ext-9f6257.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));

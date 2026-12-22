@@ -225,3 +225,8 @@ GitHub las ejecuta en cada subida.
 - Los adjuntos se abren aquí solo si son PDF o fotos; los demás se descargan.
 - El lector de capturas está en `vendor/`, con sus huellas comprobadas en las pruebas.
 - Dentro de otra página, la web no se muestra.
+
+## ♿ Accesibilidad y peso
+
+- Las ventanas se cierran con Escape, el tabulador no se sale de ellas y al cerrar se vuelve a donde estabas.
+- Los logos de los enlaces están en `icons/logos.js` y solo se piden cuando hacen falta.

@@ -22,3 +22,7 @@ test('solo se enseñan PDF e imágenes que no pueden llevar código', () => {
   for(const m of ['application/pdf', 'image/jpeg', 'image/png', 'image/heic']) assert.equal(viewable(m), m);
   for(const m of ['text/html', 'image/svg+xml', 'application/xhtml+xml', 'text/xml', '', null, 'image/png;text/html']) assert.equal(viewable(m), '');
 });
+test('todos los campos de los formularios tienen etiqueta', () => {
+  const sin = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bid="(\w+)"[^>]*>/g)].filter(m => !/type="hidden"|aria-label/.test(m[0]) && !html.includes('for="' + m[1] + '"') && !new RegExp('<label[^>]*>(?:(?!</label>)[\\s\\S])*id="' + m[1] + '"').test(html)).map(m => m[1]);
+  assert.deepEqual(sin, []);
+});
