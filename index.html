@@ -1694,7 +1694,10 @@ html.car .mc-detail b{font-size:22px}html.car .mc-plot{height:230px}
 .hg-clock b{display:block;font:300 clamp(48px,9vh,92px)/1 var(--font-display);letter-spacing:2px;font-variant-numeric:tabular-nums}
 .hg-clock span{display:block;font-size:clamp(13px,2.2vh,20px);opacity:.9;margin-top:4px;letter-spacing:.5px}
 .hg-clock span::first-letter{text-transform:uppercase}
-@media(max-width:820px){.hg-clock{display:none}}
+/* Versión de la web: al pie de la foto en ordenador y coche */
+.hg-ver{grid-column:2;grid-row:3;align-self:end;justify-self:center;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.5);color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+html.car .hg-ver{font-size:16px}
+@media(max-width:820px){.hg-clock,.hg-ver{display:none}}
 
 /* Tarjeta de ahorro: cifra + cuatro cajas con icono, centradas */
 .hg-a{padding-top:clamp(12px,4cqh,20px)!important;padding-bottom:clamp(12px,4cqh,20px)!important;justify-content:flex-start!important}
@@ -1986,6 +1989,7 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
         <div class="home-grid">
           <div class="hg-photo"></div>
           <div class="hg-clock" id="homeClock"><b></b><span></span></div>
+          <div class="hg-ver" id="homeVersion"></div>
           <div class="info-card-small hg-a">
             <div class="hga-head"><div class="info-label">Resumen de gasto</div><span class="hga-pill" id="svPct"></span></div>
             <div class="info-value" data-save="value" style="display:none">—</div>
@@ -2623,7 +2627,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221233';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221235';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -6449,6 +6453,7 @@ function setupDriveAuto(){
 }
 function setupDrive(){
   const av = document.getElementById('appVersion'); if(av) av.textContent = 'Versión de la web: ' + APP_VERSION;
+  document.getElementById('homeVersion').textContent = 'v' + APP_VERSION;
   const syncBtn = document.getElementById('syncBtn');
   if(syncBtn){
     syncBtn.addEventListener('click', async ()=>{
