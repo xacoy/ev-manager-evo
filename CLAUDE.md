@@ -5,7 +5,9 @@
 
 ## Número de versión
 - Cada cambio que se suba a `master` y toque `index.html` debe **actualizar `APP_VERSION`** (cerca del inicio del script, junto a `VEHICLE_BATTERY_KWH`).
-- Formato: `AAAAMMDDHHMM` con la fecha y hora (hora de Canarias) del cambio, p. ej. `202610300952`. Se muestra como `v202610300952`. Al subir otro cambio, usa siempre una hora posterior.
+- Formato: `AAAAMMDDHHMM` con la fecha y hora **reales** (hora de Canarias) del cambio. Se muestra como `v202610300952`.
+- **Nunca escribir la versión a mano ni inventarla.** Ejecutar `scripts/bump-version.sh` justo antes de cada commit que toque `index.html` (usa `date` con `TZ=Atlantic/Canary`). Al empezar a trabajar, ejecutar una vez `git config core.hooksPath .githooks`: el hook `pre-commit` lo hace solo como red de seguridad.
+- Si al comprobar la hora real resulta menor que la última versión publicada, se usa igualmente la real (no se fabrica una hora posterior).
 - Se ve en Configuración («Versión de la web») y sirve para comprobar que el despliegue es el último.
 
 ## Principio: el pasado no cambia nunca

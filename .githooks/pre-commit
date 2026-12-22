@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Si el commit toca index.html, actualiza APP_VERSION con la hora real antes de confirmar.
+if git diff --cached --name-only | grep -qx 'index.html'; then
+  "$(git rev-parse --show-toplevel)/scripts/bump-version.sh" >/dev/null && git add index.html
+fi
