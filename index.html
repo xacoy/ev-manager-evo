@@ -743,7 +743,7 @@ button{cursor:pointer}
 .dl-item b{font-size:14px;color:var(--text)}
 .dl-item small{font-size:12px;color:var(--text-faint);font-weight:600}
 .dl-item .btn{margin-top:8px;text-align:center;text-decoration:none}
-.doc-tabs button.active{background:var(--accent-soft);color:var(--accent)}
+.doc-tabs button.active{background:var(--accent-soft);color:color-mix(in srgb,var(--accent) 65%,var(--text))}
 .doc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .doc-sum{font-size:14px;color:var(--text-dim)}
 .doc-sum b{color:var(--text)}
@@ -1881,6 +1881,47 @@ html.car .chg-stale,html.car .chg-detail{font-size:18px}
 
 /* Documentos: nombre con sitio de sobra y, en escritorio, lo próximo que vence al lado */
 @media(min-width:821px){.doc-cols,.doc-row3{grid-template-columns:minmax(0,1fr) 150px 210px}}
+/* autonomía, neumáticos, calendario e informe */
+.rng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.rng-main label{display:block;font-size:14px;font-weight:600;color:var(--text-muted);margin-bottom:8px}
+.rng-main label b{color:var(--text)}
+.rng-main input{width:100%;height:28px;accent-color:var(--accent);cursor:pointer}
+html.car .rng-main input{height:52px}html.car .rng-main label,html.car .rng-main span{font-size:18px}
+@media(max-width:700px){.rng{grid-template-columns:minmax(0,1fr);gap:18px}}
+.cal-card{margin-bottom:16px}
+@media(max-width:374px){.topbar .top-right{gap:2px}.topbar .top-right .icon-btn{width:33px;height:33px}.topbar .top-right .sync-btn{height:33px;padding:0 6px}.topbar .brand-pill{padding-right:8px;gap:6px}}
+@media(min-width:821px) and (max-width:860px){html:not(.car) .topbar .tab-item{padding:9px 11px}}
+html.car .cal-card,html.car #repCard{display:none}
+.due-card .btn+.btn{margin-top:8px}
+#tyresTab .card+.card{margin-top:16px}
+#tyresTab .rd-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 16px}
+@media(max-width:560px){#tyresTab .rd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#tyresTab .rd-tile b{font-size:20px}}
+#tyresTab .rd-tile:first-child{grid-column:auto}
+#tyresTab .rd-tile span{display:block;font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:4px}
+#tyresTab .rd-tile small{display:block;margin:4px 0 0;white-space:normal}
+.ty-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ty-sub{font-size:14px;color:var(--text-muted);margin:-8px 0 16px}
+.ty-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.ty-row:last-child{border-bottom:0}
+.ty-row b{display:block;font-size:14px;color:var(--text)}.ty-row span{font-size:14px;color:var(--text-muted)}
+.ty-warn{display:flex;gap:10px;font-size:14px;font-weight:600;color:var(--text);margin:0 0 12px}
+.ty-warn i{width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;margin-top:6px}
+#calList .ql-check,#repOverlay .ql-check{padding:7px 0}#tyreForm .ql-check{margin:4px 0 14px}
+.tl-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-items:center;margin-bottom:16px;font-size:14px;color:var(--text)}
+.tl-grid input{width:100%;min-width:0;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit}
+.tl-grid .h{font-size:12px;font-weight:700;color:var(--text-muted)}
+@media(max-width:560px){.doc-tabs{overflow-x:auto;scrollbar-width:none}.doc-tabs::-webkit-scrollbar{display:none}#docTabs button{flex:1 0 auto;padding:11px 4px;font-size:12px}#docTabs{gap:0;padding:4px 2px}}
+@media print{
+  @page{margin:14mm}
+  html.printing,html.printing body{background:#fff!important;height:auto!important;overflow:visible!important;display:block!important;color:#111}
+  html.printing body::before,html.printing body::after{display:none!important}
+  html.printing body>*:not(#printDoc){display:none!important}
+  html.printing #printDoc{display:block!important;font:11pt/1.4 system-ui,sans-serif;color:#111}
+  #printDoc h1{font-size:20pt;margin:0 0 2mm}#printDoc h2{font-size:13pt;margin:8mm 0 2mm;padding-bottom:1mm;border-bottom:1px solid #999;break-after:avoid}
+  #printDoc table{width:100%;border-collapse:collapse;font-size:10pt}#printDoc th,#printDoc td{text-align:left;padding:1.4mm 2mm 1.4mm 0;border-bottom:1px solid #ddd;vertical-align:top}
+  #printDoc tbody :is(th,td){border-top:0;background:none;color:#111}#printDoc thead{display:table-header-group}#printDoc tr{break-inside:avoid}#printDoc .n{text-align:right;white-space:nowrap}#printDoc .kv th{font-weight:500;width:55%}#printDoc .kv td{font-weight:700}
+  #printDoc p{margin:2mm 0;font-size:9.5pt;color:#444}
+}
 .due-card{display:none}
 @media(min-width:1100px){
   html:not(.car) #page-docs.active:is([data-tab="docs"],[data-tab="notes"]){display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start}
@@ -1949,6 +1990,7 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
         <button class="icon-btn" id="fullscreenBtn" type="button" title="Pantalla completa" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="fullscreenIcon"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         </button>
+        <button class="icon-btn" id="reloadBtn" type="button" title="Recargar la web" aria-label="Recargar la web"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg></button>
         <div class="bell-wrap">
           <button class="icon-btn" id="bellBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -1970,7 +2012,6 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
             <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
             <button class="dropdown-item" id="addLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Enlaces rápidos</button>
             <a href="https://www.byd.com/es-es/service-maintenance/owners-manual.html" target="_blank" rel="noopener noreferrer" class="dropdown-item" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Manual BYD</a>
-            <button class="dropdown-item" id="reloadBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg><span>Recargar la web</span></button>
             <button class="dropdown-item" id="themeMenuBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.4-10-8.4z"/></svg><span>Tema: Oscuro</span></button>
             <button class="dropdown-item" id="carModeBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18v-4l-2-6H5l-2 6z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg><span>Modo coche: Auto</span></button>
           </div>
@@ -2164,7 +2205,7 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
       <!-- DOCUMENTS -->
       <section class="page" id="page-docs" data-tab="docs">
         <header class="chg-head"><h2 class="chg-title">Documentos</h2><button type="button" class="btn btn-primary" id="docAddBtn" aria-label="+ Añadir documento">+ Añadir</button><button type="button" class="btn btn-primary" id="noteAddBtn" aria-label="+ Añadir nota" style="display:none">+ Añadir</button></header>
-        <div class="doc-tabs" id="docTabs"><button type="button" class="active" data-tab="docs">Documentos</button><button type="button" data-tab="notes">Notas</button><button type="button" data-tab="revs">Revisiones</button><button type="button" data-tab="downloads">Descargas</button></div>
+        <div class="doc-tabs" id="docTabs"><button type="button" class="active" data-tab="docs">Documentos</button><button type="button" data-tab="notes">Notas</button><button type="button" data-tab="revs">Revisiones</button><button type="button" data-tab="tyres">Neumáticos</button><button type="button" data-tab="downloads">Descargas</button></div>
         <div id="docsTab">
           <div class="card" style="padding:16px">
             <div class="doc-head">
@@ -2188,14 +2229,19 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
             <div id="notesEmpty" class="empty-state" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><p>No hay notas</p></div>
           </div>
         </div>
-        <aside class="card due-card" id="dueCard" aria-labelledby="dueTitle"><h2 id="dueTitle">Próximos vencimientos</h2><div id="dueList"></div><button type="button" class="btn btn-ghost" id="dueRevs">Ver revisiones</button></aside>
+        <aside class="card due-card" id="dueCard" aria-labelledby="dueTitle"><h2 id="dueTitle">Próximos vencimientos</h2><div id="dueList"></div><button type="button" class="btn btn-ghost" id="dueRevs">Ver revisiones</button><button type="button" class="btn btn-ghost cal-open">Pasar al calendario</button></aside>
         <div id="downloadsTab" style="display:none">
           <div class="card" style="padding:16px">
             <div class="card-head"><h2>Descargas</h2><span id="dlRestore"></span></div>
             <div id="dlList"></div>
           </div>
         </div>
+        <div id="tyresTab" style="display:none"></div>
         <div id="revsTab" style="display:none">
+          <div class="card st-csv cal-card">
+            <div><b>Avisos en tu calendario</b><span>Para que el móvil te avise aunque no abras la web.</span></div>
+            <button type="button" class="btn btn-ghost cal-open">Pasar al calendario</button>
+          </div>
           <div class="card">
             <div class="card-head"><h2>Calendario de mantenimiento</h2><div class="rev-legend"><span class="k-byd"><i></i>Calendario BYD</span><span class="k-rec"><i></i>Recomendadas</span></div></div>
             <p style="font-size:12px;color:var(--text-faint);margin-bottom:14px">Orientativo: los intervalos varían según mercado, confírmalos en tu manual. Las «Recomendadas» son operaciones que aconsejan BYD, sus concesionarios y las guías de eléctricos y que no siempre salen en el calendario; márcalas al hacerlas y la app calcula la siguiente.</p>
@@ -2217,6 +2263,20 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Cada 100 km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub"></div><p class="what">Todos los gastos entre los km reales del cuentakilómetros. El seguro y la ITV se reparten hasta su caducidad.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía de la batería que gasta el coche cada 100 km, igual que en Inicio. «De la red» suma lo que se pierde al cargar.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub"></div><p class="what">Gasolina que habría gastado el SEAT León menos lo que han costado las cargas. El detalle está en «Frente al León».</p></div>
+        </div>
+
+        <div class="card st-card" id="rangeCard">
+          <div class="card-head"><h2>Autonomía real</h2><span class="hint">No depende del periodo</span></div>
+          <p class="what">Los 74,8 kWh de la batería entre lo que gasta tu coche. Es orientativo: en autopista, con lluvia o en subida harás menos km. No descuenta el desgaste de la batería.</p>
+          <div class="rng">
+            <div class="rng-main">
+              <div class="st-big" id="rngKm" aria-live="polite">—</div>
+              <span id="rngSub"></span>
+              <label for="rngPct">Batería: <b id="rngPctTxt"></b></label>
+              <input type="range" id="rngPct" min="5" max="100" step="5">
+            </div>
+            <div class="st-kv" id="rngKv"></div>
+          </div>
         </div>
 
         <div class="card st-card">
@@ -2272,6 +2332,11 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
             <p class="what">Compara los kWh que entran por cada punto de batería en las primeras cargas y en las últimas. Solo cuentan cargas lentas con los kWh escritos y un 30 % o más de subida. Es orientativo: no sustituye al diagnóstico del taller.</p>
             <div id="blkBattery"></div>
           </div>
+        </div>
+
+        <div class="card st-card st-csv" id="repCard">
+          <div><b>Informe en PDF</b><span>Gastos, mantenimiento, batería y neumáticos, para la garantía o para vender el coche.</span></div>
+          <div class="st-csv-b"><button type="button" class="btn btn-ghost" id="repOpen">Preparar informe</button></div>
         </div>
 
         <div class="card st-card st-csv">
@@ -2386,6 +2451,68 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
       <p class="set-help" style="margin-bottom:6px">Los archivos nuevos se suman a los que ya tiene; para quitar archivos, edítalo en Documentos → Taller.</p>
       <div class="modal-actions"><button type="submit" class="btn btn-primary" id="doneSave">Guardar cambios</button><button type="button" class="btn btn-ghost" id="doneCancel">Cancelar</button></div>
     </form>
+  </div>
+</div>
+
+<div class="overlay" id="calOverlay">
+  <div class="modal" style="max-width:480px;max-height:92vh;overflow:auto">
+    <h3>Pasar al calendario</h3>
+    <p class="set-help" style="margin-bottom:14px">Se descarga un archivo; ábrelo para añadir los avisos a Google Calendar, al del iPhone o al que uses. Si luego cambia una fecha, borra el aviso viejo y vuelve a pasarla.</p>
+    <div id="calList" role="group" aria-label="Qué avisos"></div>
+    <div class="field" style="margin-top:14px"><label for="calBefore">Avisar también antes</label><select id="calBefore"><option value="7">7 días antes</option><option value="15">15 días antes</option><option value="30" selected>30 días antes</option><option value="60">60 días antes</option><option value="0">Solo el mismo día</option></select></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="calSave">Descargar avisos</button><button type="button" class="btn btn-ghost" id="calCancel">Cancelar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="tyreOverlay">
+  <div class="modal" style="max-width:520px;max-height:92vh;overflow:auto">
+    <h3 id="tyTitle">Añadir neumáticos</h3>
+    <form id="tyreForm" autocomplete="off">
+      <div class="field"><label for="ty_name">Nombre</label><input id="ty_name" type="text" maxlength="60" required placeholder="Ej. De fábrica"></div>
+      <div class="field-row">
+        <div class="field"><label for="ty_model">Marca y modelo <span class="opt-hint">(opcional)</span></label><input id="ty_model" type="text" maxlength="80"></div>
+        <div class="field"><label for="ty_size">Medida <span class="opt-hint">(opcional)</span></label><input id="ty_size" type="text" maxlength="30" placeholder="Viene en el lateral"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="ty_dot">Fabricación <span class="opt-hint">(4 últimas cifras del DOT)</span></label><input id="ty_dot" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ej. 1226 = semana 12 de 2026"></div>
+        <div class="field"><label for="ty_before">Km que ya tenían</label><input id="ty_before" type="number" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="ty_pf">Presión delante <span class="opt-hint">(bar)</span></label><input id="ty_pf" type="number" min="1" max="5" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="ty_pr">Presión detrás <span class="opt-hint">(bar)</span></label><input id="ty_pr" type="number" min="1" max="5" step="0.1" inputmode="decimal"></div>
+      </div>
+      <p class="set-help">Pon la presión de la pegatina de la puerta del conductor: sirve para avisarte si una rueda va baja.</p>
+      <label class="ql-check"><input type="checkbox" id="ty_on"> Son los que llevo puestos</label>
+      <div class="field-row" id="tyOnBox">
+        <div class="field"><label for="ty_date">Montados el</label><input id="ty_date" type="date"></div>
+        <div class="field"><label for="ty_km">Km del coche ese día</label><input id="ty_km" type="number" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="modal-actions"><button type="submit" class="btn btn-primary">Guardar</button><button type="button" class="btn btn-ghost" id="tyCancel">Cancelar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="tyLogOverlay">
+  <div class="modal" style="max-width:480px;max-height:92vh;overflow:auto">
+    <h3>Anotar medida</h3>
+    <p class="set-help">Rellena la presión, el dibujo o las dos cosas, en las cuatro ruedas.</p>
+    <form id="tyLogForm" autocomplete="off">
+      <div class="field"><label for="tl_date">Fecha</label><input id="tl_date" type="date" required></div>
+      <div class="tl-grid" id="tlGrid"></div>
+      <div class="modal-actions"><button type="submit" class="btn btn-primary">Guardar</button><button type="button" class="btn btn-ghost" id="tlCancel">Cancelar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="repOverlay">
+  <div class="modal" style="max-width:480px">
+    <h3>Informe en PDF</h3>
+    <p class="set-help" id="repPeriod" style="margin-bottom:14px"></p>
+    <label class="ql-check"><input type="checkbox" id="rep_money" checked> Importes</label>
+    <label class="ql-check"><input type="checkbox" id="rep_charges"> Todas las cargas, una a una</label>
+    <label class="ql-check"><input type="checkbox" id="rep_vin"> Número de bastidor</label>
+    <p class="set-help" style="margin-top:14px">Se abre la ventana de imprimir: elige «Guardar como PDF».</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="repPrint">Crear informe</button><button type="button" class="btn btn-ghost" id="repCancel">Cancelar</button></div>
   </div>
 </div>
 
@@ -2627,7 +2754,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221238';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221255';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -2664,6 +2791,8 @@ let state = {
   recommendedDone: {},
   revisionDone: {},
   revisionLog: [],
+  tyres: [],
+  tyreLog: [],
   quickLinks: DEFAULT_QUICK_LINKS.slice(),
   linkCatColors: {},
   hiddenWalls: [],
@@ -2701,7 +2830,7 @@ function saveOrUndo(snapshot){
 }
 /* ---- comprobación de datos que vienen de fuera (copia importada, Drive, almacenamiento) ---- */
 const LIST_KEYS = { charges:['date','time','location'], docs:['name','category','sub','date','note','location','expires'], notes:['title','content','date'], maintenance:['date','type','notes','location'],
-  carReadings:['date','time'], revisionLog:['date','kind'], quickLinks:['title','url','cat'] };
+  carReadings:['date','time'], revisionLog:['date','kind'], tyres:['name','model','size','dot','mountedDate'], tyreLog:['date'], quickLinks:['title','url','cat'] };
 const PLAIN_LISTS = ['completedRevisions','hiddenWalls','seededLinks'], OBJECT_KEYS = ['config','carDaily','recommendedDone','revisionDone','linkCatColors','meta','syncMarks'];
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 function badKeys(d){
@@ -3962,9 +4091,10 @@ function setDocTab(t){
   document.getElementById('notesTab').style.display = t === 'notes' ? '' : 'none';
   document.getElementById('revsTab').style.display = t === 'revs' ? '' : 'none';
   document.getElementById('downloadsTab').style.display = t === 'downloads' ? '' : 'none';
+  document.getElementById('tyresTab').style.display = t === 'tyres' ? '' : 'none';
   document.getElementById('docAddBtn').style.display = t === 'docs' ? '' : 'none';
   document.getElementById('noteAddBtn').style.display = t === 'notes' ? '' : 'none';
-  if(t === 'revs') renderRevisions(); else if(t === 'downloads') renderDownloads(); else if(t === 'notes') renderNotes(); else renderDocs();
+  if(t === 'revs') renderRevisions(); else if(t === 'tyres') renderTyres(); else if(t === 'downloads') renderDownloads(); else if(t === 'notes') renderNotes(); else renderDocs();
 }
 const DOWNLOADS = [
   { cat: 'oscuro', group: 'Minimalistas', thumbs: true, items: [
@@ -3973,7 +4103,19 @@ const DOWNLOADS = [
     ['fondo_min_07_brillo_lateral.jpg','Brillo lateral','301 KB'],
     ['fondo_min_08_esquina_violeta.jpg','Esquina violeta','291 KB'],
     ['fondo_min_09_verde_tenue.jpg','Verde tenue','293 KB'],
-    ['fondo_min_10_rojo_tenue.jpg','Rojo tenue','297 KB'] ] },
+    ['fondo_min_10_rojo_tenue.jpg','Rojo tenue','297 KB'],
+    ['fondo_min_11_ambar_inferior.jpg','Ámbar inferior','140 KB'],
+    ['fondo_min_12_esquina_turquesa.jpg','Esquina turquesa','134 KB'],
+    ['fondo_min_13_azul_cenital.jpg','Azul cenital','137 KB'],
+    ['fondo_min_14_magenta_lateral.jpg','Magenta lateral','137 KB'],
+    ['fondo_min_15_dos_brillos.jpg','Dos brillos','141 KB'],
+    ['fondo_min_16_horizonte.jpg','Horizonte','153 KB'],
+    ['fondo_min_17_halo_violeta.jpg','Halo violeta','139 KB'],
+    ['fondo_min_18_esquina_cobre.jpg','Esquina cobre','134 KB'],
+    ['fondo_min_19_diagonal_fria.jpg','Diagonal fría','151 KB'],
+    ['fondo_min_20_aro.jpg','Aro de luz','166 KB'],
+    ['fondo_min_21_luz_de_luna.jpg','Luz de luna','141 KB'],
+    ['fondo_min_22_verde_y_azul.jpg','Verde y azul','140 KB'] ] },
   { cat: 'oscuro', group: 'Con diseño', thumbs: true, items: [
     ['fondo_01_ocean.jpg','Océano','1588 KB'],
     ['fondo_02_velocidad.jpg','Velocidad','843 KB'],
@@ -3987,7 +4129,17 @@ const DOWNLOADS = [
     ['fondo_10_nebulosa.jpg','Nebulosa','897 KB'],
     ['fondo_11_topografia.jpg','Topografía','899 KB'],
     ['fondo_12_carbono.jpg','Carbono','571 KB'],
-    ['fondo_oscuro_x_ondas_negras.jpg','Ondas negras','591 KB'] ] },
+    ['fondo_oscuro_x_ondas_negras.jpg','Ondas negras','591 KB'],
+    ['fondo_oscuro_13_eclipse.jpg','Eclipse','203 KB'],
+    ['fondo_oscuro_14_via_lactea.jpg','Vía Láctea','260 KB'],
+    ['fondo_oscuro_15_teide_noche.jpg','Teide de noche','226 KB'],
+    ['fondo_oscuro_16_circuito.jpg','Circuito','380 KB'],
+    ['fondo_oscuro_17_seda.jpg','Seda','273 KB'],
+    ['fondo_oscuro_18_poligonos.jpg','Polígonos','222 KB'],
+    ['fondo_oscuro_19_humo.jpg','Humo','292 KB'],
+    ['fondo_oscuro_20_ciudad.jpg','Ciudad de noche','193 KB'],
+    ['fondo_oscuro_21_estelas.jpg','Estelas','496 KB'],
+    ['fondo_oscuro_22_lava.jpg','Lava','279 KB'] ] },
   { cat: 'colorido', group: 'Coloridos', thumbs: true, items: [
     ['fondo_color_oscuro_01_verde_panal.jpg','Verde panal','1138 KB'],
     ['fondo_color_oscuro_03_violeta_onda.jpg','Violeta onda','473 KB'],
@@ -4088,7 +4240,7 @@ function renderDocs(){
       '<button class="rev-more" data-act="menu" aria-label="Opciones">' + ICONS.dots + '</button></div></div>';
   }).join('');
 }
-function openDocMenu(btn, d){ openItemMenu(btn, [['Editar', ()=>openDocForm(d)], ['Eliminar', ()=>askDeleteDoc(d), true]]); }
+function openDocMenu(btn, d){ openItemMenu(btn, [['Editar', ()=>openDocForm(d)], ...(docDaysLeft(d) > 0 ? [['Avisar en el calendario', ()=>openCalendar('doc-' + d.id)]] : []), ['Eliminar', ()=>askDeleteDoc(d), true]]); }
 function openItemMenu(btn, items){
   closeRevMenu();
   const m = document.createElement('div'); m.id = 'revMenu'; m.className = 'rev-menu';
@@ -4226,6 +4378,7 @@ async function confirmDeleteDoc(){
   document.getElementById('docDelOverlay').classList.remove('open'); delStep = 0;
   if(delKind === 'revlog'){ restoreEntry(delDocId); return; }
   if(delKind === 'charge'){ deleteCharge(delDocId); return; }
+  if(delKind === 'tyres' || delKind === 'tyreLog'){ deleteTyre(delKind, delDocId); return; }
   if(delKind === 'note'){
     if(editingNoteId === delDocId) cancelNoteEdit();
     state.notes = state.notes.filter(n=>n.id !== delDocId); saveState(); renderNotes(); toast('Nota eliminada', 'success');
@@ -4292,7 +4445,7 @@ function revRowHtml(o){
         <div class="rev-status" style="${o.iconStyle || ''}">${o.icon}</div>
         <div class="rev-body">
           <div class="rev-kind">${o.kindLabel}</div>
-          <h4>${o.name}</h4>
+          <h4 aria-level="3">${o.name}</h4>
           ${o.desc ? `<p>${o.desc}</p>` : ''}
           <div class="rev-tasks">${o.tags || ''}</div>
         </div>
@@ -4359,7 +4512,7 @@ const latestEntry = (kind, key) => (state.revisionLog || []).filter(e=>e.kind ==
 const revItem = (kind, key) => kind === 'byd' ? (REVISIONS_SCHEDULE[state.lang] || REVISIONS_SCHEDULE.es).find(r=>r.km === key) : RECOMMENDED.find(r=>r.id === key);
 const entryDoc = e => e && e.docId ? state.docs.find(x=>x.id === e.docId) : null;
 function revChanged(){ rebuildDone(); saveState(); revRender(); }
-function revRender(){ renderRevisions(); renderDocs(); renderAlerts(); renderDashboard(); }
+function revRender(){ renderRevisions(); if(docTab === 'tyres') renderTyres(); renderDocs(); renderAlerts(); renderDashboard(); }
 // Abre «Documentos → Añadir» con los datos de la revisión ya puestos; al guardar, el documento queda enlazado con ella.
 function openRevDocForm(kind, key, entry){
   const item = revItem(kind, key); if(!item) return;
@@ -5288,6 +5441,265 @@ function deleteReading(id){
   toast('Lectura eliminada', 'info');
 }
 
+/* ---------------- autonomía ---------------- */
+// Km con pct % de batería: con el consumo de los últimos km entre lecturas si los hay (como mínimo 100 km y el 10 % del total, porque el dato del coche solo trae un decimal) o el consumo del coche.
+function rangeInfo(){
+  const l = readingList(), end = l[l.length - 1];
+  if(end){
+    const a = l.filter(x=>end.km - x.km >= Math.max(100, end.km * 0.1)).pop(), iv = a && readingInterval(a, end);
+    if(iv && iv.ok) return { cons: iv.cons, src: 'tu consumo en los últimos ' + fmtNum(iv.km) + ' km entre lecturas', est: false };
+  }
+  const c = carConsumption();
+  return { cons: c.value > 0 ? c.value : null, src: c.source === 'config' ? 'el consumo puesto en Configuración' : 'tu consumo medio, ' + CONS_SOURCES[c.source], est: c.source === 'config' };
+}
+const rangeKm = (cons, pct) => cons > 0 ? VEHICLE_BATTERY_KWH * pct / cons : null;   // kWh × % ÷ (kWh/100 km)
+// El consumo por época sale de las cargas y no del coche: solo se usa cuánto se aparta cada estación de la media, y hacen falta dos para comparar.
+function seasonRange(cons){
+  const l = seasonConsumption().filter(x=>x.value), avg = l.reduce((s,x)=>s + x.kwh, 0) / l.reduce((s,x)=>s + x.km, 0) * 100;
+  return l.length > 1 && cons > 0 ? l.map(x=>({ name: x.name, cons: cons * x.value / avg })) : [];
+}
+function renderRange(){
+  const el = document.getElementById('rngPct'), i = rangeInfo(), pct = Number(el.value) || 100, km = p=>fmtNum(rangeKm(i.cons, p)) + ' km';
+  document.getElementById('rngPctTxt').textContent = pct + ' %'; el.setAttribute('aria-valuetext', pct + ' %');
+  document.getElementById('rngKm').textContent = i.cons ? '≈ ' + km(pct) : '—';
+  document.getElementById('rngSub').textContent = i.cons ? 'Con ' + nf(i.cons, 1) + ' kWh/100 km: ' + i.src : 'Falta el consumo del coche';
+  if(!i.cons){ document.getElementById('rngKv').innerHTML = ''; return; }
+  const last = readingList().pop(), wltp = { design: 510, excellence: 470 }[state.config.version], rec = last && last.recent > 0 && readingDaysAgo(last) <= 30 ? last.recent : null;
+  document.getElementById('rngKv').innerHTML =
+    (pct > 10 ? kvRow('Llegando con un 10 %', km(pct - 10)) : '') +
+    (rec ? kvRow('Conduciendo como en los últimos 50 km', fmtNum(rangeKm(rec, pct)) + ' km', nf(rec, 1) + ' kWh/100 km') : '') +
+    seasonRange(i.cons).map(x=>kvRow('En ' + x.name.toLowerCase(), '≈ ' + fmtNum(rangeKm(x.cons, pct)) + ' km')).join('') +
+    (wltp ? kvRow('Homologada (WLTP)', fmtNum(wltp * pct / 100) + ' km') : '');
+}
+
+/* ---------------- avisos al calendario (.ics) ---------------- */
+function calItems(){
+  const km = getCurrentKm(), sched = REVISIONS_SCHEDULE[state.lang] || REVISIONS_SCHEDULE.es, out = [];
+  (state.docs || []).forEach(d=>{ if(docDaysLeft(d) > 0) out.push({ id: 'doc-' + d.id, name: 'Caduca: ' + (d.name || d.sub || docCat(d)), date: d.expires, info: docCat(d) }); });
+  const add = (id, name, st)=>{ if(st.due && st.daysLeft > 0) out.push({ id, name, date: isoLocal(st.due), info: st.kmRemaining !== null ? 'O antes, si llegas a ' + fmtNum(km + Math.max(0, st.kmRemaining)) + ' km' : '' }); };
+  if(sched.some(x=>!state.completedRevisions.includes(x.km))){ const n = pickNextRevision(sched, km); add('byd-' + n.km, n.name, getScheduleForRevision(n, km)); }
+  RECOMMENDED.forEach(x=>add('rec-' + x.id, x.name, recStatus(x, km)));
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+const icsText = t => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+// Una línea no puede pasar de 75 bytes: el resto sigue en la siguiente, que empieza con un espacio.
+function icsFold(line){
+  const enc = new TextEncoder(); let out = '', n = 0;
+  for(const ch of line){ const b = enc.encode(ch).length; if(n + b > 74){ out += '\r\n '; n = 1; } out += ch; n += b; }
+  return out;
+}
+// Cada aviso es una cita a las 10:00 y no de día entero: así el calendario avisa aunque descarte las alarmas del archivo.
+function buildIcs(items, before, now){
+  const today = isoLocal(now), stamp = now.toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EV Manager Evo//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const ev = (uidv, date, title, info)=>{ const d = date.replace(/-/g, '');
+    L.push('BEGIN:VEVENT', 'UID:' + icsText(uidv) + '@ev-manager-evo', 'DTSTAMP:' + stamp, 'SEQUENCE:' + Math.floor(now.getTime() / 1000), 'DTSTART:' + d + 'T100000', 'DTEND:' + d + 'T101500', 'SUMMARY:' + icsText(title));
+    if(info) L.push('DESCRIPTION:' + icsText(info));
+    L.push('TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(title), 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT'); };
+  items.forEach(x=>{
+    ev(x.id, x.date, x.name, x.info);
+    if(before > 0){ const d = isoFromDay(dayNum(x.date) - before); if(d > today) ev(x.id + '-antes', d, 'En ' + before + ' días · ' + x.name, 'Fecha: ' + fmtDate(x.date) + (x.info ? '. ' + x.info : '')); }
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+function openCalendar(only){
+  const l = calItems();
+  document.getElementById('calList').innerHTML = l.length ? l.map(x=>'<label class="ql-check"><input type="checkbox" value="' + escapeAttr(x.id) + '"' + (!only || x.id === only ? ' checked' : '') + '> ' + escapeHtml(x.name) + ' · ' + fmtDate(x.date) + '</label>').join('') + '<p class="set-help" style="margin:10px 0 0">Lo que va solo por km (rotación, alineación) o ya ha vencido no sale: no tiene una fecha futura.</p>'
+    : '<div class="empty-mini">No hay ninguna fecha futura. Pon la caducidad en tus documentos y la fecha de compra en Configuración.</div>';
+  document.getElementById('calSave').disabled = !l.length;
+  document.getElementById('calOverlay').classList.add('open');
+}
+document.querySelectorAll('.cal-open').forEach(b=>b.addEventListener('click', ()=>openCalendar()));
+document.getElementById('calCancel').addEventListener('click', ()=>document.getElementById('calOverlay').classList.remove('open'));
+document.getElementById('calSave').addEventListener('click', ()=>{
+  const on = [...document.querySelectorAll('#calList input:checked')].map(x=>x.value), l = calItems().filter(x=>on.includes(x.id));
+  if(!l.length){ toast('Marca al menos un aviso', 'warning'); return; }
+  saveTextFile(buildIcs(l, Number(document.getElementById('calBefore').value), new Date()), 'text/calendar;charset=utf-8', 'avisos-atto3.ics');
+  document.getElementById('calOverlay').classList.remove('open');
+});
+
+/* ---------------- neumáticos ---------------- */
+// Un juego = { kmBefore: km hechos en montajes anteriores, mountedKm/mountedDate: montaje actual o null }. Los km guardados al desmontar ya no cambian.
+const WHEELS = ['Delantera izquierda','Delantera derecha','Trasera izquierda','Trasera derecha'];
+const TREAD_MIN = 1.6;   // mm, mínimo legal
+const okNum4 = a => Array.isArray(a) && a.length === 4 && a.every(x=>Number(x) > 0);
+const tyreOn = t => t.mountedKm != null && t.mountedKm !== '';
+function activeTyre(){ return (state.tyres || []).filter(tyreOn).sort((a,b)=>String(b.mountedDate || '').localeCompare(String(a.mountedDate || '')) || b.id - a.id)[0] || null; }
+const tyreKm = (t, km) => (Number(t.kmBefore) || 0) + (tyreOn(t) ? Math.max(0, km - Number(t.mountedKm)) : 0);
+function unmountTyres(km, except){ state.tyres.forEach(t=>{ if(t.id !== except && tyreOn(t)){ t.kmBefore = tyreKm(t, km); t.mountedKm = null; t.mountedDate = ''; } }); }
+function tyreAge(dot, today){   // «1226» = semana 12 de 2026 → años
+  const m = /^(\d\d)(\d\d)$/.exec(dot || ''); if(!m || !(m[1] >= 1 && m[1] <= 53)) return null;
+  const y = (dayNum(today) - dayNum('20' + m[2] + '-01-01') - (Number(m[1]) - 1) * 7) / 365.25; return y >= 0 ? y : null;
+}
+const toBar = v => v > 100 ? v / 100 : v > 10 ? v * 0.0689476 : Number(v);   // el CSV del coche puede traer kPa o psi
+function pressureLog(t){
+  return [...(state.tyreLog || []).filter(x=>x.set === t.id && okNum4(x.p)).map(x=>({ date: x.date, ts: x.id, p: x.p.map(Number) })),
+    ...(tyreOn(t) ? readingList().filter(x=>okNum4(x.tires) && (!t.mountedDate || x.date >= t.mountedDate)).map(x=>({ date: x.date, ts: x.ts, p: x.tires.map(toBar), car: true })) : [])].sort((a,b)=>a.date.localeCompare(b.date) || a.ts - b.ts);
+}
+// Desgaste: mm por km entre la primera y la última medida del juego; hace falta una diferencia que no sea error de medida.
+function treadInfo(t){
+  const l = (state.tyreLog || []).filter(x=>x.set === t.id && okNum4(x.d)).sort((a,b)=>(Number(a.setKm) || 0) - (Number(b.setKm) || 0) || a.id - b.id); if(!l.length) return null;
+  const a = l[0], b = l[l.length - 1], min = x=>Math.min(...x.d.map(Number)), dk = b.setKm - a.setKm, dmm = min(a) - min(b);
+  return { min: min(b), date: b.date, left: dk >= 2000 && dmm >= .5 ? Math.max(0, Math.round((min(b) - TREAD_MIN) / dmm * dk / 500) * 500) : null };
+}
+function pressureWarn(t, p){
+  const want = [t.pf, t.pf, t.pr, t.pr], low = WHEELS.filter((w, i)=>Number(want[i]) > 0 && p[i] < want[i] - .15);
+  if(low.length) return 'Presión baja: ' + low.join(', ').toLowerCase();
+  if(Math.abs(p[0] - p[1]) >= .2) return 'Las dos ruedas delanteras no tienen la misma presión';
+  if(Math.abs(p[2] - p[3]) >= .2) return 'Las dos ruedas traseras no tienen la misma presión';
+  return '';
+}
+const v4 = (a, d) => 'Delante ' + nf(a[0], d) + ' / ' + nf(a[1], d) + ' · Detrás ' + nf(a[2], d) + ' / ' + nf(a[3], d);
+function renderTyres(){
+  const box = document.getElementById('tyresTab'), t = activeTyre(), km = getCurrentKm(), rest = (state.tyres || []).filter(x=>x !== t);
+  const btn = (act, label, cls)=>'<button type="button" class="btn ' + (cls || 'btn-ghost') + '" data-ty="' + act + '">' + label + '</button>';
+  const dots = (k, id)=>'<button type="button" class="rev-more" aria-label="Opciones" data-ty="' + k + '" data-id="' + escapeAttr(id) + '">' + ICONS.dots + '</button>';
+  let h = '';
+  if(!t) h = '<div class="card"><div class="card-head"><h2>Neumáticos</h2></div><div class="empty-mini">Añade los que llevas puestos y la web contará sus km, te avisará de la rotación y guardará presiones y desgaste.</div><div class="ty-acts" style="justify-content:center">' + btn('add', 'Añadir neumáticos', 'btn-primary') + '</div></div>';
+  else {
+    const p = pressureLog(t).pop(), d = treadInfo(t), age = tyreAge(t.dot, isoToday()), rot = recStatus(RECOMMENDED.find(x=>x.id === 'tyre-rot'), km), warn = [];
+    const pw = p && pressureWarn(t, p.p); if(pw) warn.push(pw + ' (' + fmtDate(p.date) + ')');
+    if(d && d.min <= TREAD_MIN) warn.push('Dibujo en el mínimo legal: cámbialos'); else if(d && d.min <= 3) warn.push('Queda poco dibujo: con lluvia frenan peor');
+    if(age >= 6) warn.push('Tienen más de 6 años: pide que los revisen');
+    const tile = (l, v, s)=>'<div class="rd-tile"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
+    h = '<div class="card"><div class="card-head"><h2>' + escapeHtml(t.name) + '</h2>' + dots('menu', t.id) + '</div><p class="ty-sub">' + escapeHtml([t.model, t.size, t.mountedDate ? 'montados el ' + fmtDate(t.mountedDate) : 'puestos ahora'].filter(Boolean).join(' · ')) + '</p>' +
+      warn.map(w=>'<p class="ty-warn"><i></i>' + w + '</p>').join('') + '<div class="rd-tiles">' +
+      tile('Km recorridos', fmtNum(tyreKm(t, km))) +
+      tile('Próxima rotación', rot.kmRemaining > 0 ? fmtNum(rot.kmRemaining) + ' km' : 'Toca ya', rot.last ? 'última a los ' + fmtNum(rot.last.km) + ' km' : 'sin ninguna anotada') +
+      tile('Dibujo', d ? nf(d.min, 1) + ' mm' : '—', d ? (d.left != null ? 'quedan ≈ ' + fmtNum(d.left) + ' km' : 'la rueda más gastada') : 'sin medir') +
+      tile('Edad', age != null ? (age < 1 ? 'Menos de 1 año' : nf(age, 1) + ' años') : '—', age != null ? 'desde que se fabricaron' : 'pon el DOT en Editar') + '</div>' +
+      '<div class="st-kv">' + kvRow('Última presión', p ? v4(p.p, 1) + ' bar' : 'Sin anotar', p ? fmtDate(p.date) + (p.car ? ' · del coche' : '') : '') + '</div>' +
+      '<div class="ty-acts">' + btn('log', 'Anotar medida', 'btn-primary') + btn('rot', 'Rotación hecha') + btn('add', 'Añadir otro juego') + '</div></div>';
+  }
+  if(rest.length) h += '<div class="card"><div class="card-head"><h2>Guardados</h2></div>' + rest.map(x=>'<div class="ty-row"><div><b>' + escapeHtml(x.name) + '</b><span>' + escapeHtml([x.model, x.size, fmtNum(tyreKm(x, km)) + ' km'].filter(Boolean).join(' · ')) + '</span></div>' + dots('menu', x.id) + '</div>').join('') + '</div>';
+  const log = (state.tyreLog || []).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)) || b.id - a.id);
+  if(log.length) h += '<div class="card"><div class="card-head"><h2>Medidas</h2></div>' + log.map(x=>{ const s = (state.tyres || []).find(y=>y.id === x.set); return '<div class="ty-row"><div><b>' + fmtDate(x.date) + (s ? ' · ' + escapeHtml(s.name) : '') + '</b><span>' + [okNum4(x.p) ? v4(x.p, 1) + ' bar' : '', okNum4(x.d) ? v4(x.d, 1) + ' mm' : ''].filter(Boolean).join('<br>') + '</span></div>' + dots('del', x.id) + '</div>'; }).join('') + '</div>';
+  box.innerHTML = h;
+}
+function askDeleteTyre(kind, x){
+  delDocId = x.id; delStep = 1; delKind = kind;
+  document.getElementById('docDelTitle').textContent = kind === 'tyres' ? '¿Eliminar neumáticos?' : '¿Eliminar medida?';
+  document.getElementById('docDelText').textContent = kind === 'tyres' ? '"' + x.name + '" y sus medidas se eliminarán.' : 'La medida del ' + fmtDate(x.date) + ' se eliminará.';
+  document.getElementById('docDelYes').textContent = 'Eliminar';
+  document.getElementById('docDelOverlay').classList.add('open');
+}
+function deleteTyre(kind, id){
+  const snap = JSON.stringify(state);
+  state[kind] = state[kind].filter(x=>x.id !== id);
+  if(kind === 'tyres') state.tyreLog = state.tyreLog.filter(x=>x.set !== id);
+  if(saveOrUndo(snap)) toast('Eliminado', 'success');
+  renderTyres();
+}
+document.getElementById('tyresTab').addEventListener('click', e=>{
+  const b = e.target.closest('[data-ty]'); if(!b) return;
+  const act = b.dataset.ty, t = (state.tyres || []).find(x=>String(x.id) === b.dataset.id);
+  if(act === 'add') openTyreForm();
+  else if(act === 'log') openTyreLog();
+  else if(act === 'rot') markDone('rec', 'tyre-rot');
+  else if(act === 'del'){ const x = state.tyreLog.find(y=>String(y.id) === b.dataset.id); if(x) openItemMenu(b, [['Eliminar', ()=>askDeleteTyre('tyreLog', x), true]]); }
+  else if(act === 'menu' && t) openItemMenu(b, [['Editar', ()=>openTyreForm(t)], ...(t !== activeTyre() ? [['Montar ahora', ()=>mountTyre(t)]] : []), ['Eliminar', ()=>askDeleteTyre('tyres', t), true]]);
+});
+function mountTyre(t){
+  const snap = JSON.stringify(state), km = getCurrentKm();
+  unmountTyres(km, null); t.mountedKm = km; t.mountedDate = isoToday();
+  if(saveOrUndo(snap)) toast('Montados a los ' + fmtNum(km) + ' km', 'success');
+  renderTyres();
+}
+let editTyreId = null;
+const tyF = id => document.getElementById('ty_' + id);
+const tyreOnBox = () => { document.getElementById('tyOnBox').style.display = tyF('on').checked ? '' : 'none'; };
+function openTyreForm(t){
+  const first = !t && !(state.tyres || []).length; editTyreId = t ? t.id : null;
+  const x = t || { name: first ? 'De fábrica' : '', kmBefore: 0, mountedKm: first ? 0 : getCurrentKm(), mountedDate: first ? state.config.purchaseDate || isoToday() : isoToday() };
+  document.getElementById('tyTitle').textContent = t ? 'Editar neumáticos' : 'Añadir neumáticos';
+  ['name','model','size','dot','pf','pr'].forEach(k=>{ tyF(k).value = x[k] == null ? '' : x[k]; });
+  tyF('before').value = Number(x.kmBefore) || 0; tyF('on').checked = t ? t === activeTyre() : first;
+  tyF('date').value = x.mountedDate || isoToday(); tyF('km').value = tyreOn(x) ? x.mountedKm : getCurrentKm(); tyreOnBox();
+  document.getElementById('tyreOverlay').classList.add('open');
+}
+const closeTyreForm = () => document.getElementById('tyreOverlay').classList.remove('open');
+tyF('on').addEventListener('change', tyreOnBox);
+document.getElementById('tyCancel').addEventListener('click', closeTyreForm);
+document.getElementById('tyreForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const num = k=>{ const v = tyF(k).value; return v === '' ? null : Number(v); }, name = tyF('name').value.trim(), dot = tyF('dot').value.trim(), on = tyF('on').checked, mk = num('km'), now = getCurrentKm(), date = tyF('date').value;
+  if(!name){ toast('Pon un nombre', 'warning'); return; }
+  if(dot && tyreAge(dot, isoToday()) == null){ toast('El DOT son 4 cifras: semana y año, por ejemplo 1226', 'warning'); return; }
+  if(on && (mk == null || mk > now)){ toast(mk == null ? 'Pon los km del coche al montarlos' : 'El coche tiene ' + fmtNum(now) + ' km: no pueden haberse montado después', 'warning'); return; }
+  if(on && (!date || date > isoToday())){ toast('Revisa la fecha en que se montaron', 'warning'); return; }
+  const snap = JSON.stringify(state); state.tyres = state.tyres || [];
+  let t = state.tyres.find(x=>x.id === editTyreId); if(!t){ t = { id: uid() }; state.tyres.push(t); }
+  const was = tyreOn(t), cur = Math.max(0, now - (Number(t.mountedKm) || 0));
+  Object.assign(t, { name, model: tyF('model').value.trim(), size: tyF('size').value.trim(), dot, pf: num('pf'), pr: num('pr'), kmBefore: num('before') || 0 });
+  if(on){ unmountTyres(mk, t.id); t.mountedKm = mk; t.mountedDate = date; }
+  else { if(was) t.kmBefore += cur; t.mountedKm = null; t.mountedDate = ''; }
+  if(!saveOrUndo(snap)) return;
+  closeTyreForm(); renderTyres(); toast('Neumáticos guardados', 'success');
+});
+function openTyreLog(){
+  document.getElementById('tlGrid').innerHTML = '<span></span><span class="h">Presión (bar)</span><span class="h">Dibujo (mm)</span>' + WHEELS.map((w, i)=>'<span>' + w + '</span><input type="number" id="tl_p' + i + '" aria-label="Presión, ' + w.toLowerCase() + '" min="0.5" max="5" step="0.01" inputmode="decimal"><input type="number" id="tl_d' + i + '" aria-label="Dibujo, ' + w.toLowerCase() + '" min="0.1" max="12" step="0.1" inputmode="decimal">').join('');
+  document.getElementById('tl_date').value = isoToday();
+  document.getElementById('tyLogOverlay').classList.add('open');
+}
+const closeTyreLog = () => document.getElementById('tyLogOverlay').classList.remove('open');
+document.getElementById('tlCancel').addEventListener('click', closeTyreLog);
+document.getElementById('tyLogForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const t = activeTyre(), get = k=>[0,1,2,3].map(i=>Number(document.getElementById('tl_' + k + i).value) || 0), p = get('p'), d = get('d'), some = a=>a.some(x=>x > 0), date = document.getElementById('tl_date').value;
+  if(!t) return;
+  if(date > isoToday()){ toast('La fecha no puede ser futura', 'warning'); return; }
+  if((!some(p) && !some(d)) || (some(p) && !okNum4(p)) || (some(d) && !okNum4(d))){ toast('Rellena las cuatro ruedas', 'warning'); return; }
+  // km del coche ese día (hoy, los actuales; otro día, los del registro anterior más cercano)
+  const pt = odoPoints().filter(x=>x.date <= date).pop(), carKm = date === isoToday() || !pt ? getCurrentKm() : pt.km;
+  const snap = JSON.stringify(state);
+  state.tyreLog.push({ id: uid(), set: t.id, date, setKm: tyreKm(t, carKm), p: some(p) ? p : null, d: some(d) ? d : null });
+  if(!saveOrUndo(snap)) return;
+  closeTyreLog(); renderTyres(); toast('Medida guardada', 'success');
+});
+
+/* ---------------- informe para imprimir o guardar en PDF ---------------- */
+function reportHtml(o){
+  const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to, m = periodMetrics(from, to), km = getCurrentKm(), c = state.config, e = escapeHtml;
+  const kv = rows=>'<table class="kv"><tbody>' + rows.filter(x=>x && x[1] != null && x[1] !== '').map(x=>'<tr><th scope="row">' + e(x[0]) + '</th><td>' + e(x[1]) + '</td></tr>').join('') + '</tbody></table>';
+  const table = (head, rows)=>'<table><thead><tr>' + head.map(x=>'<th' + (x[1] ? ' class="n"' : '') + '>' + x[0] + '</th>').join('') + '</tr></thead><tbody>' + rows.map(x=>'<tr>' + x.map((v, i)=>'<td' + (head[i][1] ? ' class="n"' : '') + '>' + e(v == null || v === '' ? '—' : String(v)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  const cons = r.all ? carConsumption().value : m.cons, ri = rangeInfo(), fast = m.ch.filter(isFastCharge).length, money = o.money;
+  let h = '<h1>Informe del BYD Atto 3 EVO</h1><p>' + (r.all ? 'Todo el historial' : 'Del ' + fmtDate(from) + ' al ' + fmtDate(to)) + ' · Hecho el ' + fmtDate(isoToday()) + ' con los datos anotados por el propietario</p>';
+  h += '<h2>Coche</h2>' + kv([['Versión', { design:'Design (RWD)', excellence:'Excellence (AWD)' }[c.version]], ['Fecha de compra', c.purchaseDate ? fmtDate(c.purchaseDate) : ''], ['Kilómetros', fmtNum(km) + ' km'], o.vin && c.vin ? ['Bastidor', c.vin] : null]);
+  h += '<h2>Uso</h2>' + kv([['Km recorridos', m.km > 0 ? fmtNum(m.km) + ' km' : ''], ['Consumo', cons > 0 ? nf(cons, 1) + ' kWh/100 km' : ''], ['Cargas', m.ch.length + (m.ch.length ? ' (' + (m.ch.length - fast) + ' lentas y ' + fast + ' rápidas)' : '')], ['Energía cargada', nf(m.kwh, 1) + ' kWh'],
+    ...(money ? [['Gasto total', fmtEUR(m.total)], ['En cargas', fmtEUR(m.eCost)], ['En taller', fmtEUR(m.mCost)], ['En seguro, ITV y otros', fmtEUR(m.oCost)], ['Coste cada 100 km', m.km > 0 ? fmtEUR(m.used / m.km * 100) : ''], ['Ahorro frente a gasolina', m.saved != null ? fmtEUR(m.saved) : '']] : [])]);
+  const b = batteryTrend(), sign = x=>(x > 0 ? '+' : '−') + nf(Math.abs(x), 1) + ' %';
+  h += '<h2>Batería</h2>' + kv([['Capacidad de fábrica', nf(VEHICLE_BATTERY_KWH, 1) + ' kWh'], ['Cambio de capacidad medido', b.ready ? (Math.abs(b.pct) > b.margin ? '≈ ' + sign(b.pct) + ' (± ' + nf(b.margin, 1) + ')' : 'Sin cambio claro (± ' + nf(b.margin, 1) + ' %)') : 'Aún sin datos suficientes (' + b.n + ' de ' + BAT_MIN_N + ' cargas válidas)'], ['Autonomía con el 100 %', ri.cons ? '≈ ' + fmtNum(rangeKm(ri.cons, 100)) + ' km' : '']]) +
+    '<p>Usa todo el historial y es una estimación hecha con las cargas anotadas. No sustituye al diagnóstico del taller.</p>';
+  const log = (state.revisionLog || []).filter(x=>r.all || inRange(x.date, from, to)), linked = new Set(log.map(x=>x.docId).filter(Boolean)), docOf = id=>state.docs.find(d=>d.id === id);
+  const works = [...log.map(x=>{ const it = revItem(x.kind, x.key), d = docOf(x.docId); return { date: x.date, km: x.km, name: it ? it.name : String(x.key), place: d && d.location, cost: d && d.price }; }),
+    ...maintList().filter(x=>!linked.has(x.id) && (r.all || inRange(x.date, from, to))).map(x=>({ date: x.date, km: x.km, name: (docOf(x.id) || {}).name || x.label, place: x.location, cost: x.price }))].sort((a,b)=>String(a.date || '').localeCompare(String(b.date || '')));
+  h += '<h2>Mantenimiento</h2>' + (works.length ? table([['Fecha'],['Trabajo'],['Taller'],['Km', 1], ...(money ? [['Coste', 1]] : [])], works.map(x=>[x.date ? fmtDate(x.date) : '', x.name, x.place, x.km ? fmtNum(x.km) : '', ...(money ? [x.cost != null && x.cost !== '' ? fmtEUR(x.cost) : ''] : [])])) : '<p>Nada anotado.</p>');
+  if((state.tyres || []).length) h += '<h2>Neumáticos</h2>' + table([['Juego'],['Modelo'],['Fabricación'],['Dibujo mínimo', 1],['Km', 1]], state.tyres.map(t=>{ const d = treadInfo(t); return [t.name + (t === activeTyre() ? ' (puestos)' : ''), [t.model, t.size].filter(Boolean).join(' · '), t.dot ? 'Semana ' + t.dot.slice(0, 2) + ' de 20' + t.dot.slice(2) : '', d ? nf(d.min, 1) + ' mm' : '', fmtNum(tyreKm(t, km))]; }));
+  if(money && m.ot.length) h += '<h2>Otros gastos</h2>' + table([['Fecha'],['Concepto'],['Tipo'],['Importe', 1]], m.ot.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[fmtDate(x.date), x.name, x.cat, fmtEUR(x.cost)]));
+  if(o.charges && m.ch.length) h += '<h2>Cargas</h2>' + table([['Fecha'],['Lugar'],['Tipo'],['Batería', 1],['kWh', 1], ...(money ? [['Coste', 1]] : []), ['Km', 1]], m.ch.slice().sort((a,b)=>chargeTs(a) - chargeTs(b)).map(x=>[fmtDate(x.date), x.location || 'Otro', isFastCharge(x) ? 'Rápida' : 'Lenta', x.socStart != null && x.socEnd != null ? x.socStart + ' → ' + x.socEnd + ' %' : '', kwhOf(x) > 0 ? (kwhIsEst(x) ? '≈ ' : '') + nf(kwhOf(x), 1) : '', ...(money ? [fmtEUR(chargeCostOf(x))] : []), x.km ? fmtNum(x.km) : '']));
+  return h;
+}
+document.getElementById('repOpen').addEventListener('click', ()=>{
+  const r = statsRange();
+  document.getElementById('repPeriod').textContent = 'Periodo: ' + (r.all ? 'todo el historial' : fmtDate(r.from) + ' – ' + fmtDate(r.to)) + '. Se cambia arriba, en Datos.';
+  document.getElementById('repOverlay').classList.add('open');
+});
+document.getElementById('repCancel').addEventListener('click', ()=>document.getElementById('repOverlay').classList.remove('open'));
+let repTitle = null;
+document.getElementById('repPrint').addEventListener('click', ()=>{
+  if(typeof window.print !== 'function'){ toast('Este navegador no puede imprimir ni guardar en PDF', 'warning'); return; }
+  const on = id=>document.getElementById('rep_' + id).checked;
+  document.getElementById('printDoc').innerHTML = reportHtml({ money: on('money'), charges: on('charges'), vin: on('vin') });
+  document.getElementById('repOverlay').classList.remove('open');
+  if(repTitle === null) repTitle = document.title;
+  document.title = 'Informe Atto 3 EVO ' + isoToday();   // nombre que propone el navegador para el PDF
+  document.documentElement.classList.add('printing');
+  setTimeout(()=>window.print(), 60);
+});
+window.addEventListener('afterprint', ()=>{ document.documentElement.classList.remove('printing'); if(repTitle !== null){ document.title = repTitle; repTitle = null; } });
+document.getElementById('rngPct').addEventListener('input', renderRange);
+document.getElementById('rngPct').value = 100;
+
 /* ---------------- stats ---------------- */
 
 function shortDate(d){ const x = new Date(d); return isNaN(x) ? '' : x.getDate() + '/' + (x.getMonth() + 1); }
@@ -5637,9 +6049,11 @@ function monthsCsv(from, to){
 }
 function downloadCsv(what){
   const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to;
-  const blob = new Blob([what === 'meses' ? monthsCsv(from, to) : chargesCsv(from, to)], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'ev-manager-evo-' + what + '-' + (from ? from + '-a-' + to : isoToday()) + '.csv';
+  saveTextFile(what === 'meses' ? monthsCsv(from, to) : chargesCsv(from, to), 'text/csv;charset=utf-8', 'ev-manager-evo-' + what + '-' + (from ? from + '-a-' + to : isoToday()) + '.csv');
+}
+function saveTextFile(text, type, name){
+  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a');
+  a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 30000);
   toast('Archivo descargado', 'success');
 }
@@ -5752,7 +6166,7 @@ function renderStats(){
   chipRow(chips, STATS_PERIODS, statsPeriod, pickStatsPeriod);
   const r = statsRange(), from = r.all ? null : r.from, to = r.all ? null : r.to, today = isoToday();
   const m = periodMetrics(from, to), pm0 = r.all ? null : periodMetrics(r.pfrom, r.pto), pm = pm0 && dataStartIso() && r.pfrom >= dataStartIso() ? pm0 : null;   // solo se compara con un periodo completo con el coche
-  renderStatsCar(r);
+  renderStatsCar(r); renderRange();
   document.getElementById('statsRangeLabel').textContent = r.all ? 'Todo el historial' : fmtDate(r.from) + ' – ' + fmtDate(r.to) + (pm ? ' · comparado con ' + fmtDate(r.pfrom) + ' – ' + fmtDate(r.pto) : '');
   const fr = firstRecordIso(), full = r.all || ((!fr || r.from <= fr) && r.to >= today);   // el periodo ya incluye todos los registros: mismas cifras que «Todo»
   const set = (id, v) => { document.getElementById(id).textContent = v; }, delta = (id, a, b, up) => { document.getElementById(id).innerHTML = deltaHtml(a, b, up); };
@@ -6202,9 +6616,9 @@ function applyMerged(merged){
    «base» = huella de lo que había en Drive la última vez que se vio. Comparando con ella se sabe qué ha cambiado cada lado:
    lo que solo cambió uno se acepta; si el mismo registro cambió en los dos, se pregunta.
    Un registro que falta en Drive NO se da por borrado: solo se quita si hay una marca de borrado (state.syncMarks: positiva = borrado, negativa = recuperado). */
-const MERGE_LISTS = ['charges','docs','notes','carReadings','revisionLog','quickLinks'];
+const MERGE_LISTS = ['charges','docs','notes','carReadings','revisionLog','tyres','tyreLog','quickLinks'];
 const DERIVED_KEYS = ['meta','battery','completedRevisions','revisionDone','recommendedDone','maintenance'];   // propios de cada dispositivo o recalculados
-const MERGE_NAMES = { charges:'Carga', docs:'Documento', notes:'Nota', carReadings:'Lectura', revisionLog:'Revisión hecha', quickLinks:'Enlace' };
+const MERGE_NAMES = { charges:'Carga', docs:'Documento', notes:'Nota', carReadings:'Lectura', revisionLog:'Revisión hecha', tyres:'Neumáticos', tyreLog:'Medida de neumáticos', quickLinks:'Enlace' };
 // JSON con las claves ordenadas: el mismo contenido da siempre el mismo texto.
 function canon(o){
   if(Array.isArray(o)) return '[' + o.map(canon).join(',') + ']';
@@ -6259,7 +6673,7 @@ function driveBaseFor(raw, remote){
   return b && legacyHash(raw) === b.remote ? makeBase(remote) : null;
 }
 function conflictLabel(list, x){
-  const main = list === 'charges' ? chargeDateLabel(x) + (x.location ? ' · ' + x.location : '') : list === 'carReadings' ? fmtDate(x.date) : list === 'revisionLog' ? fmtDate(x.date) : (x.name || x.title || x.sub || 'sin nombre');
+  const main = list === 'charges' ? chargeDateLabel(x) + (x.location ? ' · ' + x.location : '') : list === 'carReadings' ? fmtDate(x.date) : list === 'revisionLog' || list === 'tyreLog' ? fmtDate(x.date) : (x.name || x.title || x.sub || 'sin nombre');
   return MERGE_NAMES[list] + ': ' + main;
 }
 // Une local (L) y Drive (R). prefer = 'local' | 'remote' decide los registros cambiados en los dos; sin él se devuelven en conflicts.
@@ -6537,7 +6951,7 @@ async function checkNewVersion(){
 
 /* ---------------- ventanas con teclado y lector de pantalla ---------------- */
 // Escape cierra (como el botón Cancelar), el tabulador no se sale de la ventana y al cerrar se vuelve a donde estabas.
-const OVERLAY_CLOSE = { themeOverlay:'themeClose', chargeFormOverlay:'chargeCancelEdit', doneOverlay:'doneCancel', readingFormOverlay:'readingCancel', noteFormOverlay:'noteCancelEdit', docFormOverlay:'docCancelEdit', docViewOverlay:'docViewClose', docDelOverlay:'docDelNo', lkCatOverlay:'lkCatClose', importOverlay:'importCancel' };
+const OVERLAY_CLOSE = { themeOverlay:'themeClose', chargeFormOverlay:'chargeCancelEdit', doneOverlay:'doneCancel', readingFormOverlay:'readingCancel', noteFormOverlay:'noteCancelEdit', docFormOverlay:'docCancelEdit', docViewOverlay:'docViewClose', docDelOverlay:'docDelNo', lkCatOverlay:'lkCatClose', importOverlay:'importCancel', calOverlay:'calCancel', tyreOverlay:'tyCancel', tyLogOverlay:'tlCancel', repOverlay:'repCancel' };
 const openLayers = [];   // la última es la que está encima
 function closeLayer(ov){
   if(ov.id === 'rangeOverlay') return closeRangePicker();
@@ -6686,5 +7100,6 @@ document.addEventListener('DOMContentLoaded', init);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() >= nextAt) change(false); });
 })();
 </script>
+<div id="printDoc" hidden></div>
 </body>
 </html>

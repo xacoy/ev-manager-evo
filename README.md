@@ -44,6 +44,14 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 - Descripción de tareas por revisión
 - Alertas visuales y notificaciones del navegador
 
+### 🛞 Neumáticos (en Documentos)
+- Juegos con sus km (se cierran al cambiar de juego), edad por DOT, presiones, dibujo y próxima rotación
+
+### 📅 Avisos al calendario, autonomía e informe
+- `.ics` con las caducidades y revisiones que tienen fecha, a las 10:00 y con aviso previo
+- Autonomía real en Datos, con el consumo de las últimas lecturas del coche
+- Informe para imprimir o guardar en PDF desde Datos
+
 ### ⬇️ Descargas (en Documentos)
 - Pestaña con fondos de pantalla para descargar (JPG 2560×1600, en `public/descargas/`): oscuros, minimalistas de tono medio y coloridos (incluye arcos de color), en secciones desplegables
 - Para añadir más fondos de la web, copia el archivo a esa carpeta y añádelo a `DOWNLOADS` en `index.html`
