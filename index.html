@@ -819,8 +819,6 @@ button{cursor:pointer}
 .sw-custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .sw-custom span{pointer-events:none}
 .ql-catchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.lk-dot{width:16px;height:16px;border-radius:5px;border:0;background:var(--c);cursor:pointer;padding:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
-.lk-dot:hover{transform:scale(1.15)}
 .icon-pick{display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-muted);cursor:pointer;padding:0}
 .icon-pick svg{width:22px;height:22px;stroke:currentColor}.icon-pick svg text,.ql-tile-icon svg text,.lk-ic svg text,.qlm-ico svg text{stroke:none}
 .icon-pick.sel{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
@@ -1757,11 +1755,15 @@ html.car .mc-detail b{font-size:22px}html.car .mc-plot{height:230px}
 .lk-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}.lk-chips::-webkit-scrollbar{display:none}
 .lk-chip{flex:0 0 auto;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);border-radius:99px;padding:7px 15px;font:600 14px var(--font);cursor:pointer}
 .lk-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.lk-sec{margin-bottom:22px}
-.lk-sec h2{display:flex;align-items:center;gap:10px;font:700 14px var(--font-display);color:var(--text-muted);margin:0 0 10px}
-.lk-sec h2 span{font-weight:600;letter-spacing:0;color:var(--text-faint)}
+#lkChips{flex-wrap:wrap}
+#lkChips .lk-chip{display:inline-flex;align-items:center;gap:8px}
+#lkChips .lk-chip i,.lk-c em i{width:10px;height:10px;border-radius:50%;background:var(--c);flex-shrink:0}
+#lkChips .lk-chip span{opacity:.75}
+#lkChips .lk-chip.on:not(.all){background:color-mix(in srgb,var(--c) 22%,var(--bg-card));border-color:var(--c);color:var(--text)}
+#lkChips .lk-recolor{background:none;border-style:dashed}
+.lk-c em{position:relative;display:flex;align-items:center;gap:7px;margin-top:4px;font-style:normal;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;white-space:nowrap}
 .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.lk-c{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:128px;padding:16px 18px;border-radius:20px;color:var(--text);text-decoration:none;
+.lk-c{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:146px;padding:16px 18px;border-radius:20px;color:var(--text);text-decoration:none;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c) 24%,var(--bg-card)),var(--bg-card) 82%);border:1px solid color-mix(in srgb,var(--c) 38%,var(--border));transition:transform .2s var(--ease),border-color .2s var(--ease)}
 .lk-c::before{content:"";position:absolute;right:-36px;top:-36px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 38%,transparent),transparent 70%);pointer-events:none}
 .lk-c:hover{transform:translateY(-3px);border-color:var(--c)}.lk-c:active{transform:scale(.97)}
@@ -1777,8 +1779,8 @@ html.car .mc-detail b{font-size:22px}html.car .mc-plot{height:230px}
 .lk-empty{text-align:center;color:var(--text-faint);padding:48px 12px;font-size:14px}
 .qlm-fav{color:var(--warning);margin-left:4px}
 .ql-check{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}.ql-check input{width:18px;height:18px;accent-color:var(--accent)}
-html.car .ip-tab{padding:9px 14px;font-size:14px}html.car .sw{width:44px;height:44px}html.car .lk-dot{width:24px;height:24px}html.car .lk-c b{font-size:22px}html.car .lk-c{min-height:150px}html.car .lk-acts button{width:44px;height:44px}
-@media(max-width:620px){.lk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lk-c{min-height:112px;padding:12px 14px}.lk-c b{font-size:16px}}
+html.car .ip-tab{padding:9px 14px;font-size:14px}html.car .sw{width:44px;height:44px}html.car .lk-chip{font-size:18px;min-height:48px;padding:7px 20px}html.car .lk-c em{font-size:16px}html.car .lk-chip i{width:14px;height:14px}html.car .lk-c b{font-size:22px}html.car .lk-c{min-height:150px}html.car .lk-acts button{width:44px;height:44px}
+@media(max-width:620px){.lk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lk-c{min-height:138px;padding:12px 14px}.lk-c b{font-size:16px}}
 
 /* Gestor de enlaces rápidos */
 .qlm-hint{font-size:14px;color:var(--text-muted);margin-bottom:12px}
@@ -1881,8 +1883,6 @@ html.car .chg-stale,html.car .chg-detail{font-size:18px}
   html:not(.car) #page-docs.active:is([data-tab="docs"],[data-tab="notes"]){display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start}
   html:not(.car) #page-docs>.chg-head,html:not(.car) #page-docs>.doc-tabs{grid-column:1/-1}
   html:not(.car) #page-docs:is([data-tab="docs"],[data-tab="notes"])>.due-card{display:block;padding:18px}
-  #lkBody:has(.lk-sec + .lk-sec){columns:2;column-gap:28px}
-  .lk-sec{break-inside:avoid}
 }
 .due-card h2{font:700 16px var(--font-display);color:var(--text);margin:0 0 6px}
 .due-it{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
@@ -2623,7 +2623,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221229';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221233';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -4581,8 +4581,33 @@ let linksCat = '', linksQuery = '', qlFromPage = false;
 const safeColor = c => /^(#[0-9a-f]{3,8}|var\(--[\w-]+\))$/i.test(c || '') ? c : '';
 const safeUrl = u => /^(https?:|tel:|mailto:|#)/i.test(u || '') ? u : '#';
 function linkCat(l){ return l.cat || 'General'; }
-function linkAuto(cat){ let h = 0; for(const ch of cat) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return LINK_COLORS[h % LINK_COLORS.length]; }
-function catColor(cat){ return safeColor((state.linkCatColors || {})[cat]) || linkAuto(cat); }
+const LINK_COLORS_MORE = ['#e2565f','#a3e635','#94a3b8','#8b5e3c','#facc15','#0f766e'];
+function colorRgb(c){
+  const v = /^var\((--[\w-]+)\)$/.exec(c); if(v) c = getComputedStyle(document.documentElement).getPropertyValue(v[1]).trim();
+  let h = /^#([0-9a-f]{3,8})$/i.exec(c); if(!h) return null;
+  h = h[1]; if(h.length < 6) h = [...h].map(x=>x + x).join('');
+  return [0, 2, 4].map(k=>parseInt(h.slice(k, k + 2), 16));
+}
+// Color de cada categoría: el elegido o, si no, uno automático que no se confunda con el de otra categoría.
+let catColorsMemo = { key:null, map:{} };
+function catColors(){
+  const own = state.linkCatColors || {}, cats = [...new Set((state.quickLinks || []).map(linkCat))];
+  const key = JSON.stringify([cats, own, document.documentElement.dataset.theme]);
+  if(catColorsMemo.key === key) return catColorsMemo.map;
+  const map = {}, used = [];
+  const take = (cat, c)=>{ map[cat] = c; const q = colorRgb(c); if(q) used.push(q); };
+  cats.forEach(c=>{ const o = safeColor(own[c]); if(o) take(c, o); });
+  const all = LINK_COLORS.concat(LINK_COLORS_MORE);
+  cats.forEach(cat=>{
+    if(map[cat]) return;
+    const h = linkHash(cat) % LINK_COLORS.length, order = LINK_COLORS.map((_, k)=>LINK_COLORS[(h + k) % LINK_COLORS.length]).concat(LINK_COLORS_MORE);
+    take(cat, order.find(c=>{ const q = colorRgb(c); return q && used.every(u=>Math.hypot(u[0] - q[0], u[1] - q[1], u[2] - q[2]) > 60); }) || all[used.length % all.length]);
+  });
+  catColorsMemo = { key, map };
+  return map;
+}
+function linkHash(cat){ let h = 0; for(const ch of cat) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+function catColor(cat){ return safeColor((state.linkCatColors || {})[cat]) || catColors()[cat] || LINK_COLORS[linkHash(cat) % LINK_COLORS.length]; }
 function linkColor(l){ return safeColor(l.color) || catColor(linkCat(l)); }
 function linkHasColor(l){ return !!(l.color || (state.linkCatColors || {})[linkCat(l)]); }
 const SWATCHES = ['#0ac2dd','#3ecf8e','#a3e635','#dba043','#ff8a4c','#e2565f','#f472b6','#c96a8a','#8b7fd6','#4b8fd6','#2fe6d0','#94a3b8'];
@@ -4649,20 +4674,22 @@ function renderLinksPage(){
   const all = state.quickLinks || [];
   const cats = []; all.forEach(l=>{ const c = linkCat(l); if(!cats.includes(c)) cats.push(c); });
   if(linksCat && !cats.includes(linksCat)) linksCat = '';
-  document.getElementById('lkChips').innerHTML = cats.length > 1 ? ['', ...cats].map(c=>'<button type="button" class="lk-chip' + (c === linksCat ? ' on' : '') + '" data-cat="' + escapeAttr(c) + '">' + (c ? escapeHtml(c) : 'Todos') + '</button>').join('') : '';
+  const count = c=>all.filter(l=>linkCat(l) === c).length;
+  document.getElementById('lkChips').innerHTML = !cats.length ? '' : (cats.length > 1 ? ['', ...cats] : cats).map(c=>'<button type="button" class="lk-chip' + (c === linksCat && c ? ' on' : c === linksCat ? ' on all' : '') + '"' + (c ? ' style="--c:' + catColor(c) + '"' : '') + ' aria-pressed="' + (c === linksCat) + '" data-cat="' + escapeAttr(c) + '">' + (c ? '<i aria-hidden="true"></i>' + escapeHtml(c) + ' <span>' + count(c) + '</span>' : 'Todos') + '</button>').join('') +
+    (linksCat || cats.length === 1 ? '<button type="button" class="lk-chip lk-recolor" data-catcolor="' + escapeAttr(linksCat || cats[0]) + '">Cambiar color</button>' : '');
   const q = linksQuery.trim().toLowerCase();
   const star = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.1 8.6 22 9.3 16.9 14 18.4 21 12 17.5 5.6 21 7.1 14 2 9.3 8.9 8.6"/></svg>';
+  // Todos en una sola cuadrícula, agrupados por categoría: los distingue el color y el nombre de la categoría en la tarjeta
   const html = cats.filter(c=>!linksCat || c === linksCat).map(c=>{
     const items = all.filter(l=>linkCat(l) === c && (!q || (l.title + ' ' + l.url + ' ' + c).toLowerCase().includes(q)));
-    if(!items.length) return '';
-    return '<div class="lk-sec" style="--c:' + catColor(c) + '"><h2><button type="button" class="lk-dot" data-catcolor="' + escapeAttr(c) + '" title="Cambiar el color de la categoría" aria-label="Cambiar el color de la categoría"></button>' + escapeHtml(c) + ' <span>' + items.length + '</span></h2><div class="lk-grid">' + items.map(l=>
+    return items.map(l=>
       '<a class="lk-c" style="--c:' + linkColor(l) + '" ' + linkAttrs(l) + ' data-id="' + escapeAttr(l.id) + '">' +
         '<span class="lk-ic">' + linkIconHtml(l) + '</span>' +
         '<span class="lk-acts"><button type="button" class="fav' + (l.fav ? ' on' : '') + '" data-act="fav" aria-label="' + (l.fav ? 'Quitar de Inicio' : 'Mostrar en Inicio') + '" title="' + (l.fav ? 'Quitar de Inicio' : 'Mostrar en Inicio') + '">' + star + '</button>' +
         '<button type="button" data-act="edit" aria-label="Editar" title="Editar">' + ICONS.edit + '</button></span>' +
-        '<b>' + escapeHtml(l.title) + '</b><small>' + escapeHtml(linkHost(l.url)) + '</small></a>').join('') + '</div></div>';
+        '<b>' + escapeHtml(l.title) + '</b><small>' + escapeHtml(linkHost(l.url)) + '</small><em style="--c:' + catColor(c) + '"><i aria-hidden="true"></i>' + escapeHtml(c) + '</em></a>').join('');
   }).join('');
-  body.innerHTML = html || '<div class="lk-empty">' + (all.length ? 'Ningún enlace coincide con la búsqueda.' : 'Aún no hay enlaces. Pulsa «+ Añadir».') + '</div>';
+  body.innerHTML = html ? '<div class="lk-grid">' + html + '</div>' : '<div class="lk-empty">' + (all.length ? 'Ningún enlace coincide con la búsqueda.' : 'Aún no hay enlaces. Pulsa «+ Añadir».') + '</div>';
 }
 const CAT_PRESETS = ['General','BYD','Coche','Carga','Vídeo','Música','Seguros','Trabajo','Casa','Compras','Viajes','Juegos','Redes'];
 function refreshQlCats(){
@@ -5859,9 +5886,8 @@ function setupEventListeners(){
       } }
     tryAdd('lkOrder', ()=>openQuickLinks());
     { const si = document.getElementById('lkSearch'); if(si) si.addEventListener('input', ()=>{ linksQuery = si.value; renderLinksPage(); });
-      const chips = document.getElementById('lkChips'); if(chips) chips.addEventListener('click', e=>{ const b = e.target.closest('.lk-chip'); if(!b) return; linksCat = b.dataset.cat; renderLinksPage(); });
+      const chips = document.getElementById('lkChips'); if(chips) chips.addEventListener('click', e=>{ const b = e.target.closest('.lk-chip'); if(!b) return; if(b.dataset.catcolor){ openCatColor(b.dataset.catcolor); return; } linksCat = b.dataset.cat; renderLinksPage(); });
       const lb2 = document.getElementById('lkBody'); if(lb2) lb2.addEventListener('click', e=>{
-        const dot = e.target.closest('button[data-catcolor]'); if(dot){ openCatColor(dot.dataset.catcolor); return; }
         const btn = e.target.closest('button[data-act]'); if(!btn) return;
         e.preventDefault(); e.stopPropagation();
         const id = btn.closest('.lk-c').dataset.id;
