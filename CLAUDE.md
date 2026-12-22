@@ -11,7 +11,7 @@
 - Formato: `AAAAMMDDHHMM` con la fecha y hora **reales** (hora de Canarias) del cambio. Se muestra como `v202610300952`.
 - **Nunca escribir la versión a mano ni inventarla.** Ejecutar `scripts/bump-version.sh` justo antes de cada commit que toque `index.html` (usa `date` con `TZ=Atlantic/Canary`). Al empezar a trabajar, ejecutar una vez `git config core.hooksPath .githooks`: el hook `pre-commit` lo hace solo como red de seguridad.
 - Si al comprobar la hora real resulta menor que la última versión publicada, se usa igualmente la real (no se fabrica una hora posterior).
-- Se ve en Configuración («Versión de la web») y sirve para comprobar que el despliegue es el último.
+- Se ve al pie de la foto de Inicio (ordenador y coche, no en móvil) y en Configuración («Versión de la web») y sirve para comprobar que el despliegue es el último.
 
 ## Principio: el pasado no cambia nunca
 - Lo que ya está registrado (cargas, mantenimiento…) no debe reescribirse por cambiar ajustes ni por añadir datos nuevos.
