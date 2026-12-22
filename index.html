@@ -670,7 +670,7 @@ button{cursor:pointer}
 .rp-cal button:hover{background:var(--glass,rgba(0,0,0,.06))}
 .rp-cal button.in{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:0}
 .rp-cal button.end{background:var(--accent);color:var(--on-accent);border-radius:9px}
-.rp-cal button.fut{opacity:.35}
+.rp-cal button.fut:not(.end){color:var(--text-faint)}
 .rp-short{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .rp-short .btn{padding:6px 12px;font-size:12px;min-height:0;height:32px}
 .stats-custom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--text-muted)}
@@ -979,8 +979,8 @@ button{cursor:pointer}
 .btn-primary:hover{filter:brightness(1.08); transform:translateY(-1px); box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .btn-ghost{background:transparent;border-color:var(--border-strong);color:var(--text)}
 .btn-ghost:hover{background:transparent; border-color:var(--accent); color:var(--accent)}
-.btn-danger{background:var(--danger-soft);color:var(--danger); border-color:transparent}
-.btn-danger:hover{background:var(--danger); color:white}
+.btn-danger{background:var(--danger-soft);color:color-mix(in srgb, var(--danger) 78%, var(--text)); border-color:transparent}
+.btn-danger:hover{background:var(--danger-soft); color:var(--text); border-color:var(--danger)}
 .btn-sm{padding:10px 18px;font-size:13px; min-height:40px}
 .btn-block{width:100%}
 
@@ -1874,7 +1874,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
       <div class="top-left" style="display:none"><button class="icon-btn" id="homeBtn" data-page="dashboard" style="display:none"></button></div>
       <div class="brand-pill"><span class="logo"><svg viewBox="0 0 24 24" stroke-width="0" style="fill:currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><div><b>BYD Atto 3 <em class="title-accent">EVO</em></b><small><span id="chipKm">— km</span> · <span id="chipBattery">— kWh</span></small></div></div>
       <h1 id="pageTitle">BYD Atto 3 <em class="title-accent">EVO</em></h1>
-      <nav class="tabs" id="topTabs"><button type="button" class="tab-item" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" class="tab-item" data-page="charges"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Cargas</span></button><button type="button" class="tab-item" data-page="docs"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Documentos</span></button><button type="button" class="tab-item" data-page="links"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Enlaces</span></button><button type="button" class="tab-item" data-page="stats"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-4"/></svg><span>Datos</span></button></nav>
+      <nav class="tabs" id="topTabs"><button type="button" class="tab-item" data-page="dashboard" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" class="tab-item" data-page="charges" aria-label="Cargas"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Cargas</span></button><button type="button" class="tab-item" data-page="docs" aria-label="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Documentos</span></button><button type="button" class="tab-item" data-page="links" aria-label="Enlaces"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Enlaces</span></button><button type="button" class="tab-item" data-page="stats" aria-label="Datos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-4"/></svg><span>Datos</span></button></nav>
       <div class="top-right">
         <button class="sync-btn" id="syncBtn" type="button" title="Sincronizar con Google Drive">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
@@ -2534,7 +2534,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221137';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221149';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -5194,9 +5194,11 @@ function renderRangePicker(){
   for(let d = 1; d <= days; d++){
     const iso = rp.y + '-' + String(rp.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
     const end = iso === rp.from || iso === rp.to, mid = rp.from && rp.to && iso > rp.from && iso < rp.to;
-    h += '<button type="button" class="' + (end ? 'end' : mid ? 'in' : '') + (iso > today ? ' fut' : '') + '" onclick="rpDay(\'' + iso + '\')">' + d + '</button>';
+    h += '<button type="button" class="' + (end ? 'end' : mid ? 'in' : '') + (iso > today ? ' fut' : '') + '" data-d="' + iso + '" aria-label="' + fmtDate(iso) + '" aria-pressed="' + !!(end || mid) + '" onclick="rpDay(\'' + iso + '\')">' + d + '</button>';
   }
-  document.getElementById('rpCal').innerHTML = h;
+  const cal = document.getElementById('rpCal'), had = cal.contains(document.activeElement) && document.activeElement.dataset.d;
+  cal.innerHTML = h;
+  if(had){ const b = cal.querySelector('[data-d="' + had + '"]'); if(b) b.focus({ preventScroll: true }); }   // al redibujar, el teclado sigue en el mismo día
   document.getElementById('rpHint').textContent = !rp.from ? 'Toca el día de inicio.' : !rp.to ? 'Desde ' + fmtDate(rp.from) + ' · toca el día final (o aplica para un solo día).' : fmtDate(rp.from) + ' – ' + fmtDate(rp.to);
   document.getElementById('rpApply').disabled = !rp.from;
 }
@@ -6220,7 +6222,7 @@ function layerChanged(ov){
   if(open && i < 0){
     const box = ov.firstElementChild, title = box.querySelector('h3');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.tabIndex = -1;
-    if(title){ title.id = title.id || ov.id + 'Title'; box.setAttribute('aria-labelledby', title.id); } else box.setAttribute('aria-label', 'Más opciones');
+    if(title){ title.id = title.id || ov.id + 'Title'; title.setAttribute('aria-level', '2'); box.setAttribute('aria-labelledby', title.id); } else box.setAttribute('aria-label', 'Más opciones');
     openLayers.push({ ov, back: document.activeElement });
     if(!ov.contains(document.activeElement)) box.focus({ preventScroll: true });   // a la ventana y no a un campo: en el móvil no salta el teclado
   } else if(!open && i >= 0){

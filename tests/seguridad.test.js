@@ -26,3 +26,9 @@ test('todos los campos de los formularios tienen etiqueta', () => {
   const sin = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bid="(\w+)"[^>]*>/g)].filter(m => !/type="hidden"|aria-label/.test(m[0]) && !html.includes('for="' + m[1] + '"') && !new RegExp('<label[^>]*>(?:(?!</label>)[\\s\\S])*id="' + m[1] + '"').test(html)).map(m => m[1]);
   assert.deepEqual(sin, []);
 });
+
+test('las pestañas tienen nombre aunque en el móvil se oculte su texto', () => {
+  const tabs = html.match(/<button[^>]*class="tab-item"[^>]*>/g);
+  assert.equal(tabs.length, 5);
+  tabs.forEach(t => assert.match(t, /aria-label="[^"]+"/));
+});
