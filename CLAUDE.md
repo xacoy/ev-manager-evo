@@ -1,5 +1,8 @@
 # Notas para trabajar en este repositorio
 
+## Trato con el usuario
+- El usuario es **una sola persona**: se le habla siempre de **tú**, en singular («tienes», «dime», «tus datos»). Nunca «ustedes» ni «vosotros», ni en el chat ni en los textos de la web.
+
 ## Despliegue
 - Todo cambio se sube **siempre también a `master`** (además de a la rama de trabajo), sin esperar a que se pida cada vez: `git push origin HEAD:master`.
 
