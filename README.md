@@ -16,7 +16,7 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 ### ⚡ Gestión de Cargas
 - Registro de kWh y coste
 - **Precios automáticos:**
-  - Casa: 0,114 €/kWh
+  - Casa: tarifa editable en Configuración (0,114 €/kWh de inicio)
   - Trabajo: GRATIS (0 €)
   - Otros: editable
 - Ubicación (Casa, Trabajo, Electrolinera personalizada)
@@ -65,6 +65,8 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 ### ⚙️ Configuración
 - Ficha destacada de **lecturas del coche** (fecha y hora de la última actualización, km, consumo acumulado y reciente) y ventana para actualizarlas
 - **Tu coche y tus precios** como fichas que se editan con un toque y se guardan al momento (sin formulario): versión, fecha de compra, tarifa, consumo de respaldo, consumo del León y gasolina de respaldo
+- **Tarifa de casa** editable: se aplica a las cargas nuevas; cada carga conserva la que tenía al registrarse
+- Sincronización con Drive que une los cambios de varios dispositivos registro a registro; solo pregunta si el mismo dato se cambió en dos sitios
 - Datos y copia: sincronización con Drive, exportar/importar y fecha de la última copia de seguridad
 
 ### 🎨 Interfaz Moderna
@@ -114,7 +116,7 @@ Al seleccionar ubicación de carga:
 
 | Ubicación | Precio |
 |-----------|--------|
-| Casa | 0,114 €/kWh |
+| Casa | 0,114 €/kWh (editable) |
 | Trabajo | 0,00 € (GRATIS) |
 | Otros | Manual (editable) |
 

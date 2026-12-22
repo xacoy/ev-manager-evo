@@ -2514,7 +2514,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221033';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221039';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -2540,7 +2540,7 @@ const REVISIONS_SCHEDULE = {
 
 /* ---------------- state ---------------- */
 let state = {
-  config: { version: 'design', vin: '', currentKm: 0, purchaseDate: '', avgConsumption: 17, electricRate: 0.15, refConsumption: 6.5, fuelPrice: 1.35, carAec: null },
+  config: { version: 'design', vin: '', currentKm: 0, purchaseDate: '', avgConsumption: 17, electricRate: 0.15, homeRate: 0.114, refConsumption: 6.5, fuelPrice: 1.35, carAec: null },
   carReadings: [],
   carDaily: {},
   charges: [],
@@ -2557,12 +2557,13 @@ let state = {
   lang: 'es',
   meta: { notifiedRevisions: [], lastAlertCheck: '' }
 };
+const DEFAULT_STATE = JSON.stringify(state);
 let activeNoteTags = new Set();
 
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){ const parsed = dropBadKeys(JSON.parse(raw)); state = deepMerge(state, parsed); if(normalizeState()) saveState({ noSync:true }); }
+    if(raw){ const parsed = dropBadKeys(JSON.parse(raw)); const synced = driveLegacyLocalSynced(parsed); state = deepMerge(state, parsed); if(normalizeState()) saveState({ noSync:true }); if(synced) driveSetBase(state); }
   }catch(e){ console.warn('No se pudo cargar el estado guardado', e); }
 }
 function saveState(opts){
@@ -2588,7 +2589,7 @@ function saveOrUndo(snapshot){
 /* ---- comprobación de datos que vienen de fuera (copia importada, Drive, almacenamiento) ---- */
 const LIST_KEYS = { charges:['date','time','location'], docs:['name','category','sub','date','note','location','expires'], notes:['title','content','date'], maintenance:['date','type','notes','location'],
   carReadings:['date','time'], revisionLog:['date','kind'], quickLinks:['title','url','cat'] };
-const PLAIN_LISTS = ['completedRevisions','hiddenWalls','seededLinks'], OBJECT_KEYS = ['config','carDaily','recommendedDone','revisionDone','linkCatColors','meta'];
+const PLAIN_LISTS = ['completedRevisions','hiddenWalls','seededLinks'], OBJECT_KEYS = ['config','carDaily','recommendedDone','revisionDone','linkCatColors','meta','syncMarks'];
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 function badKeys(d){
   return [...Object.keys(LIST_KEYS).filter(k=>k in d && !(Array.isArray(d[k]) && d[k].every(isObj))), ...PLAIN_LISTS.filter(k=>k in d && !Array.isArray(d[k])), ...OBJECT_KEYS.filter(k=>k in d && !isObj(d[k]))];
@@ -2875,8 +2876,9 @@ function kwhOf(c){
   if(k > 0) return k;
   return kwhIsEst(c) ? (Number(c.socEnd) - Number(c.socStart)) * kwhPerPercentWall() : 0;
 }
-const HOME_RATE = 0.114;
-const homeRateOf = c => c && Number(c.homeRate) > 0 ? Number(c.homeRate) : HOME_RATE;   // la tarifa de casa que guardó la carga
+const HOME_RATE = 0.114;   // la que había fija antes de poder editarla: es la de las cargas antiguas sin tarifa propia
+const currentHomeRate = () => Number(state.config.homeRate) > 0 ? Number(state.config.homeRate) : HOME_RATE;
+const homeRateOf = c => !c ? currentHomeRate() : Number(c.homeRate) > 0 ? Number(c.homeRate) : HOME_RATE;   // la tarifa de casa que guardó la carga
 // Coste de una carga en casa sin kWh anotados: se estima los kWh con el % de batería inicial/final.
 function homeEstCost(socStart, socEnd, rate){
   const kwh = kwhOf({ kwh:null, socStart, socEnd });
@@ -3264,17 +3266,17 @@ function freezeFuelPrices(){
 // Ahorro de una sola carga: kWh -> km equivalentes -> gasolina que habrían gastado, frente a lo que costó la carga.
 // Valores de los ajustes que se guardan con cada carga al registrarla.
 function chargeFrozenValues(){
-  return { cons: savingsConsumption(), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: HOME_RATE };
+  return { cons: savingsConsumption(), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: currentHomeRate() };
 }
 // Ahorro por cargar gratis en el trabajo: lo que esa carga habría costado en casa (kWh × tarifa de casa guardada con la carga).
 function chargeWorkSaving(ch){
   if(ch.location !== 'Trabajo' || chargeCostOf(ch) > 0) return 0;
-  return kwhOf(ch) * (Number(ch.homeRate) > 0 ? Number(ch.homeRate) : HOME_RATE);
+  return kwhOf(ch) * homeRateOf(ch);
 }
 // Chip de «lo que costaría en casa»: cualquier carga fuera de casa (gratis o de pago) con kWh, con la tarifa de casa de esa carga.
 function chargeFreeHomeEquiv(ch){
   if(ch.location === 'Casa') return 0;
-  return kwhOf(ch) * (Number(ch.homeRate) > 0 ? Number(ch.homeRate) : HOME_RATE);
+  return kwhOf(ch) * homeRateOf(ch);
 }
 function chargeSavingParts(ch, cons, refL, rate){
   // Cada carga conserva el consumo, el consumo del León y la tarifa de cuando se registró: cambiar los ajustes o añadir cargas no reescribe el pasado.
@@ -3733,6 +3735,7 @@ function normalizeState(){
     state.charges.forEach(c=>{ for(const k of ['cons','refL','rate']) if(!(Number(c[k]) > 0)) c[k] = fz[k]; });
     changed = true;
   }
+  (state.charges || []).forEach(c=>{ if(!(Number(c.homeRate) > 0)){ c.homeRate = HOME_RATE; changed = true; } });   // cargas antiguas: se fija la tarifa de casa que tenían
   if(Array.isArray(state.quickLinks) && state.quickLinks.some(l=>/^#\/?manual$/.test(l.url || ''))){ state.quickLinks = state.quickLinks.filter(l=>!/^#\/?manual$/.test(l.url || '')); changed = true; }   // la sección Manual ya no existe
   if(Array.isArray(state.quickLinks)) state.quickLinks.forEach(l=>{   // categorías y «importante»: los enlaces que ya había siguen en Inicio
     if(typeof l.fav !== 'boolean'){ l.fav = true; changed = true; }
@@ -3751,7 +3754,7 @@ function normalizeState(){
   // Cargas en casa guardadas con coste 0 solo porque no había kWh (solo % de batería): se estima el coste real.
   (state.charges || []).forEach(c=>{
     if(c.location === 'Casa' && c.kwh == null && c.cost === 0 && c.socStart != null && c.socEnd != null){
-      const est = homeEstCost(c.socStart, c.socEnd); if(est != null){ c.cost = est; changed = true; }
+      const est = homeEstCost(c.socStart, c.socEnd, homeRateOf(c)); if(est != null){ c.cost = est; changed = true; }
     }
   });
   const old = Array.isArray(state.maintenance) ? state.maintenance : [];
@@ -4866,13 +4869,14 @@ const SETTING_GROUPS = [
     { key:'purchaseDate', label:'Fecha de compra', type:'date', fmt: v=>v ? fmtDate(v) : '—', hint: v=>v ? (monthsBetween(v) < 1 ? 'Menos de un mes' : 'Antigüedad: ' + monthsBetween(v) + (monthsBetween(v) === 1 ? ' mes' : ' meses')) : 'Calcula la antigüedad y las revisiones por tiempo' },
     { key:'currentKm', label:'Cuentakilómetros', unit:'km', dec:0, min:0, max:2000000, hint: ()=>'Sube solo con tus lecturas, cargas y visitas al taller' } ] },
   { title: 'Energía', items: [
-    { key:'electricRate', label:'Tarifa eléctrica', unit:'€/kWh', dec:3, min:0.001, max:5, hint: ()=>'Para cargas sin importe anotado' },
+    { key:'homeRate', label:'Tarifa de casa', unit:'€/kWh', dec:4, min:0.001, max:5, hint: ()=>'Calcula el coste de las cargas nuevas en casa' },
+    { key:'electricRate', label:'Tarifa de respaldo', unit:'€/kWh', dec:3, min:0.001, max:5, hint: ()=>'Solo para cargas sin importe anotado' },
     { key:'avgConsumption', label:'Consumo de respaldo', unit:'kWh/100 km', dec:1, min:5, max:60, hint: ()=>'Solo si aún no hay lecturas del coche' } ] },
   { title: 'Comparativa con el León', items: [
     { key:'refConsumption', label:'León FR 125 CV', unit:'l/100 km', dec:1, min:2, max:30, hint: ()=>'Consumo de referencia para el ahorro' },
     { key:'fuelPrice', label:'Gasolina de respaldo', unit:'€/l', dec:3, min:0.5, max:4, hint: ()=>'Solo si no hay precio del día' } ] }
 ];
-const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, avgConsumption:17, refConsumption:6.5, fuelPrice:1.35 };
+const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, homeRate:0.114, avgConsumption:17, refConsumption:6.5, fuelPrice:1.35 };
 const settingDef = key => SETTING_GROUPS.flatMap(g=>g.items).find(i=>i.key === key);
 const settingValue = key => key === 'currentKm' ? getCurrentKm() : state.config[key] != null && state.config[key] !== '' ? state.config[key] : SETTING_DEFAULTS[key];
 const trimNum = (v, dec) => Number(v).toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace('.', ',');
@@ -5238,7 +5242,7 @@ function renderInsights(m){
   const out = [], card = (big, txt) => out.push('<div class="ins"><b>' + big + '</b><span>' + txt + '</span></div>');
   const isHome = c => c.location === 'Casa', isWork = c => c.location === 'Trabajo';
   const homeKwh = state.charges.filter(c=>isHome(c) && kwhOf(c) > 0 && c.cost != null && c.cost !== '' && Number(c.cost) > 0);
-  const homePrice = homeKwh.length ? homeKwh.reduce((s,c)=>s + Number(c.cost), 0) / homeKwh.reduce((s,c)=>s + kwhOf(c), 0) : HOME_RATE;
+  const homePrice = homeKwh.length ? homeKwh.reduce((s,c)=>s + Number(c.cost), 0) / homeKwh.reduce((s,c)=>s + kwhOf(c), 0) : currentHomeRate();
   // 1. ahorro anual a este ritmo (con todo el historial: un periodo corto engaña)
   const all = computeSavings(), since = dataStartIso();
   if(all.saved > 0 && since){
@@ -5491,7 +5495,7 @@ function setupEventListeners(){
 
     if(locationType === 'Casa'){
       pricePerKwh = homeRateOf(editingChargeId != null ? state.charges.find(x=>x.id === editingChargeId) : null);
-      placeholder = nf(pricePerKwh, 3) + ' €/kWh (tarifa Casa)';
+      placeholder = trimNum(pricePerKwh, 4) + ' €/kWh (tarifa Casa)';
       const s0 = document.getElementById('c_soc0').value, s1 = document.getElementById('c_soc1').value;
       const est = kwh > 0 ? null : (s0 !== '' && s1 !== '' ? homeEstCost(Number(s0), Number(s1), pricePerKwh) : null);
       costInput.value = kwh > 0 ? (kwh * pricePerKwh).toFixed(2) : (est != null ? est.toFixed(2) : '');
@@ -5709,13 +5713,12 @@ async function driveApi(url, opts){
 }
 async function driveFindFile(){
   const q = encodeURIComponent("name='" + DRIVE_FILE + "'");
-  const r = await driveApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&fields=files(id)');
+  const r = await driveApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&orderBy=createdTime&fields=files(id)');
   const j = await r.json();
   drive.fileId = j.files && j.files[0] ? j.files[0].id : null;
   return drive.fileId;
 }
-async function driveUpload(){
-  const body = JSON.stringify(state);
+async function driveUpload(body){
   if(drive.fileId){
     await driveApi('https://www.googleapis.com/upload/drive/v3/files/' + drive.fileId + '?uploadType=media', { method:'PATCH', headers:{'Content-Type':'application/json'}, body });
   } else {
@@ -5727,38 +5730,168 @@ async function driveUpload(){
   }
 }
 function stateHasData(){ return state.charges.length || (state.docs||[]).length || state.notes.length; }
-function applyRemoteState(remote){
+// Pone en este dispositivo el resultado de unir los datos. Si no se puede guardar, todo queda como estaba.
+function applyMerged(merged){
   const snap = JSON.stringify(state);
   try{
-    state = deepMerge(state, dropBadKeys(remote)); normalizeState();
+    state = merged; normalizeState();
     if(!saveState({ keepStamp:true, noSync:true })) throw new Error('No hay espacio para guardar los datos de Drive');
-  }catch(e){ state = JSON.parse(snap); throw e; }   // sin guardar no se da por sincronizado
+  }catch(e){ state = JSON.parse(snap); throw e; }
   applyStateToForms();
   renderDashboard(); renderAlerts();
   navigate(document.querySelector('.nav-item.active')?.dataset.page || 'dashboard');
 }
+/* ---- unión registro a registro ----
+   «base» = huella de lo que había en Drive la última vez que se vio. Comparando con ella se sabe qué ha cambiado cada lado:
+   lo que solo cambió uno se acepta; si el mismo registro cambió en los dos, se pregunta.
+   Un registro que falta en Drive NO se da por borrado: solo se quita si hay una marca de borrado (state.syncMarks: positiva = borrado, negativa = recuperado). */
+const MERGE_LISTS = ['charges','docs','notes','carReadings','revisionLog','quickLinks'];
+const DERIVED_KEYS = ['meta','battery','completedRevisions','revisionDone','recommendedDone','maintenance'];   // propios de cada dispositivo o recalculados
+const MERGE_NAMES = { charges:'Carga', docs:'Documento', notes:'Nota', carReadings:'Lectura', revisionLog:'Revisión hecha', quickLinks:'Enlace' };
+// JSON con las claves ordenadas: el mismo contenido da siempre el mismo texto.
+function canon(o){
+  if(Array.isArray(o)) return '[' + o.map(canon).join(',') + ']';
+  if(o && typeof o === 'object') return '{' + Object.keys(o).filter(k=>o[k] !== undefined).sort().map(k=>JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}';
+  return JSON.stringify(o === undefined ? null : o);
+}
+function hashOf(o){
+  const s = canon(o); let a = 0xdeadbeef, b = 0x41c6ce57;
+  for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// El precio de la gasolina lo completa la aplicación sola en cada dispositivo: no cuenta como cambio tuyo.
+function itemHash(list, x){ if(list !== 'charges') return hashOf(x); const { fuelPrice, fuelEst, ...rest } = x; return hashOf(rest); }
+function itemMap(list){
+  const m = new Map(); (list || []).forEach(x=>{ let k = String(x.id), n = 1; while(m.has(k)) k = String(x.id) + '~' + (++n); m.set(k, x); }); return m;
+}
 function driveContentKey(st){
-  const c = Object.assign({}, st); delete c.meta; delete c.battery;
-  return JSON.stringify(c);
+  const c = { ...st }; DERIVED_KEYS.forEach(k=>delete c[k]);
+  MERGE_LISTS.forEach(l=>{ if(l !== 'quickLinks' && c[l]) c[l] = c[l].map(canon).sort(); });
+  if(c.hiddenWalls) c.hiddenWalls = c.hiddenWalls.slice().sort();
+  if(!Object.keys(c.syncMarks || {}).length) delete c.syncMarks;
+  return canon(c);
 }
-function driveSummary(st){
-  const km = Math.max(Number(st.config && st.config.currentKm)||0, ...(st.charges||[]).map(x=>Number(x.km)||0), ...(st.maintenance||[]).map(x=>Number(x.km)||0), ...(st.docs||[]).map(x=>Number(x.km)||0));
-  const at = Number(st.meta && st.meta.updatedAt) || 0;
-  return (st.charges||[]).length + ' cargas · ' + ((st.docs||[]).length + (st.maintenance||[]).length) + ' documentos · ' + (st.notes||[]).length + ' notas · ' + fmtNum(km) + ' km'
-    + (at ? '<br><span style="color:var(--text-faint)">Modificado: ' + new Date(at).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) + '</span>' : '');
+// Datos de Drive con el mismo formato que los de aquí (completa lo que añadió una versión posterior).
+function normalizedCopy(raw){
+  const keep = state;
+  try{ state = deepMerge(JSON.parse(DEFAULT_STATE), JSON.parse(JSON.stringify(dropBadKeys(raw)))); if(!('quickLinks' in raw)) state.quickLinks = []; normalizeState(); return state; }
+  finally{ state = keep; }
 }
-function driveAskConflict(remote){
+function makeBase(st){
+  const b = { v:2, items:{}, keys:{}, order:(st.quickLinks || []).map(l=>String(l.id)), walls:(st.hiddenWalls || []).slice() };
+  MERGE_LISTS.forEach(l=>{ const o = b.items[l] = {}; itemMap(st[l]).forEach((x,k)=>{ o[k] = itemHash(l, x); }); });
+  ['config','carDaily','linkCatColors'].forEach(g=>{ const o = b.keys[g] = {}; Object.keys(st[g] || {}).forEach(k=>{ o[k] = hashOf(st[g][k]); }); });
+  return b;
+}
+function driveGetBase(){ try{ return JSON.parse(localStorage.getItem('gdriveBase') || 'null'); }catch(e){ return null; } }
+function driveSetBase(st){
+  try{ localStorage.setItem('gdriveBase', JSON.stringify(makeBase(st))); }
+  catch(e){ localStorage.removeItem('gdriveBase'); }   // sin base la unión es más prudente: nunca borra
+}
+// Formato anterior de la base (una sola huella por lado): se aprovecha para no preguntar de más la primera vez.
+function legacyHash(st){
+  const c = Object.assign({}, st); delete c.meta; delete c.battery; const str = JSON.stringify(c); let h = 5381;
+  for(let i=0;i<str.length;i++) h = ((h<<5) + h + str.charCodeAt(i)) | 0;
+  return String(h);
+}
+function driveLegacyLocalSynced(parsed){ const b = driveGetBase(); return !!b && b.v !== 2 && legacyHash(parsed) === b.local; }
+function driveBaseFor(raw, remote){
+  const b = driveGetBase();
+  if(b && b.v === 2) return b;
+  return b && legacyHash(raw) === b.remote ? makeBase(remote) : null;
+}
+function conflictLabel(list, x){
+  const main = list === 'charges' ? chargeDateLabel(x) + (x.location ? ' · ' + x.location : '') : list === 'carReadings' ? fmtDate(x.date) : list === 'revisionLog' ? fmtDate(x.date) : (x.name || x.title || x.sub || 'sin nombre');
+  return MERGE_NAMES[list] + ': ' + main;
+}
+// Une local (L) y Drive (R). prefer = 'local' | 'remote' decide los registros cambiados en los dos; sin él se devuelven en conflicts.
+function mergeStates(L, R, base, prefer){
+  const noBase = !base, b = base || makeBase(JSON.parse(DEFAULT_STATE)), now = Date.now(), conflicts = [];
+  const out = JSON.parse(JSON.stringify({ ...R, ...L })); R = JSON.parse(JSON.stringify(R));
+  const local = JSON.parse(JSON.stringify(L)), newer = (Number((R.meta || {}).updatedAt) || 0) > (Number((L.meta || {}).updatedAt) || 0) ? 'remote' : 'local';
+  const clash = label => { if(!prefer) conflicts.push(label); return prefer !== 'remote'; };   // true = se queda lo de aquí
+  const lm = local.syncMarks || {}, rm = R.syncMarks || {}, marks = {};
+  Object.keys({ ...lm, ...rm }).forEach(k=>{ const x = Number(lm[k]) || 0, y = Number(rm[k]) || 0; marks[k] = Math.abs(y) > Math.abs(x) ? y : x; });
+  const stamp = (k, sign) => { marks[k] = sign * Math.max(now, Math.abs(marks[k] || 0) + 1); };
+  MERGE_LISTS.forEach(list=>{
+    const lx = itemMap(local[list]), rx = itemMap(R[list]), bx = b.items[list] || {}, res = new Map();
+    new Set([...lx.keys(), ...rx.keys(), ...Object.keys(bx)]).forEach(k=>{
+      const x = lx.get(k), y = rx.get(k), had = k in bx, mk = list + ':' + k;
+      const lc = x && (!had || itemHash(list, x) !== bx[k]), rc = y && (!had || itemHash(list, y) !== bx[k]);
+      if(x && !y){
+        if(marks[mk] > 0){
+          if(lc && !noBase) stamp(mk, -1);                  // recuperado o corregido aquí después de borrarse en otro sitio: se conserva
+          else return;                                       // borrado en otro dispositivo
+        }
+        if(noBase && had && !lc) return;                     // enlace de fábrica sin tocar que ya no está en Drive
+        res.set(k, x); return;
+      }
+      if(!x && y){
+        if(had && !rc){ stamp(mk, 1); return; }              // borrado aquí
+        if(had && rc && marks[mk] > 0) stamp(mk, -1);        // borrado aquí pero corregido allí: se conserva
+        if(marks[mk] > 0) return;                            // ya estaba borrado; Drive tenía una versión vieja
+        res.set(k, y); return;
+      }
+      if(!x && !y){ if(had && !(marks[mk] > 0)) stamp(mk, 1); return; }
+      if(marks[mk] > 0) stamp(mk, -1);
+      let pick = x;
+      if(itemHash(list, x) !== itemHash(list, y)){
+        if(!lc) pick = y; else if(!rc) pick = x;
+        else pick = clash(conflictLabel(list, x)) ? x : y;
+      }
+      if(list === 'charges'){                                // el precio real de la gasolina manda sobre el estimado
+        const o = pick === x ? y : x;
+        if(o.date === pick.date && o.fuelEst === false && Number(o.fuelPrice) > 0 && !(pick.fuelEst === false && Number(pick.fuelPrice) > 0)){ pick.fuelPrice = o.fuelPrice; pick.fuelEst = false; }
+        else if(o.date === pick.date && pick === x && y.fuelEst !== false && x.fuelEst !== false && Number(y.fuelPrice) > 0){ pick.fuelPrice = y.fuelPrice; pick.fuelEst = y.fuelEst; }   // dos estimaciones: la de Drive, para que coincidan
+      }
+      res.set(k, pick);
+    });
+    if(list === 'quickLinks'){                               // el orden lo has puesto tú: vale el del lado que lo cambió
+      const ord = m => [...m.keys()].filter(k=>lx.has(k) && rx.has(k) && b.order.includes(k)).join('|'), was = b.order.filter(k=>lx.has(k) && rx.has(k)).join('|');
+      const first = ord(lx) !== was ? [lx, rx] : [rx, lx];
+      out[list] = [...new Set([...first[0].keys(), ...first[1].keys()])].filter(k=>res.has(k)).map(k=>res.get(k));
+    } else out[list] = [...res.values()];
+  });
+  const names = Object.fromEntries(SETTING_GROUPS.flatMap(g=>g.items).map(i=>[i.key, i.label]));
+  ['config','carDaily','linkCatColors'].forEach(g=>{
+    const lo = local[g] || {}, ro = R[g] || {}, bo = b.keys[g] || {}, res = {};
+    new Set([...Object.keys(lo), ...Object.keys(ro)]).forEach(k=>{
+      const inL = k in lo, inR = k in ro, h = o => k in o ? hashOf(o[k]) : undefined;
+      if(h(lo) === h(ro)){ res[k] = lo[k]; return; }
+      if(g !== 'linkCatColors' && (!inL || !inR)){ res[k] = inL ? lo[k] : ro[k]; return; }
+      const lc = h(lo) !== bo[k], rc = h(ro) !== bo[k];
+      let mine = lc;
+      if(lc && rc){
+        if(g === 'carDaily' || g === 'linkCatColors') mine = newer === 'local';
+        else if(k === 'currentKm'){ res[k] = Math.max(Number(lo[k]) || 0, Number(ro[k]) || 0); return; }
+        else if(k === 'carAec'){ const last = (out.carReadings || []).slice().sort((p,q)=>p.ts - q.ts).pop(); res[k] = last ? last.aec : lo[k]; return; }
+        else mine = clash('Ajuste: ' + (names[k] || k));
+      }
+      if(mine ? inL : inR) res[k] = mine ? lo[k] : ro[k];
+    });
+    out[g] = res;
+  });
+  const lw = local.hiddenWalls || [], rw = R.hiddenWalls || [];
+  out.hiddenWalls = [...new Set([...lw, ...rw])].filter(w=>b.walls.includes(w) ? lw.includes(w) && rw.includes(w) : true);
+  Object.keys(marks).forEach(k=>{ if(now - Math.abs(marks[k]) > 400 * 864e5) delete marks[k]; });
+  out.syncMarks = marks;
+  out.meta = local.meta || {};
+  return { state: out, conflicts };
+}
+function driveAskConflict(conflicts){
   return new Promise(resolve=>{
     let ov = document.getElementById('driveConflictOverlay');
     if(ov) ov.remove();
     ov = document.createElement('div');
     ov.className = 'overlay open'; ov.id = 'driveConflictOverlay';
-    ov.innerHTML = '<div class="modal"><h3>Los datos son distintos</h3>'
-      + '<p>Este dispositivo y Drive tienen datos diferentes. Elige cuáles quieres conservar. De los que se sustituyan se guarda una copia de seguridad en este dispositivo.</p>'
-      + '<div style="font-size:13px;line-height:1.6;margin-bottom:14px"><b>Este dispositivo</b><br>' + driveSummary(state) + '<br><br><b>Drive</b><br>' + driveSummary(remote) + '</div>'
+    const n = conflicts.length;
+    ov.innerHTML = '<div class="modal"><h3>' + (n === 1 ? 'Un dato cambiado en dos sitios' : n + ' datos cambiados en dos sitios') + '</h3>'
+      + '<p>' + (n === 1 ? 'Se cambió' : 'Se cambiaron') + ' aquí y en otro dispositivo de forma distinta. Elige qué versión conservar. El resto de los cambios se une solo.</p>'
+      + '<ul style="font-size:13px;line-height:1.6;margin:0 0 14px;padding-left:18px">' + conflicts.slice(0, 6).map(c=>'<li>' + escapeHtml(c) + '</li>').join('') + (n > 6 ? '<li>y ' + (n - 6) + ' más</li>' : '') + '</ul>'
       + '<div style="display:flex;flex-direction:column;gap:8px">'
-      + '<button type="button" class="btn btn-primary" data-r="remote">Usar los de Drive</button>'
-      + '<button type="button" class="btn btn-ghost" data-r="local">Subir los de este dispositivo</button>'
+      + '<button type="button" class="btn btn-primary" data-r="local">Conservar lo de este dispositivo</button>'
+      + '<button type="button" class="btn btn-ghost" data-r="remote">Conservar lo de Drive</button>'
       + '<button type="button" class="btn btn-ghost" data-r="">Cancelar</button></div></div>';
     ov.addEventListener('click', e=>{
       const r = e.target.closest('[data-r]'); if(!r) return;
@@ -5767,68 +5900,62 @@ function driveAskConflict(remote){
     document.body.appendChild(ov);
   });
 }
-function driveHash(st){
-  const str = driveContentKey(st); let h = 5381;
-  for(let i=0;i<str.length;i++) h = ((h<<5) + h + str.charCodeAt(i)) | 0;
-  return String(h);
-}
-function driveGetBase(){ try{ return JSON.parse(localStorage.getItem('gdriveBase') || 'null'); }catch(e){ return null; } }
-function driveSetBase(remoteSt, localSt){ localStorage.setItem('gdriveBase', JSON.stringify({ remote: driveHash(remoteSt), local: driveHash(localSt) })); }
-function driveDecide(remote){
-  if(!remote) return 'upload';
-  if(driveContentKey(state) === driveContentKey(remote)) return 'none';
-  const base = driveGetBase();
-  if(!base) return stateHasData() ? 'conflict' : 'download';
-  const remoteChanged = driveHash(remote) !== base.remote, localChanged = driveHash(state) !== base.local;
-  if(remoteChanged && localChanged) return 'conflict';
-  if(remoteChanged) return 'download';
-  if(localChanged) return 'upload';
-  return 'none';
-}
 function driveBackup(key, st){ try{ localStorage.setItem(key, JSON.stringify({ at: Date.now(), data: st })); }catch(e){} }
+// Versión del archivo de Drive: sirve para saber si otro dispositivo lo ha cambiado mientras tanto.
+async function driveRev(){ const j = (await (await driveApi('https://www.googleapis.com/drive/v3/files/' + drive.fileId + '?fields=headRevisionId,md5Checksum')).json()); return (j.headRevisionId || '') + '/' + (j.md5Checksum || ''); }
 async function driveFetchRemote(){
   await driveFindFile();
   if(!drive.fileId) return null;
-  return await (await driveApi('https://www.googleapis.com/drive/v3/files/' + drive.fileId + '?alt=media')).json();
+  const rev = await driveRev();
+  return { rev, raw: await (await driveApi('https://www.googleapis.com/drive/v3/files/' + drive.fileId + '?alt=media')).json() };
 }
 const driveNow = () => new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-// mode: 'manual' (botón Sync, puede preguntar) | 'load' (al abrir) | 'auto' (tras guardar). Los dos últimos nunca sustituyen datos locales por los de Drive si hay dudas.
+// mode: 'manual' (botón Sync, puede preguntar) | 'load' (al abrir) | 'auto' (tras guardar). Los dos últimos no preguntan: si hay que elegir, avisan.
 async function driveSync(mode){
   mode = mode || 'manual';
   if(drive.busy) return;
   if(mode !== 'manual' && !navigator.onLine){ driveStatus(drive.dirty ? '⚠️ Sin conexión — los cambios se subirán al volver la red.' : 'Sin conexión.'); return false; }
   drive.busy = true;
-  const gen = drive.gen;
+  let gen = drive.gen;
   try{
     if(!driveHasToken()){
       if(mode === 'manual') await driveAuth(''); else await driveSilentAuth();
     }
     driveStatus('Sincronizando…');
-    const remote = await driveFetchRemote();
-    let action = driveDecide(remote);
-    if(action === 'conflict'){
-      if(mode !== 'manual'){ driveStatus('⚠️ Drive tiene datos distintos — pulsa Sync para elegir cuáles conservar.'); return false; }
-      const choice = await driveAskConflict(remote);
-      if(!choice){ driveStatus('Sincronización cancelada. No se ha cambiado nada.'); return false; }
-      action = choice === 'remote' ? 'download' : 'upload';
-    } else if(action === 'download' && mode !== 'manual' && driveUserBusy()){
-      driveStatus('Hay cambios nuevos en Drive; se traerán al terminar lo que estás haciendo.'); return false;
+    let got = false, sent = false;
+    for(let turn = 0; ; turn++){
+      if(turn === 4) throw new Error('Otro dispositivo está sincronizando ahora mismo');
+      const f = await driveFetchRemote();
+      let rev = null;
+      if(f){
+        rev = f.rev;
+        const remote = normalizedCopy(f.raw), base = driveBaseFor(f.raw, remote);
+        let m = mergeStates(state, remote, base);
+        if(m.conflicts.length){
+          if(mode !== 'manual'){ driveStatus('⚠️ Hay datos cambiados en dos dispositivos — pulsa Sync para elegir cuáles conservar.'); return false; }
+          const choice = await driveAskConflict(m.conflicts);
+          if(!choice){ driveStatus('Sincronización cancelada. No se ha cambiado nada.'); return false; }
+          if(choice === 'local') driveBackup('gdriveBackupRemote', f.raw);
+          m = mergeStates(state, remote, base, choice);
+        }
+        // desde aquí hasta fijar la base no hay esperas: nada puede cambiar entre medias
+        if(driveContentKey(m.state) !== driveContentKey(state)){
+          if(mode !== 'manual' && driveUserBusy()){ driveStatus('Hay cambios nuevos en Drive; se traerán al terminar lo que estás haciendo.'); return false; }
+          driveBackup('gdriveBackupLocal', state);
+          applyMerged(m.state); got = true;
+        }
+        driveSetBase(remote);
+        gen = drive.gen;
+        if(driveContentKey(state) === driveContentKey(remote)) break;
+      }
+      gen = drive.gen;
+      const body = JSON.stringify(state);
+      if(f && await driveRev() !== rev) continue;            // otro dispositivo acaba de subir algo: se vuelve a unir
+      await driveUpload(body); sent = true;
+      driveSetBase(JSON.parse(body));
+      break;
     }
-    let msg;
-    if(action === 'download'){
-      driveBackup('gdriveBackupLocal', state);
-      applyRemoteState(remote);
-      driveSetBase(remote, state);
-      msg = 'Datos descargados de Drive';
-    } else if(action === 'upload'){
-      if(remote && driveContentKey(remote) !== driveContentKey(state)) driveBackup('gdriveBackupRemote', remote);
-      await driveUpload();
-      driveSetBase(state, state);
-      msg = 'Datos subidos a Drive';
-    } else {
-      driveSetBase(remote || state, state);
-      msg = 'Todo al día';
-    }
+    const msg = got && sent ? 'Cambios unidos con los de Drive' : got ? 'Datos traídos de Drive' : sent ? 'Datos subidos a Drive' : 'Todo al día';
     if(drive.gen === gen) driveSetDirty(false);   // si se guardó algo mientras tanto, sigue pendiente
     drive.fails = 0; drive.retryAt = 0;
     localStorage.setItem('gdriveLast', String(Date.now()));
