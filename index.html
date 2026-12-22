@@ -1404,7 +1404,7 @@ html.car .chg-tablecard{display:none!important}
   html.car .chg-table .chg-chip{font-size:16px;padding:2px 12px}
   html.car button.chg-all{min-height:64px;font-size:18px;margin-top:10px}
   /* Cargas en el coche, simplificado: ahorro y kWh arriba; fecha + lugar, batería grande, kWh y coste */
-  html.car .chg-base,html.car .chg-save-r,html.car .chg-legend,html.car .chg-minis .chg-mini:nth-child(3){display:none}
+  html.car .chg-base,html.car .chg-save-r,html.car .chg-minis .chg-mini:nth-child(3){display:none}
   html.car .chg-sum{grid-template-columns:2fr 1fr}
   html.car .chg-table{--chg-cols:minmax(0,1.35fr) minmax(0,2.5fr) minmax(0,.9fr) minmax(0,1.6fr) minmax(0,.8fr)}
   html.car .chg-table th:nth-child(2),html.car .chg-table td:nth-child(2),html.car .chg-table th:nth-child(6),html.car .chg-table td:nth-child(6){display:none}
@@ -1534,7 +1534,7 @@ html:not([data-page="dashboard"]) .bg-rot{filter:blur(6px);transform:scale(1.06)
 /* ================= Cargas, Documentos y Datos con el estilo nuevo (escritorio y coche) ================= */
 @media(min-width:821px){
   #page-charges,#page-docs,#page-stats{max-width:none}
-  html:not(.car) #page-docs,html:not(.car) #page-charges,html:not(.car) #page-stats{max-width:1080px}
+  html:not(.car) #page-docs,html:not(.car) #page-charges,html:not(.car) #page-stats{max-width:1180px}
   .content{padding:6px 24px 28px}
   /* pestañas internas en píldora, como el menú de arriba */
   .doc-tabs{width:fit-content;max-width:100%;margin:0 auto 16px;border-radius:99px;padding:5px;background:var(--glass);border-color:var(--glass-bd);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -1865,6 +1865,53 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
 .rd-tile:first-child small{display:inline;margin-left:6px}
 @media(max-width:560px){#docTabs{overflow-x:auto;scrollbar-width:none;gap:2px}#docTabs button{padding:9px 6px}.rd-when{font-size:22px}}
 @media(max-width:360px){#page-stats .stat-card .label{white-space:normal}.chg-title{font-size:22px}.chg-head .btn{padding-left:18px;padding-right:18px}}
+.chg-gas{font-size:14px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.chg-stale{font-size:14px;color:var(--warning);margin-bottom:10px;line-height:1.45}
+.chg-list-head .st-q,html.car .chg-list-head .st-q{margin-right:auto}
+.chg-detail{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 14px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent);font-size:14px;color:var(--text-muted)}
+.chg-detail[hidden]{display:none}
+.chg-detail b{color:var(--text);font-weight:700}
+html.car .chg-gas{font-size:18px}
+html.car .chg-stale,html.car .chg-detail{font-size:18px}
+
+/* Documentos: nombre con sitio de sobra y, en escritorio, lo próximo que vence al lado */
+@media(min-width:821px){.doc-cols,.doc-row3{grid-template-columns:minmax(0,1fr) 150px 210px}}
+.due-card{display:none}
+@media(min-width:1100px){
+  html:not(.car) #page-docs.active:is([data-tab="docs"],[data-tab="notes"]){display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start}
+  html:not(.car) #page-docs>.chg-head,html:not(.car) #page-docs>.doc-tabs{grid-column:1/-1}
+  html:not(.car) #page-docs:is([data-tab="docs"],[data-tab="notes"])>.due-card{display:block;padding:18px}
+  #lkBody:has(.lk-sec + .lk-sec){columns:2;column-gap:28px}
+  .lk-sec{break-inside:avoid}
+}
+.due-card h2{font:700 16px var(--font-display);color:var(--text);margin:0 0 6px}
+.due-it{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.due-it i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.due-it b{display:block;font-size:14px;font-weight:700;color:var(--text)}
+.due-it span{font-size:14px;color:var(--text-muted)}
+.due-card .btn{width:100%;margin-top:14px}
+
+/* Inicio en la pantalla del coche: nada por debajo de lo que se lee de un vistazo */
+html.car .home-grid{grid-template-columns:minmax(284px,24%) 1fr minmax(284px,24%)}
+html.car .home-grid>:is(.hg-a,.hg-km,.hg-q,.hg-l,.hg-n,.hg-r){padding:12px 14px!important}
+html.car .hg-a .hga-c{padding:1px 2px}
+@media(max-height:620px){html.car .hg-cap{display:none}}
+html.car .hg-a .info-label,html.car .hg-km .info-label,html.car .hg-q .info-label{font-size:clamp(16px,9cqh,20px)}
+html.car .hg-a .hga-c span{font-size:clamp(14px,min(7.5cqh,5.4cqw),20px);line-height:1.15}
+html.car .hg-a .hga-c b{font-size:clamp(20px,min(13cqh,11cqw),38px);line-height:1.1}
+html.car .hg-cap{font-size:clamp(14px,7cqh,17px)}
+html.car .hl-foot{font-size:clamp(18px,10cqh,24px)}
+html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
+
+/* Tableta y ventana estrecha: que quepan la tabla de cargas entera y los rótulos de Inicio */
+@media(min-width:821px) and (max-width:1150px){
+  html:not(.car) .home-grid>:is(.hg-a,.hg-km,.hg-q,.hg-l,.hg-n,.hg-r){padding-left:14px!important;padding-right:14px!important}
+  html:not(.car) .hg-a .hga-c{padding-left:1px;padding-right:1px}
+  html:not(.car) .hg-a .hga-c span{letter-spacing:-.01em}
+  html:not(.car) .chg-table td.when .t{display:block;margin-left:0}
+  html:not(.car) #page-charges .chg-table td .act-bar{gap:8px;min-width:210px}
+  html:not(.car) .chg-table .act-bar .rb-tx{flex-basis:118px}
+}
 </style>
 </head>
 <body>
@@ -2096,8 +2143,9 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
         </header>
         <div class="chg-sum" id="chgSummary"></div>
         <div class="chg-side">
-          <div class="chg-list-head"><h3>Historial de cargas</h3><span class="chg-count" id="chgCount"></span></div>
-          <div class="chg-legend" id="chgLegend"></div>
+          <div class="chg-list-head"><h3>Historial de cargas</h3><button type="button" class="st-q" id="chgHelpBtn" aria-label="Qué significa: datos estimados y precio de la gasolina" aria-expanded="false" aria-controls="chgLegend"><i aria-hidden="true">?</i></button><span class="chg-count" id="chgCount"></span></div>
+          <div class="chg-stale" id="chgStale" hidden></div>
+          <div class="chg-legend" id="chgLegend" hidden></div>
           <div class="chg-list" id="chgList"></div>
           <div class="card chg-tablecard"><div class="table-wrap"><table class="chg-table">
             <thead><tr><th>Fecha</th><th>Lugar</th><th>Batería</th><th class="num">kWh</th><th class="num">Coste</th><th class="num">Km</th><th><span class="sr-only">Acciones</span></th></tr></thead>
@@ -2110,7 +2158,7 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
 
       <!-- TALLER -->
       <!-- DOCUMENTS -->
-      <section class="page" id="page-docs">
+      <section class="page" id="page-docs" data-tab="docs">
         <header class="chg-head"><h2 class="chg-title">Documentos</h2><button type="button" class="btn btn-primary" id="docAddBtn" aria-label="+ Añadir documento">+ Añadir</button><button type="button" class="btn btn-primary" id="noteAddBtn" aria-label="+ Añadir nota" style="display:none">+ Añadir</button></header>
         <div class="doc-tabs" id="docTabs"><button type="button" class="active" data-tab="docs">Documentos</button><button type="button" data-tab="notes">Notas</button><button type="button" data-tab="revs">Revisiones</button><button type="button" data-tab="downloads">Descargas</button></div>
         <div id="docsTab">
@@ -2136,6 +2184,7 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
             <div id="notesEmpty" class="empty-state" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><p>No hay notas</p></div>
           </div>
         </div>
+        <aside class="card due-card" id="dueCard" aria-labelledby="dueTitle"><h2 id="dueTitle">Próximos vencimientos</h2><div id="dueList"></div><button type="button" class="btn btn-ghost" id="dueRevs">Ver revisiones</button></aside>
         <div id="downloadsTab" style="display:none">
           <div class="card" style="padding:16px">
             <div class="card-head"><h2>Descargas</h2><span id="dlRestore"></span></div>
@@ -2272,6 +2321,7 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
 <div class="overlay" id="chargeFormOverlay">
   <div class="modal modal-wide">
     <h3 id="chargeFormTitle">Registrar carga</h3>
+    <div class="chg-detail" id="chargeDetail" hidden></div>
     <form id="chargeForm">
               <div class="field-row">
                 <div class="field"><label for="c_date">Fecha</label><input id="c_date" type="date"></div>
@@ -2573,7 +2623,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221226';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221229';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3597,7 +3647,7 @@ function kmDiffChipHtml(c){
 }
 function workChipHtml(v){
   if(v.gas == null) return '';
-  return '<span class="chg-chip free">' + (v.work > 0 ? '⚡ ' + fmtEUR(v.work) + ' - ' : '') + '⛽ ' + fmtEUR(v.gas) + '</span>';
+  return '<span class="chg-gas">En gasolina ' + fmtEUR(v.gas) + '</span>';
 }
 function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
@@ -3641,6 +3691,10 @@ function chargeRowHtml(v){
   document.addEventListener('scroll', ()=>{ if(Date.now() - shownAt > 300) hide(); }, true);
 })();
 let chgShowAll = false;
+document.getElementById('chgHelpBtn').addEventListener('click', e=>{
+  const l = document.getElementById('chgLegend'); l.hidden = !l.hidden;
+  e.currentTarget.setAttribute('aria-expanded', String(!l.hidden));
+});
 function renderChargesSummary(){
   const el = document.getElementById('chgSummary'); if(!el) return;
   const views = state.charges.map(chargeView);
@@ -3684,7 +3738,11 @@ function renderCharges(){
   const ap = fuelAuto && Number(fuelAuto.price) > 0;
   document.getElementById('chgLegend').innerHTML = state.charges.length ?
     '<div class="chg-legend-main"><b>' + nEst + ' de ' + state.charges.length + (state.charges.length === 1 ? ' carga' : ' cargas') + ' con datos estimados</b> · <span class="est-key">≈ estimado</span> · sin marca = introducido por ti</div>' +
-    '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? '⚠️ Gasolina 95 Canarias, sin datos nuevos desde hace ' + fuelStaleDays() + ' días (las cargas de esos días usan un precio estimado hasta que llegue el real): ' : 'Gasolina 95 Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.via ? ' (vía ' + escapeHtml(fuelAuto.via) + ')' : '') + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
+    '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? 'Gasolina 95 Canarias, último dato: ' : 'Gasolina 95 Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.via ? ' (vía ' + escapeHtml(fuelAuto.via) + ')' : '') + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
+  const stale = document.getElementById('chgStale'), nStale = state.charges.length && ap ? fuelStaleDays() : 0;
+  stale.hidden = !nStale;
+  stale.textContent = nStale ? 'Gasolina sin datos nuevos desde hace ' + nStale + ' días: las cargas de esos días usan un precio estimado hasta que llegue el real.' : '';
+  document.getElementById('chgHelpBtn').style.display = state.charges.length ? '' : 'none';
   const all = document.getElementById('chgAllBtn');
   all.style.display = (car && views.length > 4) ? '' : 'none';
   all.textContent = chgShowAll ? 'Ver menos' : 'Ver todas';
@@ -3728,6 +3786,10 @@ function editCharge(id){
   setChargeTypeField(CHARGE_TYPES[c.ctype] ? c.ctype : '');
   document.getElementById('chargeSubmitBtn').textContent = 'Guardar cambios';
   document.getElementById('chargeFormTitle').textContent = 'Editar carga';
+  // Lo que habría costado la misma energía de otra forma (con los datos guardados en la propia carga)
+  const v = chargeView(c), det = document.getElementById('chargeDetail');
+  det.hidden = v.gas == null;
+  det.innerHTML = v.gas == null ? '' : '<div>En gasolina <b>' + fmtEUR(v.gas) + '</b></div>' + (v.work > 0 ? '<div>En casa, con tu tarifa <b>' + fmtEUR(v.work) + '</b></div>' : '');
   document.getElementById('chargeDeleteBtn').style.display = 'block';
   document.getElementById('chargeFormOverlay').classList.add('open');
 }
@@ -3739,6 +3801,7 @@ function cancelChargeEdit(){
   document.getElementById('c_location_other_wrap').style.display = 'none';
   document.getElementById('chargeSubmitBtn').textContent = 'Registrar carga';
   document.getElementById('chargeFormTitle').textContent = 'Registrar carga';
+  document.getElementById('chargeDetail').hidden = true;
   document.getElementById('chargeDeleteBtn').style.display = 'none';
   document.getElementById('chargeFormOverlay').classList.remove('open');
 }
@@ -3870,8 +3933,26 @@ function docTone(left){ return left < 0 || left <= 7 ? 'red' : left <= 30 ? 'ora
 const DOC_TONE_VAR = { red:'var(--danger)', orange:'#f97316', yellow:'#facc15', green:'var(--success)' };
 function docCat(d){ return DOC_CATS.includes(d.category) ? d.category : 'Otros'; }
 function openRevisions(){ docTab = 'revs'; navigate('docs'); }
+// Lo siguiente que vence: papeles con caducidad, la próxima revisión del calendario y las recomendadas más cercanas.
+function dueItems(){
+  const km = getCurrentKm(), sched = REVISIONS_SCHEDULE[state.lang] || REVISIONS_SCHEDULE.es, out = [];
+  (state.docs || []).forEach(d=>{ const left = docDaysLeft(d); if(left === null) return;
+    out.push({ name: d.name || d.sub || docCat(d), left, tone: left > DOC_WARN_DAYS ? '' : docTone(left), text: left < 0 ? 'Caducado hace ' + fmtTimeLeft(left) : left === 0 ? 'Caduca hoy' : 'Caduca en ' + fmtTimeLeft(left), date: fmtDate(d.expires) }); });
+  const add = (name, st)=>out.push({ name, left: st.overdue ? -1 : st.daysLeft !== null ? st.daysLeft : 9999, tone: st.overdue ? 'red' : st.upcoming ? 'orange' : '',
+    text: st.overdue ? 'Toca ya' : [st.kmRemaining !== null ? 'en ' + fmtNum(st.kmRemaining) + ' km' : '', st.daysLeft !== null ? 'en ' + fmtTimeLeft(st.daysLeft) : ''].filter(Boolean).join(' o ').replace(/^e/, 'E'), date: st.due ? fmtDate(isoLocal(st.due)) : '' });
+  if(sched.some(x=>!state.completedRevisions.includes(x.km))){ const n = pickNextRevision(sched, km); add(n.name, getScheduleForRevision(n, km)); }
+  RECOMMENDED.map(x=>[x.name, recStatus(x, km)]).sort((a,b)=>b[1].progress - a[1].progress).slice(0, 2).forEach(x=>add(x[0], x[1]));
+  return out.sort((a,b)=>a.left - b.left).slice(0, 5);
+}
+function renderDue(){
+  const l = dueItems();
+  document.getElementById('dueList').innerHTML = l.length ? l.map(x=>'<div class="due-it"><i style="background:' + (x.tone ? DOC_TONE_VAR[x.tone] : 'var(--text-faint)') + '"></i><div><b>' + escapeHtml(x.name) + '</b><span>' + x.text + (x.date ? ' · ' + x.date : '') + '</span></div></div>').join('') : '<div class="empty-mini">Nada pendiente.</div>';
+}
+document.getElementById('dueRevs').addEventListener('click', ()=>setDocTab('revs'));
 function setDocTab(t){
   docTab = t;
+  document.getElementById('page-docs').dataset.tab = t;
+  renderDue();
   document.querySelectorAll('#docTabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab === t));
   document.getElementById('docsTab').style.display = t === 'docs' ? '' : 'none';
   document.getElementById('notesTab').style.display = t === 'notes' ? '' : 'none';
@@ -3967,6 +4048,7 @@ function wallDelete(f){
   state.hiddenWalls = Array.from(new Set([...wallHidden(), f])); saveState(); renderDownloads(); toast('Fondo eliminado', 'info');
 }
 function renderDocs(){
+  renderDue();
   const docs = state.docs || [];
   const chip = (attr, val, label, on)=>'<button type="button" class="tag-toggle ' + (on ? 'active' : '') + '" data-' + attr + '="' + escapeAttr(val) + '">' + label + '</button>';
   const cats = DOC_CATS.filter(c=>docs.some(d=>docCat(d) === c));
