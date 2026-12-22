@@ -2513,7 +2513,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612220942';   // AAAAMMDDHHMM
+const APP_VERSION = '202612220930';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3663,6 +3663,9 @@ function normalizeState(){
     if(typeof l.fav !== 'boolean'){ l.fav = true; changed = true; }
     if(!l.cat){ l.cat = /^byd/.test(l.id || '') ? 'BYD' : 'General'; changed = true; }
   });
+  // Retirado un enlace que se añadió por error (id propio): se quita de los datos donde llegó a guardarse.
+  if(Array.isArray(state.quickLinks) && state.quickLinks.some(l=>l.id === 'instaladoredu')){ state.quickLinks = state.quickLinks.filter(l=>l.id !== 'instaladoredu'); changed = true; }
+  if(Array.isArray(state.seededLinks) && state.seededLinks.includes('instaladoredu')){ state.seededLinks = state.seededLinks.filter(x=>x !== 'instaladoredu'); if(!state.seededLinks.length) delete state.seededLinks; changed = true; }
   if(!Array.isArray(state.docs)){ state.docs = []; changed = true; }
   state.docs.forEach(d=>{
     if(DOC_CAT_ALIAS[d.category]){ d.sub = d.sub || d.category; d.category = DOC_CAT_ALIAS[d.category]; changed = true; }
