@@ -434,6 +434,8 @@ button{cursor:pointer}
 .sync-btn.busy svg{animation:syncspin 1s linear infinite}
 .sync-btn.ok{border-color:var(--success);color:var(--success)}
 .sync-btn.err{border-color:var(--danger);color:var(--danger)}
+.sync-btn{position:relative}
+.sync-btn.pending::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--warning,#f5a524);border:2px solid var(--bg-2)}
 @keyframes syncspin{to{transform:rotate(360deg)}}
 @media(max-width:560px){.sync-btn span{display:none}.sync-btn{padding:0 12px}}
 
@@ -2511,7 +2513,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612211001';   // AAAAMMDDHHMM
+const APP_VERSION = '202612220920';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -5529,7 +5531,7 @@ function setupEventListeners(){
 /* ---------------- Google Drive sync (carpeta privada appDataFolder) ---------------- */
 const DRIVE_FILE = 'ev-manager-evo.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
-const drive = { token:null, exp:0, tokenClient:null, fileId:null, timer:null, busy:false, dirty:false };
+const drive = { token:null, exp:0, tokenClient:null, fileId:null, timer:null, busy:false, dirty:localStorage.getItem('gdriveDirty')==='1', gen:0, fails:0, retryAt:0, silentAt:0 };
 // El Client ID de Google es público por diseño (no es un secreto); la seguridad la dan los orígenes autorizados y los usuarios de prueba.
 const DEFAULT_GDRIVE_CLIENT_ID = '458791808941-9ulp1ffnouv83o0un40n2hjdtl09hpjj.apps.googleusercontent.com';
 const driveClientId = () => DEFAULT_GDRIVE_CLIENT_ID;
@@ -5552,8 +5554,8 @@ function loadGis(){
     document.head.appendChild(sc);
   });
 }
-function driveAuth(prompt){
-  return loadGis().then(()=>new Promise((res, rej)=>{
+function driveAuth(prompt, timeoutMs){
+  const p = loadGis().then(()=>new Promise((res, rej)=>{
     const hint = localStorage.getItem('gdriveHint') || '';
     drive.tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: driveClientId(), scope: DRIVE_SCOPE,
@@ -5575,7 +5577,18 @@ function driveAuth(prompt){
     if(hint) req.hint = hint;
     drive.tokenClient.requestAccessToken(req);
   }));
+  if(!timeoutMs) return p;
+  return Promise.race([p, new Promise((_, rej)=>setTimeout(()=>rej(new Error('No se pudo renovar el acceso a Google')), timeoutMs))]);
 }
+// Renovación sin intervención: si ya diste permiso, Google entrega un token nuevo sin preguntar. Se limita a un intento cada 10 min (salvo toque del usuario).
+async function driveSilentAuth(){
+  if(Date.now() - drive.silentAt < 10*60000) throw new Error('Acceso a Google caducado');
+  drive.silentAt = Date.now();
+  await driveAuth('', 20000);
+}
+function driveMarkPending(){ const b = document.getElementById('syncBtn'); if(b) b.classList.toggle('pending', !!drive.dirty); }
+function driveSetDirty(v){ drive.dirty = v; try{ if(v) localStorage.setItem('gdriveDirty','1'); else localStorage.removeItem('gdriveDirty'); }catch(e){} driveMarkPending(); }
+function driveUserBusy(){ const a = document.activeElement; return !!document.querySelector('.overlay.open') || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
 async function driveApi(url, opts){
   const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + drive.token }, (opts && opts.headers) || {}) }));
   if(r.status === 401){ drive.token = null; localStorage.removeItem('gdriveToken'); throw new Error('Sesión de Google caducada'); }
@@ -5600,7 +5613,6 @@ async function driveUpload(){
     const r = await driveApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method:'POST', headers:{'Content-Type':'multipart/related; boundary=' + b}, body: multipart });
     drive.fileId = (await r.json()).id;
   }
-  drive.dirty = false;
 }
 function stateHasData(){ return state.charges.length || (state.docs||[]).length || state.notes.length; }
 function applyRemoteState(remote){
@@ -5669,10 +5681,13 @@ const driveNow = () => new Date().toLocaleTimeString('es-ES',{hour:'2-digit',min
 async function driveSync(mode){
   mode = mode || 'manual';
   if(drive.busy) return;
-  if(mode !== 'manual' && !driveHasToken()) { driveStatus('Pulsa Sync para sincronizar con Drive.'); return false; }
+  if(mode !== 'manual' && !navigator.onLine){ driveStatus(drive.dirty ? '⚠️ Sin conexión — los cambios se subirán al volver la red.' : 'Sin conexión.'); return false; }
   drive.busy = true;
+  const gen = drive.gen;
   try{
-    if(!driveHasToken()) await driveAuth('');
+    if(!driveHasToken()){
+      if(mode === 'manual') await driveAuth(''); else await driveSilentAuth();
+    }
     driveStatus('Sincronizando…');
     const remote = await driveFetchRemote();
     let action = driveDecide(remote);
@@ -5681,8 +5696,8 @@ async function driveSync(mode){
       const choice = await driveAskConflict(remote);
       if(!choice){ driveStatus('Sincronización cancelada. No se ha cambiado nada.'); return false; }
       action = choice === 'remote' ? 'download' : 'upload';
-    } else if(action === 'download' && mode === 'auto'){
-      driveStatus('⚠️ Drive tiene cambios nuevos — pulsa Sync para traerlos.'); return false;
+    } else if(action === 'download' && mode !== 'manual' && driveUserBusy()){
+      driveStatus('Hay cambios nuevos en Drive; se traerán al terminar lo que estás haciendo.'); return false;
     }
     let msg;
     if(action === 'download'){
@@ -5699,22 +5714,42 @@ async function driveSync(mode){
       driveSetBase(remote || state, state);
       msg = 'Todo al día';
     }
+    if(drive.gen === gen) driveSetDirty(false);   // si se guardó algo mientras tanto, sigue pendiente
+    drive.fails = 0; drive.retryAt = 0;
     localStorage.setItem('gdriveLast', String(Date.now()));
     driveStatus('✅ ' + msg + ' · ' + driveNow());
     return true;
   }catch(e){
-    driveStatus(mode === 'manual' ? '⚠️ ' + e.message + ' — pulsa "Sincronizar ahora".' : 'Pulsa Sync para sincronizar con Drive.');
+    drive.fails++; drive.retryAt = Date.now() + Math.min(30000 * Math.pow(2, drive.fails - 1), 10*60000);
+    if(mode === 'manual') driveStatus('⚠️ ' + e.message + ' — pulsa "Sincronizar ahora".');
+    else driveStatus(drive.dirty ? '⚠️ Cambios sin subir — se reintentará solo; o toca Sync.' : 'Pulsa Sync para sincronizar con Drive.');
     return false;
-  }finally{ drive.busy = false; }
+  }finally{
+    drive.busy = false;
+    if(drive.dirty && drive.gen !== gen) driveSchedulePush();   // hubo cambios durante la sincronización
+  }
 }
 function driveSchedulePush(){
   if(!driveEnabled()) return;
-  drive.dirty = true;
+  drive.gen++;
+  driveSetDirty(true);
   clearTimeout(drive.timer);
-  drive.timer = setTimeout(()=>{
-    if(!driveHasToken()){ driveStatus('⚠️ Cambios sin subir — pulsa Sync.'); return; }
-    driveSync('auto');
-  }, 4000);
+  drive.timer = setTimeout(()=>driveSync('auto'), 4000);
+}
+// Sincronización en segundo plano: al volver la red, al volver a la app, con un toque si hay cambios sin subir y cada pocos minutos.
+function driveAutoTick(force){
+  if(!driveEnabled() || drive.busy || document.hidden) return;
+  if(!force && Date.now() < drive.retryAt) return;
+  driveSync('auto');
+}
+function setupDriveAuto(){
+  window.addEventListener('online', ()=>{ drive.fails = 0; drive.retryAt = 0; drive.silentAt = 0; driveAutoTick(true); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) driveAutoTick(false); });
+  setInterval(()=>driveAutoTick(false), 3*60000);
+  // Con cambios pendientes y sin token vigente, un toque del usuario permite renovar el acceso sin pedirle nada.
+  document.addEventListener('pointerdown', ()=>{
+    if(drive.dirty && !drive.busy && driveEnabled() && !driveHasToken() && navigator.onLine && Date.now() - drive.silentAt > 60000){ drive.silentAt = 0; driveSync('auto'); }
+  }, { passive:true });
 }
 function setupDrive(){
   const av = document.getElementById('appVersion'); if(av) av.textContent = 'Versión de la web: ' + APP_VERSION;
@@ -5746,9 +5781,9 @@ function setupDrive(){
     driveStatus('Pulsa "Sincronizar ahora" para actualizar con Drive.');
     // Intento silencioso al abrir; si el navegador bloquea la ventana, queda el botón manual.
     // Sin token vigente no se abre ninguna ventana de Google: se espera a que pulses Sync.
-    if(driveHasToken()) driveSync('load');
-    else driveStatus('Pulsa Sync para sincronizar con Drive.');
-    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && driveEnabled() && driveHasToken()) driveSync('load'); });
+    driveMarkPending();
+    driveSync('load');
+    setupDriveAuto();
   }
 }
 
