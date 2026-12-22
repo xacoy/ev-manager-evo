@@ -16,7 +16,7 @@ function decl(name){
 const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO2_PETROL','effOf','avgEff','kwhIsEst','kwhPerPercentWall','kwhOf','currentHomeRate','homeRateOf','homeEstCost',
   'chargeCostOf','chargeCostIsAuto','getCurrentKm','consumptionIsReliable','getChargeWindow','socSegments','getSocConsumption','carConsumption','consumptionSource','computeAvgConsumption',
   'savingsConsumption','currentFuelPrice','fuelPriceInfo','fuelPriceForDate','chargeFuelIsEst','chargeFrozenValues','chargeWorkSaving','chargeSavingParts','computeSavings','readingList','readingInterval',
-  'inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','monthSeries','readingsConsumption','periodMetrics'];
+  'CAR_PURCHASE_MIN','looksLikePurchase','otherCosts','dayNum','costShare','inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','monthSeries','readingsConsumption','periodMetrics'];
 const CODE = NAMES.map(decl).join('\n');
 
 const HOY = '2026-12-22';
@@ -78,6 +78,21 @@ test('la misma energía en la batería da los mismos km en carga lenta y rápida
   const a = app({ carReadings: [lectura('2026-12-20', 1500, 15)] });
   const km = eff => a.chargeSavingParts({ kwh: 45 / eff, cost: 10, date: HOY, fuelPrice: 1.4, ...a.chargeFrozenValues(eff) }).km;
   cerca(km(0.9), 300); cerca(km(0.95), 300);
+});
+const doc = (category, date, price, extra) => ({ category, name: category, date, price, noCount: false, expires: '', ...extra });
+test('coste total: el seguro se reparte por días y el pagado cuenta entero en su mes', () => {
+  const docs = [doc('Seguro', '2026-12-01', 365, { expires: '2027-12-01' }), doc('Facturas', '2026-11-10', 50), doc('Taller', '2026-11-10', 999), doc('Multas', '2026-11-11', 80, { noCount: true }), doc('Facturas', '2026-09-10', 38000)];
+  const a = app({ charges: CARGAS, docs, config: { currentKm: 1500, currentKmDate: '2026-12-20' } });
+  const m = a.periodMetrics(null, null);
+  cerca(m.oCost, 415); cerca(m.oUsed, 50 + 22);   // del 1 al 22 de diciembre, a 1 € al día
+  cerca(m.total, 29.67 + 415); cerca(m.costKm, (29.67 + 72) / 1500);
+  assert.equal(a.monthSeries(null, null).map(x => x.other).join(), '0,50,365');
+  // los trozos de cada periodo suman el total
+  cerca(['2026-10-31', '2026-11-30', '2026-12-31'].reduce((s, d) => s + a.periodMetrics(d.slice(0, 8) + '01', d).oUsed, 0), m.oUsed);
+});
+test('el seguro no cambia el ahorro frente a la gasolina', () => {
+  const b = app({ charges: CARGAS, docs: [doc('Seguro', '2026-12-01', 365)] });
+  cerca(b.computeSavings().saved, app({ charges: CARGAS }).computeSavings().saved);
 });
 test('el pasado no cambia: ajustes, lecturas o cargas nuevas no reescriben el ahorro registrado', () => {
   const antes = app({ charges: CARGAS }).computeSavings();

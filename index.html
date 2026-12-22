@@ -2139,7 +2139,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
 
         <div class="grid grid-4" style="margin-bottom:16px">
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía de la batería que gasta el coche cada 100 km, igual que en Inicio. «De la red» suma lo que se pierde al cargar.</p></div>
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Coste / km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub">cargas + mantenimiento</div><p class="what">Lo que te cuesta cada km: cargas y mantenimiento.</p></div>
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Coste / km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub">todos los gastos</div><p class="what">Lo que te cuesta cada km: cargas, taller, seguro, ITV y otras facturas (sin la compra del coche). El seguro y la ITV se reparten hasta su caducidad.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">León vs EVO</div></div><div class="vsb" id="chAhorro"></div><p class="what">Gasolina que habría gastado el León frente a la electricidad del EVO.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro vs gasolina</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub">acumulado</div><p class="what">Lo que te has ahorrado frente a hacer los mismos km con el SEAT León.</p></div>
         </div>
@@ -2164,7 +2164,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
 
         <div class="card" style="margin-bottom:16px">
           <div class="card-head"><h2>Mes a mes</h2><span class="hint" id="monthTblHint"></span></div>
-          <p class="what">Tus últimos 12 meses: energía cargada, gasto (energía + mantenimiento) y km recorridos.</p>
+          <p class="what">Tus últimos 12 meses: energía cargada, gasto (energía, mantenimiento y otros: seguro, ITV…) y km recorridos.</p>
           <div class="table-wrap"><table class="places-table" id="tblMonths"></table></div>
         </div>
 
@@ -2348,7 +2348,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
         <div class="field"><label>Lugar</label><input id="d_loc" type="text" placeholder="Ej: Taller BYD"></div>
       </div>
       <div class="field"><label>Nota (qué documento es)</label><textarea id="d_note" placeholder="Detalles..."></textarea></div>
-      <div class="field"><label>Caducidad (opcional)</label><input id="d_exp" type="date"></div>
+      <div class="field"><label>Caducidad <span class="opt-hint">(opcional · en seguro e ITV, el importe se reparte hasta esta fecha)</span></label><input id="d_exp" type="date"></div>
       <div style="display:flex;gap:8px">
         <button type="submit" class="btn btn-primary btn-block" id="docSubmitBtn">Guardar</button>
         <button type="button" class="btn btn-ghost" id="docCancelEdit">Cancelar</button>
@@ -2521,7 +2521,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221116';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221125';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3754,6 +3754,23 @@ function maintList(){
   return (state.docs || []).filter(d=>d.category === 'Taller').map(d=>({ id:d.id, date:d.date, type:maintTypeOf(d.sub), label:d.sub || d.name || 'Servicio',
     cost:(d.price == null || d.noCount ? null : d.price), price:(d.price == null ? null : d.price), noCount:!!d.noCount, km:d.km || null, location:d.location || '', notes:d.note || '' }));
 }
+// Otros gastos del coche: importes de los documentos que no son de Taller (seguro, ITV, facturas, multas…), salvo los marcados «No contar».
+// Un importe muy alto se toma por la compra del coche y no cuenta: el coste por km es lo que cuesta usarlo.
+const CAR_PURCHASE_MIN = 5000;
+const looksLikePurchase = d => d.category !== 'Taller' && Number(d.price) >= CAR_PURCHASE_MIN;
+function otherCosts(){
+  return (state.docs || []).filter(d=>d.category !== 'Taller' && !d.noCount && Number(d.price) > 0 && d.date && !looksLikePurchase(d)).map(d=>({ date:d.date, cost:Number(d.price), name:d.name || d.category,
+    until: (d.category === 'Seguro' || d.category === 'ITV') && d.expires > d.date ? d.expires : '' }));
+}
+const dayNum = iso => Math.round(Date.parse(iso + 'T12:00:00Z') / 864e5);
+// Parte de un gasto que corresponde a un periodo: seguro e ITV se reparten por días entre su fecha y su caducidad; el resto cuenta entero en su día.
+function costShare(x, from, to){
+  if(!x.until) return inRange(x.date, from, to) ? x.cost : 0;
+  const a = dayNum(x.date), b = dayNum(x.until), today = dayNum(isoToday());   // b no se incluye: ese día empieza el siguiente
+  const lo = Math.max(a, from ? dayNum(from) : a), hi = Math.min(b, today + 1, from ? dayNum(to) + 1 : b);
+  return hi > lo ? x.cost * (hi - lo) / (b - a) : 0;
+}
+
 // Migra datos antiguos: mantenimiento -> documentos de Taller, categorías sueltas -> Vehículo + subcategoría, un archivo -> lista de archivos.
 function normalizeState(){
   let changed = false;
@@ -3927,7 +3944,7 @@ function renderDocs(){
     const left = docDaysLeft(d);
     const exp = left === null || left > DOC_WARN_DAYS ? '' : '<div class="dr-exp" style="color:' + DOC_TONE_VAR[docTone(left)] + '"><span class="alert-dot" style="display:inline-block;margin:0 6px 1px 0;background:' + DOC_TONE_VAR[docTone(left)] + '"></span>' + (left < 0 ? 'Caducado hace ' + (-left) + ' días' : left === 0 ? 'Caduca hoy' : 'Caduca en ' + left + ' días') + '</div>';
     const sub = d.sub && d.sub !== title ? d.sub : '';
-    const meta = [sub, d.date ? fmtDate(d.date) : '', d.km ? fmtNum(d.km) + ' km' : '', d.location || '', left !== null && left > DOC_WARN_DAYS ? 'Caduca ' + fmtDate(d.expires) : '', d.noCount && d.price != null ? 'No cuenta en cálculos' : ''].filter(Boolean).join(' · ');
+    const meta = [sub, d.date ? fmtDate(d.date) : '', d.km ? fmtNum(d.km) + ' km' : '', d.location || '', left !== null && left > DOC_WARN_DAYS ? 'Caduca ' + fmtDate(d.expires) : '', d.noCount && d.price != null ? 'No cuenta en cálculos' : looksLikePurchase(d) ? 'No cuenta en el coste por km: parece la compra del coche' : ''].filter(Boolean).join(' · ');
     const nf = (d.files || []).length;
     return '<div class="doc-row doc-row3" data-id="' + escapeAttr(d.id) + '"><div class="dr-main"><div class="dr-title">' + escapeHtml(title) + '</div>' +
       (meta ? '<div class="dr-sub">' + escapeHtml(meta) + '</div>' : '') +
@@ -5205,13 +5222,14 @@ function monthLabel(k){ return new Date(k + '-01T12:00:00').toLocaleDateString('
 
 // Series por mes (gasto en energía y en mantenimiento, kWh y km), con los meses vacíos incluidos; máximo 24.
 function monthSeries(from, to){
-  const E = {}, M = {}, K = {}, Q = {}, add = (o,k,v)=>{ o[k] = (o[k] || 0) + v; };
+  const E = {}, M = {}, O = {}, K = {}, Q = {}, add = (o,k,v)=>{ o[k] = (o[k] || 0) + v; };
   state.charges.forEach(c=>{ if(inRange(c.date, from, to)){ const k = c.date.slice(0, 7); add(E, k, chargeCostOf(c)); add(K, k, kwhOf(c)); } });
   maintList().forEach(m=>{ if(inRange(m.date, from, to)) add(M, m.date.slice(0, 7), Number(m.cost || 0)); });
+  otherCosts().forEach(x=>{ if(inRange(x.date, from, to)) add(O, x.date.slice(0, 7), x.cost); });
   // los km cuentan en el mes del registro en que aparecen; los del primer registro, desde 0, para que los meses sumen el total
   const pts = odoPoints();
   for(let i = 0; i < pts.length; i++){ const d = pts[i].km - (i ? pts[i-1].km : 0); if(d > 0 && inRange(pts[i].date, from, to)) add(Q, pts[i].date.slice(0, 7), d); }
-  const keys = [...Object.keys(E), ...Object.keys(M), ...Object.keys(K), ...Object.keys(Q)].sort();
+  const keys = [...Object.keys(E), ...Object.keys(M), ...Object.keys(O), ...Object.keys(K), ...Object.keys(Q)].sort();
   if(!keys.length) return [];
   const nowKey = isoLocal(new Date()).slice(0, 7);
   let a = from ? from.slice(0, 7) : keys[0], b = from ? to.slice(0, 7) : (keys[keys.length - 1] > nowKey ? keys[keys.length - 1] : nowKey);
@@ -5219,7 +5237,7 @@ function monthSeries(from, to){
   for(let y = +a.slice(0, 4), m = +a.slice(5, 7); ; ){
     const k = y + '-' + String(m).padStart(2, '0');
     if(k > b) break;
-    out.push({ key: k, label: monthLabel(k), energy: E[k] || 0, maint: M[k] || 0, kwh: K[k] || 0, km: Q[k] || 0 });
+    out.push({ key: k, label: monthLabel(k), energy: E[k] || 0, maint: M[k] || 0, other: O[k] || 0, kwh: K[k] || 0, km: Q[k] || 0 });
     if(++m > 12){ m = 1; y++; }
   }
   return out.slice(-24);
@@ -5246,16 +5264,19 @@ function periodMetrics(from, to){
   let pk = 0, pc = 0;
   ch.forEach(c=>{ const k = kwhOf(c); if(k > 0 && c.cost != null && c.cost !== ''){ pk += k; pc += Number(c.cost) || 0; } });
   const trips = consumptionByTrip().items.filter(t=>inRange(t.date, from, to));
-  const km = kmDriven(from, to), total = eCost + mCost;
+  const others = otherCosts(), ot = others.filter(x=>inRange(x.date, from, to)), oCost = ot.reduce((s,x)=>s + x.cost, 0);
+  const oUsed = others.reduce((s,x)=>s + costShare(x, from, to), 0);
+  // total: lo pagado en el periodo; used: lo que le corresponde, con el seguro y la ITV repartidos (es lo que cuenta en el coste por km)
+  const km = kmDriven(from, to), total = eCost + mCost + oCost, used = eCost + mCost + oUsed;
   // mismo método que «Todo»: batería gastada entre los km de los tramos del periodo (cada km pesa igual)
   const segs = socSegments().filter(x=>inRange(x.date, from, to)), segKm = segs.reduce((a,x)=>a + x.km, 0);
   const socCons = segKm > 0 ? segs.reduce((a,x)=>a + x.kwhBattery, 0) / segKm * 100 : null;
   const rdCons = readingsConsumption(from, to);
   return {
-    ch, mt, kwh, eCost, mCost, total, km, trips, kwhS, kmEq, fuelEst,
+    ch, mt, kwh, eCost, mCost, ot, oCost, oUsed, total, used, km, trips, kwhS, kmEq, fuelEst,
     saved: kwhS > 0 ? gas - elec : null, gas, elec, consAvg: kmEq > 0 ? kwhS / kmEq * 100 : null, refAvg: kmEq > 0 ? refKm / kmEq : null,
     price: pk > 0 ? pc / pk : null,
-    costKm: km > 0 ? total / km : null, eKm: km > 0 ? eCost / km : null, mKm: km > 0 ? mCost / km : null,
+    costKm: km > 0 ? used / km : null, eKm: km > 0 ? eCost / km : null, mKm: km > 0 ? mCost / km : null,
     cons: rdCons != null ? rdCons : socCons != null ? socCons : (trips.length ? trips.reduce((s,t)=>s + t.value, 0) / trips.length : null),
     consSrc: rdCons != null ? 'aec' : socCons != null ? 'soc' : trips.length ? 'window' : null,
     co2: kmEq > 0 ? refKm / 100 * CO2_PETROL - kwhS * CO2_GRID : null,   // litros de cada carga, con el consumo del León que tenía al registrarse
@@ -5348,9 +5369,9 @@ function renderStats(){
   set('st_saved', m.saved != null ? fmtEUR(m.saved) : '—');
   set('st_savedSub', m.saved != null ? (m.gas > 0 ? Math.round(m.saved / m.gas * 100) + ' % menos que con el León' : 'acumulado') : 'Registra cargas con kWh');
   document.getElementById('dl_saved').innerHTML = deltaHtml(m.saved, pm && pm.saved, true);
-  const cpk = full ? (m.total > 0 && m.km > 0 ? m.total / m.km : null) : m.costKm;
+  const cpk = full ? (m.used > 0 && m.km > 0 ? m.used / m.km : null) : m.costKm;
   set('st_costPerKm', cpk != null ? nf(cpk, 3) + ' €' : '—');
-  set('st_costPerKmSub', cpk != null ? nf(cpk * 100, 2) + ' €/100 km · ' + fmtNum(m.km) + ' km' : 'Anota los km en tus registros');
+  set('st_costPerKmSub', cpk != null ? nf(cpk * 100, 2) + ' €/100 km (cargas ' + nf((m.eKm || 0) * 100, 2) + ') · ' + fmtNum(m.km) + ' km' : 'Anota los km en tus registros');
   document.getElementById('dl_costKm').innerHTML = deltaHtml(cpk, pm && pm.costKm, false);
   const car = carConsumption(), cons = full ? (car.value > 0 ? car.value : null) : m.cons, consSrc = full ? car.source : m.consSrc;
   set('st_cons', cons != null ? nf(cons, 1) : '—');
@@ -5365,7 +5386,7 @@ function renderStats(){
   // mismo cálculo en todos los periodos: gasto del periodo repartido por los días que abarca (un periodo nunca empieza antes de la compra o el primer registro)
   const first = dataStartIso(), startIso = r.all ? first : (first && first > r.from ? first : r.from), endIso = r.all ? isoLocal(new Date()) : r.to;
   const days = startIso ? Math.max(1, Math.round((new Date(endIso + 'T12:00:00') - new Date(startIso + 'T12:00:00')) / 864e5) + 1) : 0;
-  const monthlyAvg = days ? m.total / (days / 30.44) : null;
+  const monthlyAvg = days ? m.used / (days / 30.44) : null;
   // Previsión anual de energía: km al ritmo del periodo × consumo del coche × precio medio real del kWh (mezcla de casa, trabajo gratis y otros).
   // No incluye mantenimiento (es irregular) y necesita al menos 30 días de datos.
   const cons100 = savingsConsumption() * CHARGE_EFF / avgEff(state.charges), kmYear = days >= 30 && m.km > 0 ? m.km / days * 365 : null;
@@ -5374,11 +5395,12 @@ function renderStats(){
   const p100 = (v) => m.kwhS > 0 && m.kmEq > 0 ? fmtEUR(v / m.kmEq * 100) : '—', leonTip = 'SEAT León FR 2018 125 CV: solo combustible, al precio de la gasolina de cada día de carga.';
   const grp = (title, bl, bv, bs, rows) => '<div class="sum-grp"><h3>' + title + '</h3><div class="sum-big"><div class="l">' + bl + '</div><div class="n">' + bv + '</div>' + (bs ? '<div class="s">' + bs + '</div>' : '') + '</div>' + rows + '</div>';
   document.getElementById('blkSummary').innerHTML =
-    grp('Gasto', 'Total del periodo', fmtEUR(m.total), '', 
-      kvRow('Cada mes, de media', monthlyAvg != null ? fmtEUR(monthlyAvg) : '—') +
+    grp('Gasto', 'Total pagado en el periodo', fmtEUR(m.total), '', 
+      kvRow('Cada mes, de media', monthlyAvg != null ? fmtEUR(monthlyAvg) : '—', null, 'Seguro e ITV se reparten por días entre su fecha y su caducidad') +
       kvRow('Previsión de energía al año', yearProj != null ? estSpan(fmtEUR(yearProj), yearTip) : '—', yearProj != null ? '≈ ' + fmtNum(kmYear) + ' km' : (days < 30 ? 'faltan datos (mín. 30 días)' : '')) +
       kvRow('En cargas', fmtEUR(m.eCost)) +
-      kvRow('En mantenimiento', fmtEUR(m.mCost), m.mt.length + (m.mt.length === 1 ? ' registro' : ' registros'))) +
+      kvRow('En mantenimiento', fmtEUR(m.mCost), m.mt.length + (m.mt.length === 1 ? ' registro' : ' registros')) +
+      kvRow('En seguro, ITV y otros', fmtEUR(m.oCost), Math.abs(m.oUsed - m.oCost) >= 0.01 ? fmtEUR(m.oUsed) + ' de este periodo' : m.ot.length + (m.ot.length === 1 ? ' documento' : ' documentos'), m.ot.length ? m.ot.map(x=>x.name + ': ' + fmtEUR(x.cost)).join(' · ') : 'Importes de tus documentos que no son de Taller')) +
     grp('Uso', 'Km recorridos', m.km > 0 ? fmtNum(m.km) + ' km' : '—', '',
       kvRow('Cargas', m.ch.length) +
       kvRow('Media por carga', m.ch.length ? nf(m.kwh / m.ch.length, 1) + ' kWh' : '—') +
@@ -5389,11 +5411,11 @@ function renderStats(){
       kvRow('CO₂ evitado', m.co2 != null ? fmtKg(m.co2) : '—', null, 'Estimación: gasolina ' + CO2_PETROL + ' kg/l frente a ' + CO2_GRID + ' kg/kWh de la red eléctrica'));
 
   // mes a mes
-  const mtb = document.getElementById('tblMonths'), rowsM = series.filter(x=>x.energy + x.maint + x.kwh + x.km > 0).reverse().slice(0, 12);
+  const mtb = document.getElementById('tblMonths'), rowsM = series.filter(x=>x.energy + x.maint + x.other + x.kwh + x.km > 0).reverse().slice(0, 12);
   document.getElementById('monthTblHint').textContent = series.length > rowsM.length && rowsM.length ? 'últimos ' + rowsM.length + ' meses' : '';
   mtb.innerHTML = rowsM.length ?
-    '<thead><tr><th>Mes</th><th class="num">kWh</th><th class="num">Energía</th><th class="num hide-sm">Mant.</th><th class="num">Total</th><th class="num" title="Cuentan en el mes de la carga, lectura o visita al taller en que los anotaste">Km</th></tr></thead><tbody>' +
-    rowsM.map(x=>'<tr><td style="font-weight:700">' + x.label + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.energy > 0 ? fmtEUR(x.energy) : '—') + '</td><td class="num hide-sm">' + (x.maint > 0 ? fmtEUR(x.maint) : '—') + '</td><td class="num" style="font-weight:700">' + (x.energy + x.maint > 0 ? fmtEUR(x.energy + x.maint) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td></tr>').join('') + '</tbody>' :
+    '<thead><tr><th>Mes</th><th class="num">kWh</th><th class="num">Energía</th><th class="num hide-sm">Mant.</th><th class="num hide-sm" title="Seguro, ITV, facturas y multas, en el mes en que se pagaron">Otros</th><th class="num">Total</th><th class="num" title="Cuentan en el mes de la carga, lectura o visita al taller en que los anotaste">Km</th></tr></thead><tbody>' +
+    rowsM.map(x=>'<tr><td style="font-weight:700">' + x.label + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.energy > 0 ? fmtEUR(x.energy) : '—') + '</td><td class="num hide-sm">' + (x.maint > 0 ? fmtEUR(x.maint) : '—') + '</td><td class="num hide-sm">' + (x.other > 0 ? fmtEUR(x.other) : '—') + '</td><td class="num" style="font-weight:700">' + (x.energy + x.maint + x.other > 0 ? fmtEUR(x.energy + x.maint + x.other) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td></tr>').join('') + '</tbody>' :
     '<tbody><tr><td><div class="empty-mini">Sin datos en este periodo</div></td></tr></tbody>';
 
   const aEl = document.getElementById('chAhorro');
@@ -5481,7 +5503,7 @@ function setupEventListeners(){
     tryAdd('homeBtn', ()=>navigate('dashboard'));
     tryAdd('homeTopBtn', ()=>{ navigate('dashboard'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
     tryAdd('setupTopBtn', ()=>{ navigate('setup'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
-    tryAdd('reloadBtn', ()=>location.reload());
+    tryAdd('reloadBtn', async()=>{ await publishedVersion(4000); location.reload(); });
     tryAdd('themeMenuBtn', ()=>{ buildThemePicker(); document.getElementById('themeOverlay').classList.add('open'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
     tryAdd('themeClose', ()=>document.getElementById('themeOverlay').classList.remove('open'));
 
@@ -6123,7 +6145,23 @@ function setupFullscreen(){
   document.addEventListener('webkitfullscreenchange', upd);
 }
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); checkNewVersion(); });
+}
+// La página se abre con la copia guardada, sin esperar a la red. Aquí se pregunta qué versión hay publicada (null: sin red o tarda demasiado).
+function publishedVersion(ms){
+  const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+  if(!sw) return Promise.resolve(null);
+  return new Promise(res=>{ const ch = new MessageChannel(); ch.port1.onmessage = e=>res(e.data); if(ms) setTimeout(()=>res(null), ms); sw.postMessage('comprobar', [ch.port2]); });
+}
+let touched = false;
+['pointerdown','keydown','wheel','touchstart'].forEach(t=>window.addEventListener(t, ()=>{ touched = true; }, { once:true, passive:true, capture:true }));
+async function checkNewVersion(){
+  const v = await publishedVersion();
+  if(!v || v === APP_VERSION) return;
+  let tried = true; try{ tried = sessionStorage.getItem('updatedTo') === v; sessionStorage.setItem('updatedTo', v); }catch(e){}
+  // recién abierta y sin tocar nada: se cambia sola (una vez); si ya la estás usando, solo se avisa
+  if(!tried && !touched && !drive.busy && !driveUserBusy()){ location.reload(); return; }
+  toast('Hay una versión nueva de la web. Pulsa el botón de recargar para usarla.', 'info');
 }
 
 /* ---------------- modo coche ---------------- */

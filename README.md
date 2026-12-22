@@ -57,6 +57,7 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 - Selector de periodo (Todo, 12 meses, Este año, Este mes) con variación frente al periodo anterior
 - Destacadas: ahorro vs gasolina, coste por km y consumo
 - Consumo: el mismo que en Inicio (el que mide el coche; si no hay lecturas, por % de batería), con el equivalente de la red al lado
+- Coste por km: cargas, taller y los importes de los documentos (seguro, ITV, facturas, multas). El seguro y la ITV se reparten por días entre su fecha y su caducidad; no cuentan los marcados «No contar» ni los de 5.000 € o más, que se toman por la compra del coche
 - Km por mes: salen de cargas, taller, lecturas del coche y cuentakilómetros, y suman los km totales
 - Gasto mensual apilado (energía + mantenimiento) con media y proyección anual
 - Bloques de Energía, Dinero y Vehículo (km recorridos, CO₂ evitado, antigüedad)
