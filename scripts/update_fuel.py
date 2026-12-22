@@ -13,6 +13,8 @@ PROVINCES = {"laspalmas": "35", "tenerife": "38"}
 # Histórico oficial por fecha (dd-mm-aaaa): sirve para rellenar días sin dato.
 HIST = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvincia/{fecha}/{pid}"
 FIELDS = ["Precio Gasolina 95 E5", "Precio Gasolina 95 E10"]
+# Días hacia atrás en los que se buscan huecos: el servicio ha llegado a estar caído varias semanas seguidas.
+GAP_DAYS = 60
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "fuel-canarias.json")
 
 
@@ -85,8 +87,8 @@ def main():
             p = prices(fetch(BASE + pid))
         except RuntimeError as e:
             # El servicio del Ministerio a veces devuelve 503 durante días: no es un fallo nuestro.
-            # Se sale sin error y sin tocar el JSON; el próximo día que responda, rellena los huecos (últimos 14 días).
-            print(f"Servicio del Ministerio no disponible; se reintenta en la próxima ejecución ({e})", file=sys.stderr)
+            # Se sale sin error y sin tocar el JSON; el próximo día que responda, rellena los huecos (últimos GAP_DAYS días).
+            print(f"::warning::Servicio del Ministerio no disponible; se reintenta en la próxima ejecución ({e})")
             return 0
         if p:
             per[name] = {"price": round(sum(p) / len(p), 3), "stations": len(p)}
@@ -104,9 +106,9 @@ def main():
         old = {}
     hist = [h for h in old.get("history", []) if h.get("date") != today]
     hist.append({"date": today, "price": avg})
-    # Huecos: los últimos 14 días siempre; y desde BACKFILL_FROM (AAAA-MM-DD) si se indica al lanzar la acción a mano.
+    # Huecos: los últimos GAP_DAYS días siempre; y desde BACKFILL_FROM (AAAA-MM-DD) si se indica al lanzar la acción a mano.
     hoy = now.date()
-    desde = hoy - timedelta(days=14)
+    desde = hoy - timedelta(days=GAP_DAYS)
     if os.environ.get("BACKFILL_FROM"):
         try:
             desde = min(desde, date.fromisoformat(os.environ["BACKFILL_FROM"].strip()))

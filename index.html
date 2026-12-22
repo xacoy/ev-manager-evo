@@ -1881,6 +1881,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
           <div class="dropdown" id="bellDropdown">
             <div class="dropdown-title">Alertas</div>
             <div id="alertsList"></div>
+            <div id="notifyBox"></div>
           </div>
         </div>
         <div class="menu-wrap">
@@ -2406,7 +2407,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
 <div class="overlay" id="importOverlay">
   <div class="modal">
     <h3>Importar datos</h3>
-    <p>Esto reemplazará todos los datos actuales (cargas, mantenimiento, notas, configuración) por los del archivo seleccionado. Esta acción no se puede deshacer.</p>
+    <p>Esto reemplazará todos los datos actuales (cargas, mantenimiento, notas, configuración) por los del archivo seleccionado. Antes se descargará una copia de los datos actuales, por si quieres recuperarlos.</p>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="importCancel">Cancelar</button>
       <button class="btn btn-danger" id="importConfirm">Reemplazar datos</button>
@@ -2513,7 +2514,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612220930';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221033';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -2561,14 +2562,47 @@ let activeNoteTags = new Set();
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){ const parsed = JSON.parse(raw); state = deepMerge(state, parsed); if(normalizeState()) saveState({ noSync:true }); }
+    if(raw){ const parsed = dropBadKeys(JSON.parse(raw)); state = deepMerge(state, parsed); if(normalizeState()) saveState({ noSync:true }); }
   }catch(e){ console.warn('No se pudo cargar el estado guardado', e); }
 }
 function saveState(opts){
   opts = opts || {};
   if(!opts.keepStamp){ state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){
+    console.warn('No se pudo guardar', e);
+    if(Date.now() - saveFailedAt > 3000) toast('No se ha podido guardar: el almacenamiento del navegador está lleno. Descarga una copia en Configuración.', 'danger');
+    saveFailedAt = Date.now();
+    return false;
+  }
   if(!opts.noSync && typeof driveSchedulePush==='function') driveSchedulePush();
+  return true;
+}
+let saveFailedAt = 0;
+// Guarda; si no se puede, deja los datos como estaban (snapshot = JSON de state antes del cambio) para no dar por guardado lo que no lo está.
+function saveOrUndo(snapshot){
+  if(saveState()) return true;
+  state = JSON.parse(snapshot);
+  return false;
+}
+/* ---- comprobación de datos que vienen de fuera (copia importada, Drive, almacenamiento) ---- */
+const LIST_KEYS = { charges:['date','time','location'], docs:['name','category','sub','date','note','location','expires'], notes:['title','content','date'], maintenance:['date','type','notes','location'],
+  carReadings:['date','time'], revisionLog:['date','kind'], quickLinks:['title','url','cat'] };
+const PLAIN_LISTS = ['completedRevisions','hiddenWalls','seededLinks'], OBJECT_KEYS = ['config','carDaily','recommendedDone','revisionDone','linkCatColors','meta'];
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+function badKeys(d){
+  return [...Object.keys(LIST_KEYS).filter(k=>k in d && !(Array.isArray(d[k]) && d[k].every(isObj))), ...PLAIN_LISTS.filter(k=>k in d && !Array.isArray(d[k])), ...OBJECT_KEYS.filter(k=>k in d && !isObj(d[k]))];
+}
+// Quita las partes con un formato imposible: se conserva lo que ya había en su lugar.
+function dropBadKeys(d){
+  if(!isObj(d)) throw new Error('Formato de datos no válido');
+  const out = { ...d }; badKeys(d).forEach(k=>{ delete out[k]; }); return out;
+}
+// ¿Es una copia de seguridad de esta aplicación que se puede importar sin romper nada?
+function isValidBackup(d){
+  if(!isObj(d) || !['charges','docs','notes','config','maintenance'].some(k=>k in d) || badKeys(d).length) return false;
+  return Object.keys(LIST_KEYS).every(k=>(d[k] || []).every(x=>LIST_KEYS[k].every(f=>x[f] == null || typeof x[f] === 'string')))
+    && (d.notes || []).every(n=>typeof n.title === 'string' && typeof n.content === 'string');
 }
 function deepMerge(base, incoming){
   const out = Array.isArray(base) ? base.slice() : {...base};
@@ -2595,7 +2629,7 @@ const fmtEUR = n => {
   const [intPart, decPart] = Math.abs(num).toFixed(2).split('.');
   return sign + fmtNum(intPart) + ',' + decPart + ' €';
 };
-const fmtDate = d => { if(!d) return '—'; const dt = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(dt) ? d : dt.toLocaleDateString('es-ES'); };
+const fmtDate = d => { if(!d) return '—'; const dt = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(dt) ? '—' : dt.toLocaleDateString('es-ES'); };
 const uid = () => Date.now() + Math.floor(Math.random()*1000);
 function animateCountUp(el, target){
   if(!el) return;
@@ -2617,7 +2651,7 @@ function toast(msg, type='info'){
   const el = document.createElement('div');
   el.className = 'toast ' + type;
   const icon = type==='success' ? ICONS.check : type==='danger' ? ICONS.alert : type==='warning' ? ICONS.alert : ICONS.clock;
-  el.innerHTML = icon + '<span class="msg">'+msg+'</span><button type="button" class="toast-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  el.innerHTML = icon + '<span class="msg">'+escapeHtml(msg)+'</span><button type="button" class="toast-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   box.appendChild(el);
   let timer;
   const close = ()=>{ clearTimeout(timer); el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); };
@@ -2649,7 +2683,7 @@ function navigate(page, opts){
     try{ if(location.hash !== h) history.pushState(null, '', h); }catch(e){}
   }
   if(page==='charges') renderCharges();
-  if(page==='setup'){ renderReadings(); renderBackupInfo(); }
+  if(page==='setup'){ renderSettings(); renderReadings(); renderBackupInfo(); }
   if(page==='revisions') renderRevisions();
   if(page==='docs') setDocTab(docTab);
   if(page==='dashboard') requestAnimationFrame(fitActivity);
@@ -2716,13 +2750,15 @@ function revisionDueDate(rev){
   d.setMonth(d.getMonth() + rev.months);
   return d;
 }
+// Antelación con la que se avisa de una revisión del calendario: da tiempo a pedir cita.
+const REV_WARN_KM = 1500, REV_WARN_DAYS = 60;
 function getScheduleForRevision(rev, currentKm){
   const kmRemaining = rev.km - currentKm;
   const due = revisionDueDate(rev);
   const daysLeft = due ? Math.ceil((due - new Date()) / 864e5) : null;
   const overdueKm = kmRemaining <= 0, overdueTime = daysLeft !== null && daysLeft <= 0;
   const overdue = overdueKm || overdueTime;
-  const upcomingKm = !overdueKm && kmRemaining <= 100, upcomingTime = daysLeft !== null && !overdueTime && daysLeft <= 30;
+  const upcomingKm = !overdueKm && kmRemaining <= REV_WARN_KM, upcomingTime = daysLeft !== null && !overdueTime && daysLeft <= REV_WARN_DAYS;
   // avance hacia el vencimiento (1 = toca ya) por km y por tiempo; manda el mayor
   const ageDays = state.config.purchaseDate ? (new Date() - new Date(state.config.purchaseDate + 'T12:00:00')) / 864e5 : 0;
   const progress = Math.max(currentKm / rev.km, rev.months > 0 ? ageDays / (rev.months * 30.4375) : 0);
@@ -2746,12 +2782,16 @@ function computeAlerts(){
   sched.forEach(rev=>{
     if(state.completedRevisions.includes(rev.km)) return;
     const st = getScheduleForRevision(rev, km);
-    if(st.overdue) alerts.push({rev, level:'overdue', text: 'Vencida por ' + (st.overdueKm && st.overdueTime ? 'km y tiempo' : st.overdueKm ? 'km' : 'tiempo')});
-    else if(st.upcoming) alerts.push({rev, level:'upcoming', text: 'Faltan ' + (st.upcomingTime && !(st.upcomingKm && !st.byTime) ? fmtTimeLeft(st.daysLeft) : fmtNum(st.kmRemaining) + ' km')});
+    if(st.overdue) alerts.push({rev, key:rev.km, level:'overdue', text: 'Vencida por ' + (st.overdueKm && st.overdueTime ? 'km y tiempo' : st.overdueKm ? 'km' : 'tiempo')});
+    else if(st.upcoming) alerts.push({rev, key:rev.km, level:'upcoming', text: 'Faltan ' + (st.upcomingTime && !(st.upcomingKm && !st.byTime) ? fmtTimeLeft(st.daysLeft) : fmtNum(st.kmRemaining) + ' km')});
+  });
+  RECOMMENDED.forEach(r=>{
+    const st = recStatus(r, km); if(!st.overdue && !st.upcoming) return;
+    alerts.push({rev:{name:r.name}, key:'rec:' + r.id, level: st.overdue ? 'recdue' : 'recsoon', text: 'Recomendada · ' + (st.overdue ? 'toca ya' : 'faltan ' + (st.byTime ? fmtTimeLeft(st.daysLeft) : fmtNum(st.kmRemaining) + ' km'))});
   });
   (state.docs || []).forEach(d=>{
     const left = docDaysLeft(d); if(left === null || left > DOC_WARN_DAYS) return;
-    alerts.push({rev:{name:d.name || d.sub || docCat(d)}, level: left < 0 ? 'docexpired' : 'docsoon', tone: docTone(left), text: left < 0 ? 'Caducado hace ' + (-left) + ' días' : left === 0 ? 'Caduca hoy' : 'Caduca en ' + left + ' días'});
+    alerts.push({rev:{name:d.name || d.sub || docCat(d)}, key:'doc:' + d.id, level: left < 0 ? 'docexpired' : 'docsoon', tone: docTone(left), text: left < 0 ? 'Caducado hace ' + (-left) + ' días' : left === 0 ? 'Caduca hoy' : 'Caduca en ' + left + ' días'});
   });
   return alerts;
 }
@@ -2765,24 +2805,43 @@ function renderAlerts(){
   list.innerHTML = alerts.length ? alerts.map(a=>`
     <div class="alert-row">
       <div class="alert-dot" style="background:${a.tone ? DOC_TONE_VAR[a.tone] : a.level==='overdue' ? 'var(--danger)' : 'var(--warning)'}"></div>
-      <div><div class="t1">${a.rev.name}</div><div class="t2">${a.text}</div></div>
+      <div><div class="t1">${escapeHtml(a.rev.name)}</div><div class="t2">${a.text}</div></div>
     </div>`).join('') : `<div class="empty-mini">Todo al día. Sin revisiones ni caducidades pendientes.</div>`;
+  renderNotifyBox();
   maybeNotify(alerts);
 }
-function maybeNotify(alerts){
-  if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  const today = isoToday();
-  const overdue = alerts.filter(a=>a.level==='overdue');
-  const alreadyToday = state.meta.lastAlertCheck === today;
-  const newOverdueKms = overdue.map(a=>a.rev.km).filter(km=>!state.meta.notifiedRevisions.includes(km));
-  if(newOverdueKms.length || (!alreadyToday && overdue.length)){
-    const title = state.lang==='es' ? '⚠️ Revisión pendiente — Atto 3 EVO' : '⚠️ Service due — Atto 3 EVO';
-    const body = overdue.map(a=>a.rev.name).join(', ');
-    try{ new Notification(title, { body, icon: '' }); }catch(e){}
-    state.meta.notifiedRevisions = Array.from(new Set([...state.meta.notifiedRevisions, ...overdue.map(a=>a.rev.km)]));
+// Permiso de avisos: el navegador solo deja pedirlo al tocar un botón.
+function renderNotifyBox(){
+  const box = document.getElementById('notifyBox'); if(!box) return;
+  const p = 'Notification' in window ? Notification.permission : 'none';
+  box.innerHTML = p === 'default' ? '<button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="askNotify()">Activar avisos en este dispositivo</button>'
+    : p === 'denied' ? '<div class="empty-mini">Los avisos están bloqueados para esta web en los ajustes del navegador.</div>' : '';
+}
+async function askNotify(){
+  let p = 'denied'; try{ p = await Notification.requestPermission(); }catch(e){}
+  renderNotifyBox();
+  if(p === 'granted'){ toast('Avisos activados: saldrán al tener la aplicación abierta', 'success'); maybeNotify(computeAlerts()); }
+}
+// En Android los avisos solo salen a través del service worker; en el resto sirve también el aviso directo.
+async function showNotice(title, body){
+  const opts = { body, icon: 'icons/icon-192.png', tag: 'evo-alertas' };
+  const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+  if(reg && reg.active) await reg.showNotification(title, opts); else new Notification(title, opts);
+}
+let notifying = false;
+async function maybeNotify(alerts){
+  if(notifying || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = isoToday(), due = alerts.filter(a=>['overdue','recdue','docexpired'].includes(a.level));
+  const seen = Array.isArray(state.meta.notifiedRevisions) ? state.meta.notifiedRevisions : [];
+  if(!due.length || (state.meta.lastAlertCheck === today && due.every(a=>seen.includes(a.key)))) return;
+  notifying = true;
+  try{
+    await showNotice('⚠️ Pendiente — Atto 3 EVO', due.map(a=>a.rev.name + ': ' + a.text).join('\n'));
+    state.meta.notifiedRevisions = Array.from(new Set([...seen, ...due.map(a=>a.key)]));
     state.meta.lastAlertCheck = today;
     saveState();
-  }
+  }catch(e){ console.warn('No se pudo mostrar el aviso', e); }
+  notifying = false;
 }
 
 /* ---------------- dashboard ---------------- */
@@ -2817,10 +2876,19 @@ function kwhOf(c){
   return kwhIsEst(c) ? (Number(c.socEnd) - Number(c.socStart)) * kwhPerPercentWall() : 0;
 }
 const HOME_RATE = 0.114;
+const homeRateOf = c => c && Number(c.homeRate) > 0 ? Number(c.homeRate) : HOME_RATE;   // la tarifa de casa que guardó la carga
 // Coste de una carga en casa sin kWh anotados: se estima los kWh con el % de batería inicial/final.
-function homeEstCost(socStart, socEnd){
+function homeEstCost(socStart, socEnd, rate){
   const kwh = kwhOf({ kwh:null, socStart, socEnd });
-  return kwh > 0 ? Math.round(kwh * HOME_RATE * 100) / 100 : null;
+  return kwh > 0 ? Math.round(kwh * (rate || HOME_RATE) * 100) / 100 : null;
+}
+// ¿El coste de la carga es el que calculó la aplicación? Entonces se recalcula al corregir kWh o %; si lo escribiste tú, no se toca.
+function chargeCostIsAuto(c){
+  const none = c.cost == null || c.cost === '';
+  if(c.location === 'Trabajo') return !none && Number(c.cost) === 0;
+  if(c.location !== 'Casa') return false;
+  const auto = Number(c.kwh) > 0 ? Number(c.kwh) * homeRateOf(c) : homeEstCost(c.socStart, c.socEnd, homeRateOf(c));
+  return none ? auto == null : auto != null && Math.abs(Number(c.cost) - auto) < 0.0051;
 }
 // Coste de una carga: el anotado (0 = gratis) o, si no consta, los kWh por la tarifa configurada.
 function chargeCostOf(c){
@@ -3134,6 +3202,12 @@ function loadFuelPrice(){
     }
   }).catch(()=>{});
 }
+// Días desde el último precio publicado; con más de 2 se avisa de que el dato no es de hoy.
+function fuelStaleDays(){
+  if(!fuelAuto || !fuelAuto.updated) return 0;
+  const d = Math.round((new Date(isoToday() + 'T12:00:00') - new Date(String(fuelAuto.updated).slice(0, 10) + 'T12:00:00')) / 864e5);
+  return d > 2 ? d : 0;
+}
 // Consumo del coche eléctrico para convertir kWh en km: el real medido si es plausible, o el configurado.
 function savingsConsumption(){
   const real = computeAvgConsumption(state.config);
@@ -3237,7 +3311,8 @@ function renderSavings(){
   if(!vals.length) return;
   const r = computeSavings();
   const has = r.kwhTotal > 0;
-  const priceText = 'Precio medio de hoy: ' + nf(r.price, 3) + '€/l' + (r.auto ? '' : ' (manual)') + (r.fuelEst ? ' · gasolina estimada en ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') : '');
+  const stale = fuelStaleDays();
+  const priceText = (stale ? '⚠️ Gasolina sin actualizar desde el ' + fmtDate(fuelAuto.updated.slice(0, 10)) + ': ' : 'Precio medio de hoy: ') + nf(r.price, 3) + '€/l' + (r.auto ? '' : ' (manual)') + (r.fuelEst ? ' · gasolina estimada en ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') : '');
   const title = 'SEAT León FR 2018 125 CV (' + nf(r.refL, 1) + ' l/100 km) · gasolina 95 a ' + nf(r.price, 3) + ' €/l' + (r.auto ? ' (media Canarias' + (fuelAuto.updated ? ', ' + fuelAuto.updated.slice(0,10) : '') + ')' : ' (precio manual)')
     + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio de la gasolina es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
   vals.forEach(el=>{ el.textContent = has ? fmtEUR(r.saved) : '—'; el.style.color = r.saved < 0 ? 'var(--danger)' : 'var(--accent)'; });
@@ -3314,8 +3389,8 @@ function buildRecentActivity(){
   container.innerHTML = allEvents.map(ev=>{
     const icon = ev.type==='charge' ? ICONS.bolt : ICONS.wrench;
     const label = ev.type==='charge'
-      ? (kwhOf(ev.data) ? '<b class="act-num">' + (kwhIsEst(ev.data) ? '<span class="act-txt">≈ </span>' : '') + nf(kwhOf(ev.data), 2)+' kWh</b><span class="act-txt"> cargados</span>' : 'Carga registrada') + (ev.data.location ? '<span class="act-txt"> · '+ev.data.location+'</span>' : '')
-      : (ev.data.label);
+      ? (kwhOf(ev.data) ? '<b class="act-num">' + (kwhIsEst(ev.data) ? '<span class="act-txt">≈ </span>' : '') + nf(kwhOf(ev.data), 2)+' kWh</b><span class="act-txt"> cargados</span>' : 'Carga registrada') + (ev.data.location ? '<span class="act-txt"> · '+escapeHtml(ev.data.location)+'</span>' : '')
+      : escapeHtml(ev.data.label);
     const rawCost = ev.type==='maintenance' ? ev.data.price : ev.data.cost;
     const hasCost = rawCost != null && rawCost !== '';
     const cost = Number(rawCost||0);
@@ -3348,7 +3423,7 @@ function refreshCharts(){ renderDashboard(); if(document.getElementById('page-st
 /* Hora de una carga: la indicada o, si falta, la de cuando se añadió (el id es la marca de tiempo de alta). */
 function chargeAddedAt(c){ const n = Number(c.createdAt) || (Number(c.id) > 1e12 ? Number(c.id) : 0); return n; }
 function chargeTimeInfo(c){
-  if(c.time) return { text: c.time, inferred: false };
+  if(/^\d{1,2}:\d{2}/.test(c.time || '')) return { text: c.time.slice(0, 5), inferred: false };
   const at = chargeAddedAt(c);
   if(!at) return { text: '', inferred: false };
   const d = new Date(at);
@@ -3440,7 +3515,7 @@ function chargeSocHtml(v){
     rangeBarHtml(a, Math.max(a, Math.min(100, v.soc.b))) + '</div>';
 }
 function chargeActionsHtml(c){
-  return '<span class="chg-act"><button type="button" class="icon-action" onclick="editCharge(' + c.id + ')" aria-label="Editar carga"><span class="ico-def">' + ICONS.edit + '</span><svg class="ico-car" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button></span>';
+  return '<span class="chg-act"><button type="button" class="icon-action" onclick="editCharge(' + Number(c.id) + ')" aria-label="Editar carga"><span class="ico-def">' + ICONS.edit + '</span><svg class="ico-car" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button></span>';
 }
 // Chip azul bajo el coste: gasolina que habría costado la carga; en las gratis del trabajo, antes lo que costaría en casa.
 // Km recorridos desde la recarga anterior (la anterior con km anotados y menores), en el mismo chip azul.
@@ -3544,7 +3619,7 @@ function renderCharges(){
   const ap = fuelAuto && Number(fuelAuto.price) > 0;
   document.getElementById('chgLegend').innerHTML = state.charges.length ?
     '<div class="chg-legend-main"><b>' + nEst + ' de ' + state.charges.length + (state.charges.length === 1 ? ' carga' : ' cargas') + ' con datos estimados</b> · <span class="est-key">≈ estimado</span> · sin marca = introducido por ti</div>' +
-    '<div class="chg-legend-src">' + (ap ? 'Gasolina 95 Canarias hoy: <span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
+    '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? '⚠️ Gasolina 95 Canarias, sin datos nuevos desde hace ' + fuelStaleDays() + ' días (las cargas de esos días usan un precio estimado hasta que llegue el real): ' : 'Gasolina 95 Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
   const all = document.getElementById('chgAllBtn');
   all.style.display = (car && views.length > 4) ? '' : 'none';
   all.textContent = chgShowAll ? 'Ver menos' : 'Ver todas';
@@ -3571,7 +3646,7 @@ function editCharge(id){
   document.getElementById('c_time').value = c.time || '';
   document.getElementById('c_kwh').value = c.kwh ?? '';
   document.getElementById('c_cost').value = c.cost ?? '';
-  document.getElementById('c_cost').dataset.autocalculated = 'false';
+  document.getElementById('c_cost').dataset.autocalculated = String(chargeCostIsAuto(c));
   document.getElementById('c_km').value = c.km ?? '';
   document.getElementById('c_soc0').value = c.socStart ?? '';
   document.getElementById('c_soc1').value = c.socEnd ?? '';
@@ -3823,7 +3898,7 @@ function renderDocs(){
     const sub = d.sub && d.sub !== title ? d.sub : '';
     const meta = [sub, d.date ? fmtDate(d.date) : '', d.km ? fmtNum(d.km) + ' km' : '', d.location || '', left !== null && left > DOC_WARN_DAYS ? 'Caduca ' + fmtDate(d.expires) : '', d.noCount && d.price != null ? 'No cuenta en cálculos' : ''].filter(Boolean).join(' · ');
     const nf = (d.files || []).length;
-    return '<div class="doc-row doc-row3" data-id="' + d.id + '"><div class="dr-main"><div class="dr-title">' + escapeHtml(title) + '</div>' +
+    return '<div class="doc-row doc-row3" data-id="' + escapeAttr(d.id) + '"><div class="dr-main"><div class="dr-title">' + escapeHtml(title) + '</div>' +
       (meta ? '<div class="dr-sub">' + escapeHtml(meta) + '</div>' : '') +
       (d.note ? '<div class="dr-note clamp" title="' + escapeAttr(d.note) + '">' + escapeHtml(d.note) + '</div>' : '') + exp + '</div>' +
       '<div class="dr-type"><span class="dr-chip">' + escapeHtml(docCat(d)) + '</span></div>' +
@@ -3903,13 +3978,14 @@ async function submitDoc(e){
     btn.disabled = false; btn.textContent = label;
   }
   data.files = [...keep, ...uploaded];
-  const wasEditing = editingDocId != null;
+  const wasEditing = editingDocId != null, snap = JSON.stringify(state);
   if(wasEditing){ const d = state.docs.find(x=>x.id === editingDocId); if(d) Object.assign(d, data); }
   let savedId = editingDocId;
   if(!wasEditing){ savedId = uid(); state.docs.push({ id: savedId, ...data }); }
-  if(drop.length && driveHasToken()) drop.forEach(a=>driveDeleteFile(a.id));
   if(docLink) linkDocToEntry(docLink, savedId, data);
-  saveState(); closeDocForm(); renderDocs(); renderRevisions(); renderAlerts(); renderDashboard();
+  if(!saveOrUndo(snap)){ uploaded.forEach(u=>driveDeleteFile(u.id)); return; }
+  if(drop.length && driveHasToken()) drop.forEach(a=>driveDeleteFile(a.id));   // solo cuando ya consta guardado
+  closeDocForm(); renderDocs(); renderRevisions(); renderAlerts(); renderDashboard();
   toast(wasEditing ? 'Documento actualizado' : 'Documento guardado', 'success');
 }
 async function fetchDocFile(f){ await driveEnsureToken(); return await driveFetchBlob(f.id); }
@@ -4031,7 +4107,7 @@ function revRowHtml(o){
         </div>
       </div>
       <div class="rev-when">${o.when}</div>
-      <div class="rev-act"><button type="button" class="rev-more" aria-label="Opciones" data-ctx="${o.ctx}" data-kind="${o.kind}" data-key="${o.key}" data-entry="${o.entryId || ''}" onclick="openRevMenu(this)">${ICONS.dots}</button></div>
+      <div class="rev-act"><button type="button" class="rev-more" aria-label="Opciones" data-ctx="${o.ctx}" data-kind="${o.kind}" data-key="${escapeAttr(o.key)}" data-entry="${escapeAttr(o.entryId || '')}" onclick="openRevMenu(this)">${ICONS.dots}</button></div>
     </div>`;
 }
 function bydRevisionHtml(rev, st){
@@ -4091,7 +4167,8 @@ function rebuildDone(){
 const latestEntry = (kind, key) => (state.revisionLog || []).filter(e=>e.kind === kind && e.key === key).sort(logCmp).pop() || null;
 const revItem = (kind, key) => kind === 'byd' ? (REVISIONS_SCHEDULE[state.lang] || REVISIONS_SCHEDULE.es).find(r=>r.km === key) : RECOMMENDED.find(r=>r.id === key);
 const entryDoc = e => e && e.docId ? state.docs.find(x=>x.id === e.docId) : null;
-function revChanged(){ rebuildDone(); saveState(); renderRevisions(); renderDocs(); renderAlerts(); renderDashboard(); }
+function revChanged(){ rebuildDone(); saveState(); revRender(); }
+function revRender(){ renderRevisions(); renderDocs(); renderAlerts(); renderDashboard(); }
 // Abre «Documentos → Añadir» con los datos de la revisión ya puestos; al guardar, el documento queda enlazado con ella.
 function openRevDocForm(kind, key, entry){
   const item = revItem(kind, key); if(!item) return;
@@ -4109,7 +4186,10 @@ function linkDocToEntry(link, docId, data){
 // «Marcar como hecho»: queda hecha con la fecha de hoy y los km actuales, y se abre «Documentos → Añadir» por si quieres guardar la factura (puedes cancelar).
 function markDone(kind, key){
   const e = { id: uid(), kind, key, date: isoToday(), km: getCurrentKm(), docId: null };
-  state.revisionLog.push(e); revChanged();
+  const snap = JSON.stringify(state);
+  state.revisionLog.push(e); rebuildDone();
+  if(!saveOrUndo(snap)) return;
+  revRender();
   toast('Marcada como hecha', 'success');
   openRevDocForm(kind, key, e);
 }
@@ -4147,7 +4227,7 @@ async function submitDone(e){
     }
     btn.disabled = false; btn.textContent = label;
   }
-  const old = entryDoc(entry);
+  const old = entryDoc(entry), snap = JSON.stringify(state);
   if(old){
     old.files = [...(old.files || []), ...uploaded]; old.price = costRaw === '' ? null : Number(costRaw); old.date = date; old.km = km || null;
   } else if(uploaded.length || costRaw !== ''){
@@ -4155,7 +4235,9 @@ async function submitDone(e){
     state.docs.push({ id: entry.docId, category:'Taller', sub: t.sub, name: t.name, date, price: costRaw === '' ? null : Number(costRaw), noCount:false, km: km || null, location:'', note:'Desde el calendario de mantenimiento', expires:'', files: uploaded });
   }
   entry.date = date; entry.km = km;
-  closeDone(); revChanged();
+  rebuildDone();
+  if(!saveOrUndo(snap)){ uploaded.forEach(u=>driveDeleteFile(u.id)); return; }
+  closeDone(); revRender();
   toast('Cambios guardados', 'success');
 }
 // Apartado «Hechos»: todo lo marcado como hecho, con su documento; se puede editar o deshacer (vuelve a pendiente).
@@ -4167,8 +4249,8 @@ function renderRevHistory(){
     '<p class="rev-hist-note">Lo que ya has hecho. En ⋯ puedes editarlo, ver o añadir su documento, o deshacerlo para que vuelva a pendiente.</p>' +
     log.map(e=>{
       const item = revItem(e.kind, e.key), doc = entryDoc(e), nFiles = doc ? (doc.files || []).length : 0;
-      return revRowHtml({ tone:'k-' + e.kind, cls:'hist', ctx:'hist', kind:e.kind, key:e.key, entryId:e.id, icon:ICONS.check, iconStyle:'color:var(--success);background:var(--success-soft)',
-        kindLabel: e.kind === 'byd' ? 'Calendario BYD' : 'Recomendada', name: item ? item.name : e.key, desc:'',
+      return revRowHtml({ tone: e.kind === 'byd' ? 'k-byd' : 'k-rec', cls:'hist', ctx:'hist', kind:(e.kind === 'byd' ? 'byd' : 'rec'), key:e.key, entryId:e.id, icon:ICONS.check, iconStyle:'color:var(--success);background:var(--success-soft)',
+        kindLabel: e.kind === 'byd' ? 'Calendario BYD' : 'Recomendada', name: item ? item.name : escapeHtml(e.key), desc:'',
         tags: nFiles ? `<span class="tag-pill">${nFiles === 1 ? '1 documento' : nFiles + ' documentos'}</span>` : '',
         when: (e.date ? fmtDate(e.date) : 'Sin fecha') + '<span class="rev-sub">' + [e.km ? fmtNum(e.km) + ' km' : '', doc && doc.price != null ? fmtEUR(doc.price) : ''].filter(Boolean).join(' · ') + '</span>' });
     }).join('');
@@ -4226,7 +4308,7 @@ function renderNotes(){
   const allTags = new Set();
   state.notes.forEach(n=>(n.tags||[]).forEach(t=>t && allTags.add(t)));
   const tagsBar = document.getElementById('tagsBar');
-  tagsBar.innerHTML = allTags.size ? Array.from(allTags).map(t=>`<button class="tag-toggle ${activeNoteTags.has(t)?'active':''}" onclick="toggleNoteTag('${t.replace(/'/g,"\\'")}')">#${t}</button>`).join('')
+  tagsBar.innerHTML = allTags.size ? Array.from(allTags).map(t=>`<button class="tag-toggle ${activeNoteTags.has(t)?'active':''}" data-tag="${escapeAttr(t)}" onclick="toggleNoteTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join('')
     : `<span style="font-size:12px;color:var(--text-faint)">Sin etiquetas todavía</span>`;
 
   const search = (document.getElementById('noteSearch').value||'').toLowerCase();
@@ -4238,12 +4320,12 @@ function renderNotes(){
 
   document.getElementById('noteSummary').innerHTML = '<b>' + filtered.length + '</b> ' + (filtered.length === 1 ? 'nota' : 'notas');
   document.getElementById('notesList').innerHTML = (filtered.length ? '<div class="doc-cols"><span>Nota</span><span>Etiquetas</span><span></span></div>' : '') + filtered.map(n=>`
-    <div class="doc-row doc-row3" data-nid="${n.id}"><div class="dr-main">
+    <div class="doc-row doc-row3" data-nid="${escapeAttr(n.id)}"><div class="dr-main">
       <div class="dr-title">${escapeHtml(n.title)}</div>
       <div class="dr-sub">${escapeHtml(fmtDate(n.date))}</div>
       <div class="dr-note clamp">${escapeHtml(n.content)}</div>
     </div><div class="dr-type">${(n.tags||[]).filter(Boolean).map(t=>'<span class="dr-chip">#'+escapeHtml(t)+'</span>').join('')}</div>
-    <div class="dr-side3"><button class="rev-more" data-nmenu="${n.id}" aria-label="Opciones">${ICONS.dots}</button></div></div>`).join('');
+    <div class="dr-side3"><button class="rev-more" data-nmenu="${escapeAttr(n.id)}" aria-label="Opciones">${ICONS.dots}</button></div></div>`).join('');
   document.getElementById('notesEmpty').style.display = filtered.length ? 'none' : 'block';
 }
 function toggleNoteTag(t){ activeNoteTags.has(t) ? activeNoteTags.delete(t) : activeNoteTags.add(t); renderNotes(); }
@@ -4274,8 +4356,8 @@ function cancelNoteEdit(){
   document.getElementById('noteSubmitBtn').textContent = 'Guardar nota';
   document.getElementById('noteFormOverlay').classList.remove('open');
 }
-function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function escapeHtml(s){ return escapeAttr(s); }
+function escapeAttr(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 /* ---------------- quick links ---------------- */
 const ICON_CHOICES = [['link','Enlace'],['globe','Web'],['home','Casa'],['car','Coche'],['bolt','Carga'],['battery','Batería'],['wrench','Taller'],['book','Manual'],['file','Documento'],['shield','Seguro'],['card','Pago'],['euro','Gasto'],['cart','Tienda'],['parking','Parking'],['pin','Lugar'],['phone','Teléfono'],['mail','Correo'],['calendar','Calendario'],['clock','Horario'],['star','Favorito'],['music','Música'],['film','Películas'],['play','Reproducir'],['tv','TV'],['video','Vídeo'],['headphones','Auriculares'],['radio','Radio'],['mic','Podcast'],['volume','Sonido'],['camera','Cámara'],['image','Fotos'],['gamepad','Juegos'],['map','Mapa'],['compass','Navegación'],['cloud','Nube'],['coffee','Café'],['heart','Salud'],['wifi','Wi-Fi'],['user','Perfil'],['search','Buscar'],['joystick','Mando'],['dice','Juegos de mesa'],['trophy','Logros'],['target','Objetivo'],['monitor','Pantalla'],['headset','Cascos con micro'],['disc','Disco'],['cast','Enviar a TV'],['playlist','Lista'],['speaker','Altavoz'],['pause','Pausa'],['carfront','Coche de frente'],['fuel','Gasolinera'],['plug','Enchufe'],['charger','Cargador'],['key','Llave'],['gauge','Velocímetro'],['wheel','Volante'],['route','Ruta'],['cone','Obras'],['truck','Furgoneta'],['drop','Aceite'],['batcharge','Batería cargando'],['ghost','Fantasma'],['invader','Marciano'],['pacman','Comecocos'],['dpad','Cruceta'],['coin','Moneda'],['sword','Espada'],['skull','Calavera'],['crown','Corona'],['bomb','Bomba'],['rocket','Cohete'],['puzzle','Puzzle'],['flag','Meta'],['gem','Gema']];
@@ -4300,10 +4382,12 @@ ICON_CHOICES.push(['tv-la1','La 1'],['tv-la2','La 2'],['tv-24h','24 horas'],['tv
 })();
 const LINK_COLORS = ['var(--cyan)','var(--green)','var(--orange)','var(--purple)','var(--pink)','var(--blue)'];
 let linksCat = '', linksQuery = '', qlFromPage = false;
+const safeColor = c => /^(#[0-9a-f]{3,8}|var\(--[\w-]+\))$/i.test(c || '') ? c : '';
+const safeUrl = u => /^(https?:|tel:|mailto:|#)/i.test(u || '') ? u : '#';
 function linkCat(l){ return l.cat || 'General'; }
 function linkAuto(cat){ let h = 0; for(const ch of cat) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return LINK_COLORS[h % LINK_COLORS.length]; }
-function catColor(cat){ return (state.linkCatColors || {})[cat] || linkAuto(cat); }
-function linkColor(l){ return l.color || catColor(linkCat(l)); }
+function catColor(cat){ return safeColor((state.linkCatColors || {})[cat]) || linkAuto(cat); }
+function linkColor(l){ return safeColor(l.color) || catColor(linkCat(l)); }
 function linkHasColor(l){ return !!(l.color || (state.linkCatColors || {})[linkCat(l)]); }
 const SWATCHES = ['#0ac2dd','#3ecf8e','#a3e635','#dba043','#ff8a4c','#e2565f','#f472b6','#c96a8a','#8b7fd6','#4b8fd6','#2fe6d0','#94a3b8'];
 /* Selector de color: «A» = automático, 12 colores y uno a medida. Devuelve mark(color) para fijar la selección. */
@@ -4345,10 +4429,10 @@ function imgIconHtml(d, mono){
   return mono ? '<span class="logomask wide" style="-webkit-mask-image:url(' + escapeAttr(d) + ');mask-image:url(' + escapeAttr(d) + ')"></span>'
               : '<span class="logoimg wide"><img alt="" src="' + escapeAttr(d) + '"></span>';
 }
-function linkIconHtml(l){ return l.iconImg ? imgIconHtml(l.iconImg, l.iconMono) : (ICONS[l.icon] || ICONS.link); }
+function linkIconHtml(l){ return /^data:image\/[\w.+-]+;base64,[\w+/=]+$/.test(l.iconImg || '') ? imgIconHtml(l.iconImg, l.iconMono) : (ICONS[l.icon] || ICONS.link); }
 function linkIconWide(l){ return !!l.iconImg || /class="[^"]*\bwide\b/.test(ICONS[l.icon] || ''); }
 function linkHost(url){ return /^#/.test(url || '') ? 'Sección de la web' : (url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''); }
-function linkAttrs(l){ return 'href="' + escapeAttr(l.url) + '"' + (/^#/.test(l.url) ? '' : ' target="_blank" rel="noopener noreferrer"'); }
+function linkAttrs(l){ return 'href="' + escapeAttr(safeUrl(l.url)) + '"' + (/^#/.test(l.url) ? '' : ' target="_blank" rel="noopener noreferrer"'); }
 function renderQuickLinks(){
   renderLinksPage();
   const grid = document.getElementById('quickLinksGrid');
@@ -4668,7 +4752,8 @@ async function scanBydImage(file){
     if(o.km != null && o.aec != null){   // lectura completa: se guarda directamente
       const last = readingList().pop();
       if(last && last.km === o.km && last.aec === o.aec){
-        const nd = saveDailyFromForm(); saveState(); closeReadingForm(); renderReadings();
+        const snap = JSON.stringify(state), nd = saveDailyFromForm(); if(!saveOrUndo(snap)){ st.textContent = 'No se ha podido guardar.'; btn.disabled = false; return; }
+        closeReadingForm(); renderReadings();
         toast('Esa lectura ya estaba guardada' + (nd ? ' · consumo diario actualizado' : ''), 'info');
       } else { st.textContent = 'Guardando lectura…'; document.getElementById('readingForm').requestSubmit(); }
     } else st.textContent = n ? 'Datos leídos (' + n + ') pero faltan km o AEC. Complétalos y guarda.' : 'No he podido leer datos en esa imagen. Prueba con la captura completa de «Mi informe de consumo de energía».';
@@ -4756,7 +4841,7 @@ function renderReadings(){
     let ia = list.findIndex(r=>r.id === rdFromId), ib = list.findIndex(r=>r.id === rdToId);
     if(ia < 0 || ib < 0 || ia >= ib){ ia = list.length - 2; ib = list.length - 1; rdFromId = rdToId = null; }
     const a = list[ia], b = list[ib], iv = readingInterval(a, b);
-    const opt = (r, sel) => '<option value="' + r.id + '"' + (sel ? ' selected' : '') + '>' + fmtDate(r.date) + ' · ' + escapeHtml(r.time) + ' · ' + fmtNum(r.km) + ' km</option>';
+    const opt = (r, sel) => '<option value="' + Number(r.id) + '"' + (sel ? ' selected' : '') + '>' + fmtDate(r.date) + ' · ' + escapeHtml(r.time) + ' · ' + fmtNum(r.km) + ' km</option>';
     const sels = '<div class="rd-range"><label>Desde <select id="rdFrom" onchange="setReadingRange()">' + list.map((r,i)=>opt(r, i === ia)).join('') + '</select></label>' +
       '<label>Hasta <select id="rdTo" onchange="setReadingRange()">' + list.map((r,i)=>opt(r, i === ib)).join('') + '</select></label>' +
       (rdFromId != null ? '<button type="button" class="btn btn-ghost" onclick="setReadingRange(true)">Últimas dos</button>' : '') + '</div>';
@@ -4770,7 +4855,7 @@ function renderReadings(){
   document.getElementById('rdSummary').textContent = 'Historial de lecturas (' + list.length + ')';
   document.getElementById('rdHist').innerHTML = '<div class="rd-rows">' + list.slice(-8).reverse().map(r=>
     '<div class="rd-row"><span>' + fmtDate(r.date) + ' · ' + escapeHtml(r.time) + '</span><span>' + fmtNum(r.km) + ' km</span><span>' + nf(r.aec, 1) + ' kWh/100 km' + (r.recent > 0 ? ' <small>(reciente ' + nf(r.recent, 1) + ')</small>' : '') + '</span>' +
-    '<button type="button" class="icon-action danger" onclick="deleteReading(' + r.id + ')" aria-label="Eliminar lectura">' + ICONS.trash + '</button></div>').join('') + '</div>';
+    '<button type="button" class="icon-action danger" onclick="deleteReading(' + Number(r.id) + ')" aria-label="Eliminar lectura">' + ICONS.trash + '</button></div>').join('') + '</div>';
 }
 
 /* ---------------- ajustes: fichas editables con un toque ---------------- */
@@ -4778,7 +4863,8 @@ const PEN_ICON = '<svg class="set-pen" viewBox="0 0 24 24" fill="none" stroke-wi
 const SETTING_GROUPS = [
   { title: 'Tu coche', items: [
     { key:'version', label:'Versión', type:'select', options:{ design:'Design (RWD)', excellence:'Excellence (AWD)' }, hint: v=>({ design:'313 CV · 510 km WLTP', excellence:'449 CV · 470 km WLTP' }[v] || '') },
-    { key:'purchaseDate', label:'Fecha de compra', type:'date', fmt: v=>v ? fmtDate(v) : '—', hint: v=>v ? (monthsBetween(v) < 1 ? 'Menos de un mes' : 'Antigüedad: ' + monthsBetween(v) + (monthsBetween(v) === 1 ? ' mes' : ' meses')) : 'Calcula la antigüedad y las revisiones por tiempo' } ] },
+    { key:'purchaseDate', label:'Fecha de compra', type:'date', fmt: v=>v ? fmtDate(v) : '—', hint: v=>v ? (monthsBetween(v) < 1 ? 'Menos de un mes' : 'Antigüedad: ' + monthsBetween(v) + (monthsBetween(v) === 1 ? ' mes' : ' meses')) : 'Calcula la antigüedad y las revisiones por tiempo' },
+    { key:'currentKm', label:'Cuentakilómetros', unit:'km', dec:0, min:0, max:2000000, hint: ()=>'Sube solo con tus lecturas, cargas y visitas al taller' } ] },
   { title: 'Energía', items: [
     { key:'electricRate', label:'Tarifa eléctrica', unit:'€/kWh', dec:3, min:0.001, max:5, hint: ()=>'Para cargas sin importe anotado' },
     { key:'avgConsumption', label:'Consumo de respaldo', unit:'kWh/100 km', dec:1, min:5, max:60, hint: ()=>'Solo si aún no hay lecturas del coche' } ] },
@@ -4788,13 +4874,13 @@ const SETTING_GROUPS = [
 ];
 const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, avgConsumption:17, refConsumption:6.5, fuelPrice:1.35 };
 const settingDef = key => SETTING_GROUPS.flatMap(g=>g.items).find(i=>i.key === key);
-const settingValue = key => state.config[key] != null && state.config[key] !== '' ? state.config[key] : SETTING_DEFAULTS[key];
+const settingValue = key => key === 'currentKm' ? getCurrentKm() : state.config[key] != null && state.config[key] !== '' ? state.config[key] : SETTING_DEFAULTS[key];
 const trimNum = (v, dec) => Number(v).toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace('.', ',');
 function settingDisplay(it){
   const v = settingValue(it.key);
   if(it.type === 'select') return escapeHtml(it.options[v] || '—');
   if(it.type === 'date') return it.fmt(v);
-  return trimNum(v, it.dec) + '<small>' + it.unit + '</small>';
+  return (it.dec === 0 ? fmtNum(v) : trimNum(v, it.dec)) + '<small>' + it.unit + '</small>';
 }
 function renderSettings(){
   const box = document.getElementById('setGroups'); if(!box) return;
@@ -4824,12 +4910,18 @@ function commitSetting(key, raw){
   if(it.type === 'select') v = raw;
   else if(it.type === 'date'){ v = raw; if(v && v > isoToday()){ toast('La fecha de compra no puede ser futura', 'warning'); return; } }
   else {
-    v = Number(String(raw).trim().replace(',', '.'));
+    v = it.dec === 0 ? Number(String(raw).replace(/[.\s]/g, '').replace(/,.*$/, '') || NaN) : Number(String(raw).trim().replace(',', '.'));
     if(!(v >= it.min && v <= it.max)){ toast(it.label + ': introduce un valor entre ' + trimNum(it.min, it.dec) + ' y ' + trimNum(it.max, it.dec) + ' ' + it.unit, 'warning'); return; }
   }
   if(v === settingValue(key)){ renderSettings(); return; }
+  if(key === 'currentKm'){   // no puede quedar por debajo de lo ya registrado: ese registro volvería a subirlo
+    const top = [...readingList().map(x=>['una lectura', x]), ...state.charges.map(x=>['una carga', x]), ...maintList().map(x=>['una visita al taller', x])].reduce((m,e)=>(Number(e[1].km) || 0) > (m ? Number(m[1].km) : 0) ? e : m, null);
+    if(top && v < Number(top[1].km)){ toast('Hay ' + top[0] + ' del ' + fmtDate(top[1].date) + ' con ' + fmtNum(top[1].km) + ' km. Corrígela primero.', 'warning'); return; }
+  }
+  const snap = JSON.stringify(state);
   state.config[key] = v;
-  saveState(); renderSettings(); renderDashboard(); renderAlerts();
+  if(!saveOrUndo(snap)) return;
+  renderSettings(); renderDashboard(); renderAlerts();
   toast('Guardado · las cargas ya registradas no cambian', 'success');
 }
 
@@ -4842,14 +4934,14 @@ function saveReading(e){
   if(recent != null && !(recent >= 5 && recent <= 60)){ toast('El consumo reciente debe estar entre 5 y 60 kWh/100 km', 'warning'); return; }
   const last = readingList().pop();
   if(last && km < last.km){ toast('Los km no pueden ser menores que los de la última lectura (' + fmtNum(last.km) + ' km)', 'warning'); return; }
-  const now = new Date();
+  const now = new Date(), snap = JSON.stringify(state);
   state.carReadings = state.carReadings || [];
   state.carReadings.push({ id: now.getTime(), ts: now.getTime(), date: isoToday(), time: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), km, aec, recent });
   // la última lectura es el consumo del coche que usa el resto de la app y también actualiza el odómetro
   state.config.carAec = aec;
   state.config.currentKm = Math.max(Number(state.config.currentKm) || 0, km);
   const nd = saveDailyFromForm();
-  saveState();
+  if(!saveOrUndo(snap)) return;
   closeReadingForm();
   renderReadings(); renderDashboard(); renderAlerts();
   toast('Lectura guardada' + (nd ? ' · ' + nd + ' días de consumo' : ''), 'success');
@@ -4892,17 +4984,21 @@ function importCarCsv(text){
   const prev = readingList().filter(r=>r.ts < ts).pop(), next = readingList().find(r=>r.ts > ts);
   if(prev && km < prev.km){ toast('Los km del CSV (' + fmtNum(km) + ') son menores que los de la lectura anterior (' + fmtNum(prev.km) + ')', 'warning'); return; }
   if(next && km > next.km){ toast('Los km del CSV (' + fmtNum(km) + ') son mayores que los de una lectura posterior', 'warning'); return; }
+  const snap = JSON.stringify(state);
   state.carReadings.push({ id: ts, ts, date, time, km, aec, recent, soc, tires: okTires, src: 'csv' });
   if(!next){ state.config.carAec = aec; state.config.currentKm = Math.max(Number(state.config.currentKm) || 0, km); }
-  saveState();
+  if(!saveOrUndo(snap)) return;
   renderReadings(); renderDashboard(); renderAlerts();
   toast('Importado: ' + fmtNum(km) + ' km · ' + nf(aec, 1) + ' kWh/100 km' + (soc != null ? ' · SOC ' + nf(soc, 0) + ' %' : ''), 'success');
 }
 function deleteReading(id){
+  const gone = (state.carReadings || []).find(r=>r.id === id);
   state.carReadings = (state.carReadings || []).filter(r=>r.id !== id);
   const last = readingList().pop();
-  if(last) state.config.carAec = last.aec;   // vuelve a valer la lectura anterior
-  saveState(); renderReadings(); renderDashboard();
+  // vuelve a valer la lectura anterior, también en el cuentakilómetros si lo había fijado la lectura borrada
+  if(last) state.config.carAec = last.aec; else if(gone && Number(state.config.carAec) === Number(gone.aec)) state.config.carAec = null;
+  if(gone && Number(state.config.currentKm) === Number(gone.km)) state.config.currentKm = Math.max(0, ...readingList().map(r=>Number(r.km) || 0));
+  saveState(); renderReadings(); renderSettings(); renderDashboard(); renderAlerts();
   toast('Lectura eliminada', 'info');
 }
 
@@ -5249,15 +5345,18 @@ function renderStats(){
 }
 
 /* ---------------- export / import ---------------- */
-function exportData(){
+function downloadState(name){
   const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `ev-manager-evo-backup-${isoToday()}.json`;
+  a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  localStorage.setItem('lastBackupDate', new Date().toISOString());
+  setTimeout(()=>URL.revokeObjectURL(url), 30000);
+  try{ localStorage.setItem('lastBackupDate', new Date().toISOString()); }catch(e){}
   renderBackupInfo();
+}
+function exportData(){
+  downloadState(`ev-manager-evo-backup-${isoToday()}.json`);
   toast('Datos exportados correctamente', 'success');
 }
 let pendingImport = null;
@@ -5266,6 +5365,7 @@ function handleImportFile(file){
   reader.onload = e=>{
     try{
       const data = JSON.parse(e.target.result);
+      if(!isValidBackup(data)){ toast('Ese archivo no es una copia válida de EV Manager Evo o está dañado. No se ha cambiado nada.', 'danger'); return; }
       pendingImport = data;
       document.getElementById('importOverlay').classList.add('open');
     }catch(err){ toast('Archivo JSON no válido', 'danger'); }
@@ -5274,11 +5374,17 @@ function handleImportFile(file){
 }
 function confirmImport(){
   if(pendingImport){
-    state = deepMerge(state, pendingImport); normalizeState();
-    saveState();
+    const snap = JSON.stringify(state);
+    let ok = false;
+    try{
+      if(stateHasData()) downloadState(`ev-manager-evo-antes-de-importar-${isoToday()}.json`);   // copia de lo que se va a sustituir
+      state = deepMerge(state, pendingImport); normalizeState();
+      ok = saveOrUndo(snap);
+    }catch(e){ console.warn('Importación fallida', e); state = JSON.parse(snap); toast('No se pudo importar el archivo. No se ha cambiado nada.', 'danger'); }
     applyStateToForms();
     navigate(document.querySelector('.nav-item.active')?.dataset.page || 'dashboard');
-    toast('Datos importados correctamente', 'success');
+    renderAlerts();
+    if(ok) toast('Datos importados correctamente', 'success');
   }
   pendingImport = null;
   document.getElementById('importOverlay').classList.remove('open');
@@ -5384,10 +5490,10 @@ function setupEventListeners(){
     let placeholder = '';
 
     if(locationType === 'Casa'){
-      pricePerKwh = 0.114;
-      placeholder = '0.114 €/kWh (tarifa Casa)';
+      pricePerKwh = homeRateOf(editingChargeId != null ? state.charges.find(x=>x.id === editingChargeId) : null);
+      placeholder = nf(pricePerKwh, 3) + ' €/kWh (tarifa Casa)';
       const s0 = document.getElementById('c_soc0').value, s1 = document.getElementById('c_soc1').value;
-      const est = kwh > 0 ? null : (s0 !== '' && s1 !== '' ? homeEstCost(Number(s0), Number(s1)) : null);
+      const est = kwh > 0 ? null : (s0 !== '' && s1 !== '' ? homeEstCost(Number(s0), Number(s1), pricePerKwh) : null);
       costInput.value = kwh > 0 ? (kwh * pricePerKwh).toFixed(2) : (est != null ? est.toFixed(2) : '');
       if(kwh <= 0) placeholder = est != null ? '≈ estimado con el % de batería' : 'Indica kWh o % de batería';
     } else if(locationType === 'Trabajo'){
@@ -5440,7 +5546,7 @@ function setupEventListeners(){
     const socEnd = socRaw1==='' ? null : Math.min(100, Math.max(0, Number(socRaw1)));
     if(socStart!=null && socEnd!=null && socEnd < socStart){ toast('La batería al terminar no puede ser menor que al empezar', 'warning'); return; }
     const data = { date:document.getElementById('c_date').value, time:document.getElementById('c_time').value, kwh, cost, km, location, socStart, socEnd };
-    const wasEditing = editingChargeId!=null;
+    const wasEditing = editingChargeId!=null, snap = JSON.stringify(state);
     if(wasEditing){
       const idx = state.charges.findIndex(c=>c.id===editingChargeId);
       if(idx>-1){
@@ -5454,7 +5560,8 @@ function setupEventListeners(){
       fuelStamp(nc);
       state.charges.push(nc);
     }
-    cancelChargeEdit(); saveState();
+    if(!saveOrUndo(snap)) return;   // el formulario sigue abierto con lo escrito
+    cancelChargeEdit();
     renderCharges(); renderDashboard(); renderAlerts(); toast(wasEditing ? 'Carga actualizada' : 'Carga registrada', 'success');
   });
   document.getElementById('chargeCancelEdit').addEventListener('click', cancelChargeEdit);
@@ -5483,14 +5590,15 @@ function setupEventListeners(){
     const content = document.getElementById('n_content').value.trim();
     if(!title || !content){ toast('Completa título y contenido', 'warning'); return; }
     const tags = document.getElementById('n_tags').value.split(',').map(t=>t.trim()).filter(Boolean);
-    const wasEditing = editingNoteId!=null;
+    const wasEditing = editingNoteId!=null, snap = JSON.stringify(state);
     if(wasEditing){
       const idx = state.notes.findIndex(n=>n.id===editingNoteId);
       if(idx>-1) state.notes[idx] = { ...state.notes[idx], title, content, tags };
     } else {
       state.notes.push({ id:uid(), title, content, tags, date:new Date().toISOString() });
     }
-    cancelNoteEdit(); saveState(); renderNotes(); toast(wasEditing ? 'Nota actualizada' : 'Nota guardada', 'success');
+    if(!saveOrUndo(snap)) return;
+    cancelNoteEdit(); renderNotes(); toast(wasEditing ? 'Nota actualizada' : 'Nota guardada', 'success');
   });
   document.getElementById('noteCancelEdit').addEventListener('click', cancelNoteEdit);
   document.getElementById('noteAddBtn').addEventListener('click', ()=>{ cancelNoteEdit(); document.getElementById('noteFormOverlay').classList.add('open'); });
@@ -5510,14 +5618,15 @@ function setupEventListeners(){
     const color = document.getElementById('ql_color_modal').value;
     const iconImg = document.getElementById('ql_iconimg_modal').value, iconMono = !!document.getElementById('ql_iconmono_modal').value;
     state.quickLinks = state.quickLinks || [];
-    const wasEditing = editingQuickLinkId!=null;
+    const wasEditing = editingQuickLinkId!=null, snap = JSON.stringify(state);
     if(wasEditing){
       const idx = state.quickLinks.findIndex(l=>l.id===editingQuickLinkId);
       if(idx>-1) state.quickLinks[idx] = { ...state.quickLinks[idx], title, url, icon, cat, fav, color, iconImg, iconMono };
     } else {
       state.quickLinks.push({ id: 'custom-'+uid(), title, url, icon, cat, fav, color, iconImg, iconMono });
     }
-    cancelQuickLinkEdit(); saveState(); renderQuickLinks();
+    if(!saveOrUndo(snap)) return;
+    cancelQuickLinkEdit(); renderQuickLinks();
     if(qlFromPage) document.getElementById('addLinkOverlay').classList.remove('open'); else showQuickLinkList();
     toast(wasEditing ? 'Enlace actualizado' : 'Enlace añadido', 'success');
   });
@@ -5619,8 +5728,11 @@ async function driveUpload(){
 }
 function stateHasData(){ return state.charges.length || (state.docs||[]).length || state.notes.length; }
 function applyRemoteState(remote){
-  state = deepMerge(state, remote); normalizeState();
-  saveState({ keepStamp:true, noSync:true });
+  const snap = JSON.stringify(state);
+  try{
+    state = deepMerge(state, dropBadKeys(remote)); normalizeState();
+    if(!saveState({ keepStamp:true, noSync:true })) throw new Error('No hay espacio para guardar los datos de Drive');
+  }catch(e){ state = JSON.parse(snap); throw e; }   // sin guardar no se da por sincronizado
   applyStateToForms();
   renderDashboard(); renderAlerts();
   navigate(document.querySelector('.nav-item.active')?.dataset.page || 'dashboard');

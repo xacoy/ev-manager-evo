@@ -16,7 +16,7 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 ### ⚡ Gestión de Cargas
 - Registro de kWh y coste
 - **Precios automáticos:**
-  - Casa: 0,01140 €/kWh
+  - Casa: 0,114 €/kWh
   - Trabajo: GRATIS (0 €)
   - Otros: editable
 - Ubicación (Casa, Trabajo, Electrolinera personalizada)
@@ -106,7 +106,7 @@ python3 -m http.server 8888
    - Consumo medio (kWh/100km)
    - Tarifa eléctrica (€/kWh)
 
-3. Activa notificaciones del navegador (opcional)
+3. Activa los avisos desde la campana (opcional; salen al tener la aplicación abierta)
 
 ## 🎯 Precios Automáticos en Cargas
 

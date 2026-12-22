@@ -19,3 +19,8 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
 });
+// Al tocar un aviso se abre la aplicación (o se trae al frente si ya estaba abierta).
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./index.html')));
+});
