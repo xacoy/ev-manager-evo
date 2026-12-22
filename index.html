@@ -2376,12 +2376,12 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
 <div class="overlay" id="readingFormOverlay">
   <div class="modal" style="max-width:520px">
     <h3>Actualizar lecturas</h3>
-    <p class="set-help" style="margin-bottom:14px">Datos de la app de BYD → Consumo de energía (Kilometraje total, En 50 millas y AEC acumulativo).</p>
+    <p class="set-help" style="margin-bottom:14px">Datos de la app de BYD → Consumo de energía (Kilometraje total, últimos 50 km y consumo medio acumulado).</p>
     <div class="rd-scan"><button type="button" class="btn btn-ghost" id="rdScanBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Leer captura<small>Rellena los datos solos</small></span></button><button type="button" class="btn btn-ghost" id="readingCsvBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Importar CSV<small>Desde «Mis datos» de BYD</small></span></button><input type="file" id="rdScanFile" aria-label="Captura de la app de BYD" accept="image/*" style="display:none"><span class="set-help" id="rdScanSt"></span></div>
     <form id="readingForm" autocomplete="off">
       <div class="field"><label for="rd_km">Kilometraje total (km)</label><input id="rd_km" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 801"></div>
-      <div class="field"><label for="rd_recent">En 50 millas · Electricidad <span class="opt-hint">(opcional, kWh/100 km)</span></label><input id="rd_recent" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 11,4"></div>
-      <div class="field"><label for="rd_aec">AEC acumulativo (kWh/100 km)</label><input id="rd_aec" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 16,6"></div>
+      <div class="field"><label for="rd_recent">Últimos 50 km · Consumo medio <span class="opt-hint">(opcional, kWh/100 km)</span></label><input id="rd_recent" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 11,4"></div>
+      <div class="field"><label for="rd_aec">Consumo medio acumulado (kWh/100 km)</label><input id="rd_aec" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 16,6"></div>
       <div id="rdDailyBox" style="display:none"><label>Consumo por día <span class="opt-hint">(últimos 7 días de la captura, kWh/100 km)</span></label>
         <div class="rd-daily-top field" style="margin:6px 0"><span>«Hoy» es el</span><input type="date" id="rd_today" aria-label="Consumo de hoy" onchange="rdDailyRows()"></div>
         <div class="rd-daily" id="rdDaily"></div></div>
@@ -2600,7 +2600,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221202';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221209';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -4821,7 +4821,9 @@ function setReadingRange(reset){
   }
   renderReadings();
 }
-function parseBydShot(words){
+// W: ancho de la captura en píxeles; las distancias se miden respecto a él porque cada móvil tiene el suyo.
+function parseBydShot(words, W){
+  const u = (W || 1008) / 1008;
   const low = w => String(w.t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const find = (re, after) => words.find(w=>re.test(low(w)) && (after == null || w.y > after));
   const dec = t => { const m = [...String(t).matchAll(/(\d{1,2})\s*[.,:;]\s*(\d)/g)].pop(); return m ? Number(m[1] + '.' + m[2]) : null; };
@@ -4831,17 +4833,17 @@ function parseBydShot(words){
   const rec = find(/^recientemente/), pot = find(/^potencia/);
   if(rec && pot){
     const med = words.find(w=>/^medio/.test(low(w)) && w.y > rec.y);
-    const y0 = (med ? med.y : rec.y) + 30, band = words.filter(w=>w.y > y0 && w.y < pot.y - 30 && !/kw|100km/.test(low(w))).sort((a,b)=>a.x - b.x);
+    const y0 = (med ? med.y : rec.y) + 30 * u, band = words.filter(w=>w.y > y0 && w.y < pot.y - 30 * u && !/kw|100km/.test(low(w))).sort((a,b)=>a.x - b.x);
     const v = dec(band.map(w=>w.t).join('')); if(ok(v)) out.recent = v;
   }
   // 7 días
-  const hoy = find(/^hoy$/), head = find(/^ultimos/);
+  const hoy = find(/^hoy$/), heads = words.filter(w=>/^.?ltimos$|^dias$/.test(low(w)) && hoy && w.y < hoy.y), head = heads[heads.length - 1];
   if(hoy){
-    const axis = words.filter(w=>Math.abs(w.y - hoy.y) < 30 && /^(hoy|\d{2}\D?\d{2})$/.test(low(w))).sort((a,b)=>a.x - b.x);
+    const axis = words.filter(w=>Math.abs(w.y - hoy.y) < 30 * u && /^(hoy|\d{2}\D?\d{2})$/.test(low(w))).sort((a,b)=>a.x - b.x);
     if(axis.length >= 2){
-      const diffs = axis.slice(1).map((w,i)=>w.x - axis[i].x).sort((a,b)=>a - b), step = diffs[0];
+      const std = 115 * u, diffs = axis.slice(1).map((w,i)=>w.x - axis[i].x).sort((a,b)=>a - b), step = Math.abs(diffs[0] - std) < std * .25 ? diffs[0] : std;   // si se lee mal alguna fecha, la separación normal
       const colX = i => hoy.x - (6 - i) * step, seen = [];
-      words.filter(w=>w.y < hoy.y - 25 && w.y > (head ? head.y + 30 : 0)).forEach(w=>{
+      words.filter(w=>w.y < hoy.y - 25 * u && w.y > Math.max(head ? head.y + 30 * u : 0, hoy.y - 680 * u)).forEach(w=>{
         const v = dec(w.t); if(!ok(v)) return;
         let best = -1, bd = 1e9; for(let i = 0; i < 7; i++){ const d = Math.abs(w.x - colX(i)); if(d < bd){ bd = d; best = i; } }
         if(bd < step * 0.6 && (out.daily[best] == null || bd < seen[best])){ out.daily[best] = v; seen[best] = bd; }
@@ -4851,10 +4853,10 @@ function parseBydShot(words){
   // acumulado
   const accH = hoy ? words.find(w=>/^acumulado/.test(low(w)) && w.y > hoy.y) : null;
   if(accH){
-    words.filter(w=>w.y > accH.y + 40).forEach(w=>{
+    words.filter(w=>w.y > accH.y + 40 * u).forEach(w=>{
       const t = String(w.t).trim();
       if(/^\d{1,3}[.,]\d{3}\D*$/.test(t) || /^\d{3,6}\D*$/.test(t)){ if(out.km == null) out.km = Number(t.replace(/\D/g, '')); }
-      else if(/^\d{1,2}[.,:]\d\D*$/.test(t)){ const v = dec(t); if(ok(v) && out.aec == null) out.aec = v; }
+      else if(/^\d{1,2}[.,:]\d(?!\d)/.test(t)){ const v = dec(t.slice(0, 4)); if(ok(v) && out.aec == null) out.aec = v; }
     });
   }
   const dm = words.map(w=>String(w.t).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/)).find(Boolean);
@@ -4873,30 +4875,79 @@ function loadTesseract(){
     sc.onload = res; sc.onerror = ()=>{ _tessP = null; rej(new Error('No se pudo cargar el lector de texto')); }; document.head.appendChild(sc);
   }));
 }
+// Relee una zona ampliada dejando solo el texto de cierto tono: de «lo» (negro) a «hi» (blanco). Devuelve las palabras en píxeles de la captura.
+async function ocrZone(worker, bmp, y0, y1, lo, hi, k){
+  y0 = Math.max(0, Math.round(y0)); y1 = Math.min(bmp.height, Math.round(y1)); if(y1 - y0 < 20) return [];
+  return ocrWords(await worker.recognize(toneZone(bmp, y0, y1, lo, hi, k))).map(w=>({ t: w.t, x: w.x / k, y: w.y / k + y0 }));
+}
+function toneZone(bmp, y0, y1, lo, hi, k){
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round((y1 - y0) * k);
+  const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp, 0, y0, bmp.width, y1 - y0, 0, 0, cv.width, cv.height);
+  const im = cx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for(let i = 0; i < d.length; i += 4){ const g = d[i] * .3 + d[i+1] * .59 + d[i+2] * .11; d[i] = d[i+1] = d[i+2] = Math.max(0, Math.min(255, (g - lo) / (hi - lo) * 255)); }
+  cx.putImageData(im, 0, 0);
+  return cv;
+}
+// Las 7 cifras del gráfico están a distinta altura y sueltas se leen mal: se recorta la de cada día y se leen todas en una fila.
+async function ocrDaily(worker, bmp, hoy, k){
+  const u = bmp.width / 1008, y0 = Math.max(0, Math.round(hoy.y - 618 * u)), cv = toneZone(bmp, y0, Math.round(hoy.y - 25 * u), 86, 145, k);
+  const cx = cv.getContext('2d'), cw = Math.round(100 * u * k), rowH = Math.round(60 * u * k), row = document.createElement('canvas'); row.width = cw * 7; row.height = rowH;
+  const rx = row.getContext('2d'); rx.fillStyle = '#fff'; rx.fillRect(0, 0, row.width, rowH);
+  for(let i = 0; i < 7; i++){
+    const x0 = Math.min(cv.width - cw, Math.max(0, Math.round((hoy.x - (6 - i) * 115.3 * u + 8 * u) * k - cw / 2))), d = cx.getImageData(x0, 0, cw, cv.height).data, runs = [];
+    for(let y = 0, a = -1, ink = 0; y <= cv.height; y++){   // franjas con tinta: la cifra es la que tiene la altura de un número
+      let n = 0; if(y < cv.height) for(let x = 0; x < cw; x++) if(d[(y * cw + x) * 4] < 110) n++;
+      if(n){ if(a < 0){ a = y; ink = 0; } ink += n; } else if(a >= 0){ runs.push({ a, h: y - a, ink }); a = -1; }
+    }
+    const best = runs.filter(z=>z.h > 11 * u * k && z.h < 34 * u * k).sort((p,q)=> q.ink - p.ink)[0]; if(!best) continue;
+    rx.drawImage(cv, x0, best.a, cw, best.h, i * cw, Math.round((rowH - best.h) / 2), cw, best.h);
+  }
+  const out = [null,null,null,null,null,null,null];
+  // siempre hay un decimal: si el lector se come el punto («98»), se repone
+  ocrWords(await worker.recognize(row)).forEach(w=>{ const m = /(\d{1,2})[.,:]?(\d)(?!\d)/.exec(w.t), i = Math.floor(w.x / cw), v = m ? Number(m[1] + '.' + m[2]) : 0; if(v >= 5 && v <= 60 && i >= 0 && i < 7) out[i] = v; });
+  return out;
+}
+const ocrWords = r => (r.data.words || []).map(w=>({ t: w.text, x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 }));
+// Quita los días cuya cifra no cuadra con la altura de su punto en la curva: es una cifra mal leída. Si no se reconoce la curva, no toca nada.
+function checkDaily(daily, words, bmp){
+  const hoy = words.find(w=>/^hoy$/i.test(w.t)); if(!hoy) return daily;
+  const u = bmp.width / 1008, ax = words.filter(w=>/^(0|7|14|21|28|35|42|49)$/.test(w.t) && w.x < 200 * u && w.y < hoy.y && w.y > hoy.y - 680 * u).map(w=>({ v: Number(w.t), y: w.y })).sort((a,b)=> a.v - b.v);
+  if(ax.length < 2) return daily;
+  const a = ax[0], b = ax[ax.length - 1], perPx = (b.v - a.v) / (a.y - b.y); if(!(perPx > 0)) return daily;
+  const y0 = Math.max(0, Math.round(hoy.y - 620 * u)), h = Math.round(hoy.y - 20 * u) - y0, cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = h;
+  const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, y0, bmp.width, h, 0, 0, bmp.width, h);
+  return daily.map((v, i)=>{
+    if(v == null) return v;
+    const x = Math.round(hoy.x - (6 - i) * 115.3 * u), d = cx.getImageData(Math.max(0, x), 0, 1, h).data; let n = 0, sum = 0;
+    for(let y = 0; y < h; y++) if(d[y*4+1] - d[y*4] > 120 && d[y*4+1] > 170){ n++; sum += y; }   // verde de la línea y del punto
+    if(n < 6 * u || n > 40 * u) return v;
+    return Math.abs(a.v + (a.y - (sum / n + y0)) * perPx - v) > 1.2 ? null : v;
+  });
+}
+async function readBydShot(file){
+  const bmp = await createImageBitmap(file), W = bmp.width, u = W / 1008, worker = await ocrWorker();
+  try{
+    let words = ocrWords(await worker.recognize(file));
+    const o1 = parseBydShot(words, W), hoy = words.find(w=>/^hoy$/i.test(w.t)), k = Math.max(1, Math.min(3, 2 / u));
+    if(hoy){
+      const low = hoy.y + 60 * u;
+      const acc = await ocrZone(worker, bmp, low, bmp.height * .97, 40, 86, k);   // títulos y cifras en negro, sin las unidades
+      const isNum = w => /^\d{1,3}[.,:]\d/.test(w.t), o = parseBydShot(words.filter(w=>!(w.y > low && isNum(w))).concat(acc.filter(isNum)), W);
+      const d2 = checkDaily(await ocrDaily(worker, bmp, hoy, k), words, bmp), d1 = checkDaily(o1.daily, words, bmp);
+      o.daily = d2.map((v, i)=>v != null ? v : d1[i]);
+      for(const f of ['recent','aec','km','date']) if(o[f] == null) o[f] = o1[f];
+      if(!o.date) o.date = parseBydShot(await ocrZone(worker, bmp, bmp.height * .92, bmp.height, 200, 246, k), W).date;   // «Actualizar: dd/mm/aa», en gris claro
+      return o;
+    }
+    return o1;
+  } finally { await worker.terminate(); bmp.close(); }
+}
 async function scanBydImage(file){
   const st = document.getElementById('rdScanSt'), btn = document.getElementById('rdScanBtn');
   btn.disabled = true; st.textContent = 'Leyendo la imagen… (la primera vez tarda un poco)';
   try{
     await loadTesseract();
-    const worker = await ocrWorker();
-    const r = await worker.recognize(file);
-    await worker.terminate();
-    const raw = r.data.words || [];
-    const words = raw.map(w=>({ t: w.text, x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 }));
-    const o = parseBydShot(words);
-    if(!o.date){   // la línea «Actualizar: dd/mm/aa» es gris claro: se relee el pie con más contraste
-      try{
-        const bmp = await createImageBitmap(file), h0 = Math.round(bmp.height * 0.08), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = h0;
-        const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, bmp.height - h0, bmp.width, h0, 0, 0, bmp.width, h0);
-        const im = cx.getImageData(0, 0, cv.width, cv.height), d = im.data; let mn = 255, mx = 0;
-        for(let i = 0; i < d.length; i += 4){ const g = (d[i] + d[i+1] + d[i+2]) / 3; if(g < mn) mn = g; if(g > mx) mx = g; }
-        for(let i = 0; i < d.length; i += 4){ const g = ((d[i] + d[i+1] + d[i+2]) / 3 - mn) / Math.max(1, mx - mn) * 255, v = g < 200 ? 0 : 255; d[i] = d[i+1] = d[i+2] = v; }
-        cx.putImageData(im, 0, 0);
-        const w2 = await ocrWorker(), r2 = await w2.recognize(cv); await w2.terminate();
-        const o2 = parseBydShot((r2.data.words || []).map(w=>({ t: w.text, x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 })));
-        if(o2.date) o.date = o2.date;
-      }catch(e){}
-    }
+    const o = await readBydShot(file);
     const set = (id, v) => { if(v != null) document.getElementById(id).value = String(v).replace('.', '.'); };
     set('rd_km', o.km); set('rd_aec', o.aec); set('rd_recent', o.recent);
     document.getElementById('rd_today').value = o.date || isoToday();
@@ -4910,7 +4961,7 @@ async function scanBydImage(file){
         closeReadingForm(); renderReadings();
         toast('Esa lectura ya estaba guardada' + (nd ? ' · consumo diario actualizado' : ''), 'info');
       } else { st.textContent = 'Guardando lectura…'; document.getElementById('readingForm').requestSubmit(); }
-    } else st.textContent = n ? 'Datos leídos (' + n + ') pero faltan km o AEC. Complétalos y guarda.' : 'No he podido leer datos en esa imagen. Prueba con la captura completa de «Mi informe de consumo de energía».';
+    } else st.textContent = n ? 'Datos leídos (' + n + ') pero falta ' + (o.km == null ? 'el kilometraje' + (o.aec == null ? ' y el consumo medio acumulado' : '') : 'el consumo medio acumulado') + '. Complétalo y guarda.' : 'No he podido leer datos en esa imagen. Prueba con la captura completa de «Mi informe de consumo de energía».';
   }catch(e){ st.textContent = 'No se pudo leer la imagen: ' + e.message + '. Comprueba la conexión.'; }
   btn.disabled = false;
 }
@@ -4959,7 +5010,7 @@ function renderStatsCar(r){
   if(!r.all){ const pd = inR(r.pfrom, r.pto); if(pd.length){ const pa = pd.reduce((a,d)=>a + state.carDaily[d], 0) / pd.length, df = avg - pa; cmp = ' · ' + (df <= 0 ? '' : '+') + nf(df, 1) + ' vs periodo anterior (' + nf(pa, 1) + ')'; } }
   const last = readingList().pop();
   document.getElementById('carDataHint').textContent = days.length + (days.length === 1 ? ' día' : ' días') + ' con datos';
-  document.getElementById('carDataTiles').innerHTML = tile('Media diaria', nf(avg, 1), 'kWh/100 km' + cmp) + tile('Mejor día', nf(vals[bi], 1), fmtDate(days[bi])) + tile('Peor día', nf(vals[wi], 1), fmtDate(days[wi])) + (last ? tile('AEC acumulativo', nf(last.aec, 1), 'última lectura') : '');
+  document.getElementById('carDataTiles').innerHTML = tile('Media diaria', nf(avg, 1), 'kWh/100 km' + cmp) + tile('Mejor día', nf(vals[bi], 1), fmtDate(days[bi])) + tile('Peor día', nf(vals[wi], 1), fmtDate(days[wi])) + (last ? tile('Consumo acumulado', nf(last.aec, 1), 'última lectura') : '');
   document.getElementById('carDataChart').innerHTML = days.length < 2 ? '' : '<span class="rd-lbl">Consumo por día (kWh/100 km) · línea de puntos: media</span>' + dailySvg(days, vals, avg);
 }
 function openReadingForm(){
@@ -4987,7 +5038,7 @@ function renderReadings(){
     st.className = 'rd-status ' + (stale ? 'stale' : 'ok'); st.textContent = stale ? 'Toca actualizar' : 'Al día';
     document.getElementById('rdWhen').textContent = fmtDate(last.date) + ' · ' + last.time;
     document.getElementById('rdAgo').textContent = readingAgoText(d);
-    tiles.innerHTML = tile('Km totales', fmtNum(last.km), 'km') + tile('AEC acumulativo', nf(last.aec, 1), 'kWh/100 km') + (last.recent > 0 ? tile('En 50 millas', nf(last.recent, 1), 'kWh/100 km') : '') + (last.soc >= 0 && last.soc != null ? tile('Batería (SOC)', nf(last.soc, 0), '%') : '') + (last.tires && last.tires.length ? tile('Neumáticos', last.tires.map(t=>nf(t / 100, 1)).join(' · '), 'bar') : '');
+    tiles.innerHTML = tile('Km totales', fmtNum(last.km), 'km') + tile('Consumo acumulado', nf(last.aec, 1), 'kWh/100 km') + (last.recent > 0 ? tile('Últimos 50 km', nf(last.recent, 1), 'kWh/100 km') : '') + (last.soc >= 0 && last.soc != null ? tile('Batería (SOC)', nf(last.soc, 0), '%') : '') + (last.tires && last.tires.length ? tile('Neumáticos', last.tires.map(t=>nf(t / 100, 1)).join(' · '), 'bar') : '');
   }
   const bt = document.getElementById('rdBetween');
   if(list.length >= 2){
@@ -5087,7 +5138,7 @@ function saveReading(e){
   const km = Number(document.getElementById('rd_km').value), aec = Number(document.getElementById('rd_aec').value);
   const rv = document.getElementById('rd_recent').value, recent = rv === '' ? null : Number(rv);
   if(!(km > 0)){ toast('Indica el kilometraje total', 'warning'); return; }
-  if(!(aec >= 5 && aec <= 60)){ toast('El AEC acumulativo debe estar entre 5 y 60 kWh/100 km', 'warning'); return; }
+  if(!(aec >= 5 && aec <= 60)){ toast(document.getElementById('rd_aec').value === '' ? 'Falta el consumo medio acumulado' : 'El consumo medio acumulado debe estar entre 5 y 60 kWh/100 km', 'warning'); return; }
   if(recent != null && !(recent >= 5 && recent <= 60)){ toast('El consumo reciente debe estar entre 5 y 60 kWh/100 km', 'warning'); return; }
   const last = readingList().pop();
   if(last && km < last.km){ toast('Los km no pueden ser menores que los de la última lectura (' + fmtNum(last.km) + ' km)', 'warning'); return; }
