@@ -2138,7 +2138,7 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
         </div>
 
         <div class="grid grid-4" style="margin-bottom:16px">
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo (de la red)</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía que gasta el coche cada 100 km, contando lo que se pierde al cargar.</p></div>
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía de la batería que gasta el coche cada 100 km, igual que en Inicio. «De la red» suma lo que se pierde al cargar.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Coste / km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub">cargas + mantenimiento</div><p class="what">Lo que te cuesta cada km: cargas y mantenimiento.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">León vs EVO</div></div><div class="vsb" id="chAhorro"></div><p class="what">Gasolina que habría gastado el León frente a la electricidad del EVO.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro vs gasolina</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub">acumulado</div><p class="what">Lo que te has ahorrado frente a hacer los mismos km con el SEAT León.</p></div>
@@ -2243,6 +2243,13 @@ html.car .home-grid{flex:1;min-height:0;height:auto;grid-template-columns:minmax
               <div class="field-row">
                 <div class="field"><label>Batería inicial (%)</label><input id="c_soc0" type="number" min="0" max="100" step="1" placeholder="Ej. 35"></div>
                 <div class="field"><label>Batería final (%)</label><input id="c_soc1" type="number" min="0" max="100" step="1" placeholder="Ej. 80"></div>
+              </div>
+              <div class="field"><label for="c_ctype">Tipo de carga</label>
+                <select id="c_ctype">
+                  <option value="lenta" selected>Lenta (pierde un 10 %)</option>
+                  <option value="rapida">Rápida, en continua (pierde un 5 %)</option>
+                  <option value="" id="c_ctype_none" hidden disabled>Sin indicar (cuenta un 10 %)</option>
+                </select>
               </div>
               <div class="field" id="c_location_other_wrap" style="display:none">
                 <label>Especifica el lugar</label>
@@ -2514,7 +2521,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612221055';   // AAAAMMDDHHMM
+const APP_VERSION = '202612221116';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -2864,24 +2871,24 @@ function getChargeWindow(){
   const km = Number(d[d.length-1].km) - Number(d[0].km);
   if(km<=0) return null;
   const rest = d.slice(1);
-  return { km, n: d.length, kwh: rest.reduce((s,x)=>s+kwhOf(x),0), cost: rest.reduce((s,x)=>s+chargeCostOf(x),0) };
+  return { km, n: d.length, kwh: rest.reduce((s,x)=>s+kwhOf(x),0), kwhBattery: rest.reduce((s,x)=>s+kwhOf(x)*effOf(x),0), cost: rest.reduce((s,x)=>s+chargeCostOf(x),0) };
 }
 // kWh de una carga: el anotado o, si no hay y sí el % de batería al empezar y terminar, una estimación
 // (puntos de % × capacidad ÷ pérdidas de carga). Útil cuando el coche no dice cuánto ha cargado.
 function kwhIsEst(c){ return !(Number(c.kwh) > 0) && c.socStart != null && c.socEnd != null && Number(c.socEnd) > Number(c.socStart); }
 // Siempre con la capacidad de fábrica: estimarla con pocas cargas daba cifras imposibles para un coche nuevo.
-function kwhPerPercentWall(){ return VEHICLE_BATTERY_KWH / CHARGE_EFF / 100; }
+function kwhPerPercentWall(eff){ return VEHICLE_BATTERY_KWH / (eff || CHARGE_EFF) / 100; }
 function kwhOf(c){
   const k = Number(c.kwh);
   if(k > 0) return k;
-  return kwhIsEst(c) ? (Number(c.socEnd) - Number(c.socStart)) * kwhPerPercentWall() : 0;
+  return kwhIsEst(c) ? (Number(c.socEnd) - Number(c.socStart)) * kwhPerPercentWall(effOf(c)) : 0;
 }
 const HOME_RATE = 0.114;   // la que había fija antes de poder editarla: es la de las cargas antiguas sin tarifa propia
 const currentHomeRate = () => Number(state.config.homeRate) > 0 ? Number(state.config.homeRate) : HOME_RATE;
 const homeRateOf = c => !c ? currentHomeRate() : Number(c.homeRate) > 0 ? Number(c.homeRate) : HOME_RATE;   // la tarifa de casa que guardó la carga
 // Coste de una carga en casa sin kWh anotados: se estima los kWh con el % de batería inicial/final.
-function homeEstCost(socStart, socEnd, rate){
-  const kwh = kwhOf({ kwh:null, socStart, socEnd });
+function homeEstCost(socStart, socEnd, rate, eff){
+  const kwh = kwhOf({ kwh:null, socStart, socEnd, eff });
   return kwh > 0 ? Math.round(kwh * (rate || HOME_RATE) * 100) / 100 : null;
 }
 // ¿El coste de la carga es el que calculó la aplicación? Entonces se recalcula al corregir kWh o %; si lo escribiste tú, no se toca.
@@ -2889,7 +2896,7 @@ function chargeCostIsAuto(c){
   const none = c.cost == null || c.cost === '';
   if(c.location === 'Trabajo') return !none && Number(c.cost) === 0;
   if(c.location !== 'Casa') return false;
-  const auto = Number(c.kwh) > 0 ? Number(c.kwh) * homeRateOf(c) : homeEstCost(c.socStart, c.socEnd, homeRateOf(c));
+  const auto = Number(c.kwh) > 0 ? Number(c.kwh) * homeRateOf(c) : homeEstCost(c.socStart, c.socEnd, homeRateOf(c), c.eff);
   return none ? auto == null : auto != null && Math.abs(Number(c.cost) - auto) < 0.0051;
 }
 // Coste de una carga: el anotado (0 = gratis) o, si no consta, los kWh por la tarifa configurada.
@@ -2908,6 +2915,18 @@ function avgPricePerKwh(){
 }
 // Pérdidas de la carga en corriente alterna: lo que marca el contador es más que lo que entra en la batería.
 const CHARGE_EFF = 0.9;
+// En la carga rápida (corriente continua) el poste ya descuenta su conversión y se pierde menos: 1-3 % con la batería templada
+// y 6-10 % con mucho frío en las pruebas del ADAC; se usa un 5 %. Cada carga guarda su rendimiento (eff) al registrarla:
+// las que no lo tienen son anteriores al tipo de carga y siguen con el 10 % de pérdidas de siempre.
+const CHARGE_TYPES = { lenta: CHARGE_EFF, rapida: 0.95 };
+const effOf = c => c && Number(c.eff) >= 0.5 && Number(c.eff) <= 1 ? Number(c.eff) : CHARGE_EFF;
+const isFastCharge = c => c.ctype === 'rapida';
+// Rendimiento medio de un grupo de cargas (cada kWh pesa igual); sin cargas, el de la lenta.
+function avgEff(list){
+  let kwh = 0, bat = 0;
+  list.forEach(c=>{ const k = kwhOf(c); kwh += k; bat += k * effOf(c); });
+  return kwh > 0 ? bat / kwh : CHARGE_EFF;
+}
 // Tramos entre dos cargas consecutivas con km y % de batería: lo que baja la batería entre una y otra es la energía realmente gastada.
 function socSegments(){
   const list = [...state.charges].sort((a,b)=> chargeTs(a) - chargeTs(b));
@@ -2930,20 +2949,23 @@ function getSocConsumption(){
   const battery = kwh / km * 100;
   return { battery, wall: battery / CHARGE_EFF, km, n: segs.length };
 }
-// Origen del consumo que se usa: por % de batería, por kWh y km de las cargas, o el configurado.
-function consumptionSource(){
-  if(getSocConsumption()) return 'soc';
-  if(Number(state.config.carAec) > 0) return 'aec';
-  if(consumptionIsReliable(getChargeWindow())) return 'window';
-  return 'config';
-}
-function computeAvgConsumption(c){
+// Consumo del coche: el mismo en todas las pantallas. Manda el que mide el propio coche (AEC, energía de la batería);
+// si no hay, el calculado con el % de batería, después el de los kWh y km de las cargas y, por último, el configurado.
+// value = el que se enseña; wall = el equivalente de la red en carga lenta, para pasar kWh cargados a km.
+const CONS_SOURCES = { aec:'lo que marca el coche', soc:'por % de batería', window:'por kWh y km de tus cargas', config:'configurado' };
+function carConsumption(){
+  const bat = (value, source) => ({ value, wall: value / CHARGE_EFF, source });
+  const last = readingList().pop(), aec = Number(last ? last.aec : state.config.carAec);
+  if(aec > 0) return bat(aec, 'aec');
   const soc = getSocConsumption();
-  if(soc) return soc.wall;
-  if(Number(c.carAec) > 0) return Number(c.carAec) / CHARGE_EFF;   // consumo medido por el propio coche (batería) pasado a kWh de la red
+  if(soc) return bat(soc.battery, 'soc');
   const w = getChargeWindow();
-  return consumptionIsReliable(w) ? w.kwh/w.km*100 : (Number(c.avgConsumption)||0);
+  if(consumptionIsReliable(w)) return bat(w.kwhBattery / w.km * 100, 'window');
+  const v = Number(state.config.avgConsumption) || 0;
+  return { value: v, wall: v, source: 'config' };
 }
+function consumptionSource(){ return carConsumption().source; }
+function computeAvgConsumption(){ return carConsumption().wall; }
 // Curiosidades de Inicio: todo sale de los km y de las cargas ya registradas (cada carga conserva sus propios valores).
 const MOON_KM = 384400, EARTH_KM = 40075, MARS_KM = 225e6;
 const HOME_KWH_YEAR = 3000;   // consumo eléctrico anual aproximado de un hogar medio en España
@@ -3175,13 +3197,11 @@ function renderDashboard(){
     nextRevSubEl.textContent = shortName + (timeTxt ? ' · ' + (st.byTime ? kmTxt : timeTxt) : '');
   }
 
-  const cons = computeAvgConsumption(c);
+  const cons = carConsumption();
   const totalKwh = state.charges.reduce((s,x)=>s+kwhOf(x),0);
-  // Con lecturas del coche se muestra su AEC acumulativo tal cual (el mismo número que ves en la app de BYD, consumo de batería)
-  const lastRd = readingList().pop();
-  document.getElementById('sideConsumption').textContent = nf(lastRd ? lastRd.aec : cons, 1);
-  document.getElementById('sideConsTag').textContent = lastRd ? 'AEC' : '';
-  document.getElementById('sideConsSub').textContent = lastRd ? 'kWh/100km · AEC del coche' + (Object.keys(state.carDaily || {}).length >= 2 ? ' · últimos días' : '') : 'kWh/100km (' + ({soc:'por batería',aec:'AEC del coche',window:'medido',config:'configurado'}[consumptionSource()]) + ')';
+  document.getElementById('sideConsumption').textContent = nf(cons.value, 1);
+  document.getElementById('sideConsTag').textContent = cons.source === 'aec' ? 'AEC' : '';
+  document.getElementById('sideConsSub').textContent = 'kWh/100km · ' + CONS_SOURCES[cons.source];
   renderSavings();
   renderFunTiles(km, totalKwh);
 
@@ -3212,7 +3232,7 @@ function fuelStaleDays(){
 }
 // Consumo del coche eléctrico para convertir kWh en km: el real medido si es plausible, o el configurado.
 function savingsConsumption(){
-  const real = computeAvgConsumption(state.config);
+  const real = computeAvgConsumption();
   return (real >= 12 && real <= 35) ? real : (Number(state.config.avgConsumption) || 17);
 }
 // Precio de la gasolina 95 en una fecha: último dato del histórico diario anterior o igual a ese día
@@ -3265,8 +3285,8 @@ function freezeFuelPrices(){
 // Lo pagado es el coste real de la carga (0 si fue gratis, p. ej. en el trabajo).
 // Ahorro de una sola carga: kWh -> km equivalentes -> gasolina que habrían gastado, frente a lo que costó la carga.
 // Valores de los ajustes que se guardan con cada carga al registrarla.
-function chargeFrozenValues(){
-  return { cons: savingsConsumption(), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: currentHomeRate() };
+function chargeFrozenValues(eff){
+  return { cons: savingsConsumption() * CHARGE_EFF / (eff || CHARGE_EFF), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: currentHomeRate() };
 }
 // Ahorro por cargar gratis en el trabajo: lo que esa carga habría costado en casa (kWh × tarifa de casa guardada con la carga).
 function chargeWorkSaving(ch){
@@ -3316,7 +3336,7 @@ function renderSavings(){
   const stale = fuelStaleDays();
   const priceText = (stale ? '⚠️ Gasolina sin actualizar desde el ' + fmtDate(fuelAuto.updated.slice(0, 10)) + ': ' : 'Precio medio de hoy: ') + nf(r.price, 3) + '€/l' + (r.auto ? '' : ' (manual)') + (r.fuelEst ? ' · gasolina estimada en ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') : '');
   const title = 'SEAT León FR 2018 125 CV (' + nf(r.refL, 1) + ' l/100 km) · gasolina 95 a ' + nf(r.price, 3) + ' €/l' + (r.auto ? ' (media Canarias' + (fuelAuto.updated ? ', ' + fuelAuto.updated.slice(0,10) : '') + ')' : ' (precio manual)')
-    + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio de la gasolina es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
+    + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km de la red; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio de la gasolina es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
   vals.forEach(el=>{ el.textContent = has ? fmtEUR(r.saved) : '—'; el.style.color = r.saved < 0 ? 'var(--danger)' : 'var(--accent)'; });
   document.querySelectorAll('[data-save="sub"]').forEach(el=>{ el.textContent = has ? 'Gasolina: ' + fmtEUR(r.gas) + ' - Pagado real: ' + fmtEUR(r.elec) : 'Gasolina: — - Pagado real: —'; el.title = title; });
   document.querySelectorAll('[data-save="price"]').forEach(el=>{ el.textContent = priceText; el.title = title; });
@@ -3354,10 +3374,10 @@ function incompleteInfo(c){
   if(has(c.socEnd)) return { km, lvl: Math.max(0, Math.min(100, Number(c.socEnd))), exact: true, label: 'terminó en' };
   if(!prev) return null;
   const cons = Number(c.cons) > 0 ? Number(c.cons) : savingsConsumption();
-  const drop = km * cons * CHARGE_EFF / VEHICLE_BATTERY_KWH;      // kWh/100 km de red → de batería → puntos de %
+  const eff = Number(c.cons) > 0 ? effOf(c) : CHARGE_EFF, drop = km * cons * eff / VEHICLE_BATTERY_KWH;      // kWh/100 km de red → de batería → puntos de %
   const end = Number(prev.socEnd);
   return { km, lvl: Math.max(0, Math.min(100, end - drop)), exact: false, label: 'llegó con',
-    tip: 'Estimado: la carga anterior (' + chargeDateLabel(prev) + ', ' + fmtNum(prev.km) + ' km) terminó en ' + nf(end, 0) + ' %; desde entonces ' + fmtNum(km) + ' km × ' + nf(cons, 1) + ' kWh/100 km × ' + nf(CHARGE_EFF, 1) + ' ÷ ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería = unos ' + nf(drop, 0) + ' puntos menos. No se sabe con cuánto terminó la carga.' };
+    tip: 'Estimado: la carga anterior (' + chargeDateLabel(prev) + ', ' + fmtNum(prev.km) + ' km) terminó en ' + nf(end, 0) + ' %; desde entonces ' + fmtNum(km) + ' km × ' + nf(cons, 1) + ' kWh/100 km × ' + trimNum(eff, 2) + ' ÷ ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería = unos ' + nf(drop, 0) + ' puntos menos. No se sabe con cuánto terminó la carga.' };
 }
 function incLevelHtml(inc){
   const n = Math.round(inc.lvl);
@@ -3471,7 +3491,7 @@ function chargeView(c){
     soc: (c.socStart != null && c.socEnd != null) ? { a: Number(c.socStart), b: Number(c.socEnd) } : null,
     tips: {
       time: 'Estimada: no indicaste la hora; es la de cuando añadiste la carga',
-      kwh: kwhEst ? 'Estimado: ' + nf(pts, 0) + ' % de batería × ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería ÷ ' + nf(CHARGE_EFF, 1) + ' de rendimiento de carga = ' + nf(kwh, 2) + ' kWh' : '',
+      kwh: kwhEst ? 'Estimado: ' + nf(pts, 0) + ' % de batería × ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería ÷ ' + trimNum(effOf(c), 2) + ' de rendimiento de carga = ' + nf(kwh, 2) + ' kWh' : '',
       cost: costEst ? 'Estimado: ' + nf(kwh, 2) + ' kWh' + (kwhEst ? ' (estimados)' : '') + ' × ' + nf(rate, 3) + ' €/kWh (tarifa ' + (Number(c.rate) > 0 ? 'guardada en esa carga' : 'configurada') + ')' : '',
       price: priceEst ? 'Estimado: ' + (costEst ? 'coste estimado' : 'coste anotado de ' + fmtEUR(cost)) + ' ÷ ' + nf(kwh, 2) + ' kWh' + (kwhEst ? ' (estimados con el % de batería)' : ' anotados') : ''
     },
@@ -3491,7 +3511,7 @@ const LOC_ICONS = {
 function locIconHtml(c){
   const l = (c.location || '').trim();
   if(!l) return '<span class="loc-none">—</span>';
-  const k = l === 'Casa' ? 'home' : l === 'Trabajo' ? 'work' : 'oth', name = escapeAttr(chargeLocationLabel(c));
+  const k = l === 'Casa' ? 'home' : l === 'Trabajo' ? 'work' : 'oth', name = escapeAttr(chargeLocationLabel(c) + (isFastCharge(c) ? ' · carga rápida' : ''));
   return '<span class="loc-ic ' + k + '" role="img" tabindex="0" title="' + name + '" aria-label="' + name + '">' + (LOC_ICONS[k] || PIN_ICON) + '</span>';
 }
 // Textos de una carga (con ≈ y explicación cuando son estimados), compartidos por la tarjeta y la fila de la tabla.
@@ -3506,7 +3526,7 @@ function chargeParts(v, kwhDec){
     kwh: v.kwh > 0 && v.kwhEst ? estSpan(kwhTxt, v.tips.kwh, kwhRich) : kwhRich,
     cost: v.cost != null && v.costEst ? estSpan(costTxt, v.tips.cost) : costTxt,
     price: v.price != null && v.priceEst ? estSpan(priceTxt, v.tips.price) : priceTxt,
-    loc: escapeHtml(chargeLocationLabel(c)), date: escapeHtml(chargeDateLabel(c)),
+    loc: escapeHtml(chargeLocationLabel(c)) + (isFastCharge(c) ? ' · rápida' : ''), date: escapeHtml(chargeDateLabel(c)),
     km: c.km ? fmtNum(c.km) + ' km' : '— km'
   };
 }
@@ -3541,7 +3561,7 @@ function chargeCardHtml(v, withActions){
   return '<article class="chg-card' + (v.soc || inc ? '' : ' no-soc') + '">' +
     '<div class="chg-top">' + locIconHtml(c) + '<b class="chg-when">' + t.date + (v.time ? ' <span class="t">' + t.time + '</span>' : '') + '</b></div>' +
     '<div class="chg-mid">' + (inc ? '<div class="chg-soc"><div class="chg-soc-val">' + incLevelHtml(inc) + '</div>' + rangeBarHtml(null, inc.lvl) + '</div>' : chargeSocHtml(v)) + '<div class="chg-kwh"><div class="chg-kwh-val">' + t.kwh + '</div><div class="chg-kwh-sub">' + (v.free ? 'Gratis' : t.cost) + '</div></div></div>' +
-    '<div class="chg-bot"><span class="chg-chip">' + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + workChipHtml(v) + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
+    '<div class="chg-bot"><span class="chg-chip">' + (isFastCharge(c) ? 'Rápida · ' : '') + t.km + (inc && inc.km ? ' · +' + fmtNum(inc.km) + ' km' : '') + '</span>' + workChipHtml(v) + (withActions ? chargeActionsHtml(c) : '') + '</div></article>';
 }
 // Fila de la tabla (tablet horizontal y escritorio): columnas rotuladas, más fáciles de comparar.
 function chargeRowHtml(v){
@@ -3586,12 +3606,12 @@ function renderChargesSummary(){
   const nCostEst = views.filter(v=>v.costEst).length;
   const ap = avgPricePerKwh();
   const apEst = views.some(v=>v.kwhEst && v.c.cost != null && v.c.cost !== '');
-  const kwhTip = 'Incluye ' + nKwhEst + (nKwhEst === 1 ? ' carga con kWh estimados' : ' cargas con kWh estimados') + ' con el % de batería (× ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería ÷ ' + nf(CHARGE_EFF, 1) + ' de rendimiento de carga)';
+  const kwhTip = 'Incluye ' + nKwhEst + (nKwhEst === 1 ? ' carga con kWh estimados' : ' cargas con kWh estimados') + ' con el % de batería (× ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería ÷ el rendimiento de cada carga)';
   const litres = sv.refL * sv.kmEq / 100, effPrice = litres > 0 ? sv.gas / litres : currentFuelPrice();
   const kwhAll = views.reduce((s,v)=>s + v.kwh, 0) || 1;
   const effRate = views.reduce((s,v)=>s + v.kwh * (Number(v.c.rate) > 0 ? Number(v.c.rate) : (Number(state.config.electricRate) || 0.15)), 0) / kwhAll;
   const est = (txt, tip) => estSpan(txt, tip);
-  const base = has ? 'León ' + nf(sv.refL, 1) + ' l/100 km · EVO ' + nf(sv.cons, 1) + ' kWh/100 km · gasolina ' + nf(effPrice, 3) + ' €/l' + (sv.fuelEst ? ' (estimada en ' + sv.fuelEst + (sv.fuelEst === 1 ? ' carga' : ' cargas') + ')' : '') + ' · tarifa ' + nf(effRate, 3) + ' €/kWh' : 'Registra cargas con kWh para calcular el ahorro';
+  const base = has ? 'León ' + nf(sv.refL, 1) + ' l/100 km · EVO ' + nf(sv.cons, 1) + ' kWh/100 km de la red · gasolina ' + nf(effPrice, 3) + ' €/l' + (sv.fuelEst ? ' (estimada en ' + sv.fuelEst + (sv.fuelEst === 1 ? ' carga' : ' cargas') + ')' : '') + ' · tarifa ' + nf(effRate, 3) + ' €/kWh' : 'Registra cargas con kWh para calcular el ahorro';
   el.innerHTML =
     '<div class="chg-save"><div class="chg-save-l"><div class="chg-lbl">Ahorro gasolina</div>' +
       '<div class="chg-save-val"' + (has && sv.saved < 0 ? ' style="color:var(--danger)"' : '') + '>' + (has ? est(fmtEUR(sv.saved), 'Estimado: gasolina ' + fmtEUR(sv.gas) + ' − electricidad ' + fmtEUR(sv.elec)) : '—') + '</div></div>' +
@@ -3640,6 +3660,12 @@ function deleteCharge(id){
   saveState(); renderCharges(); renderDashboard(); toast('Carga eliminada', 'info');
 }
 let editingChargeId = null;
+// «Sin indicar» solo se ofrece al editar una carga antigua que no tiene tipo.
+function setChargeTypeField(v){
+  const none = document.getElementById('c_ctype_none');
+  none.hidden = none.disabled = v !== '';
+  document.getElementById('c_ctype').value = v;
+}
 function editCharge(id){
   const c = state.charges.find(x=>x.id===id);
   if(!c) return;
@@ -3656,6 +3682,7 @@ function editCharge(id){
   document.getElementById('c_location_type').value = locType;
   document.getElementById('c_location_other_wrap').style.display = locType==='Otro' ? 'block' : 'none';
   if(locType==='Otro') document.getElementById('c_location_other').value = c.location || '';
+  setChargeTypeField(CHARGE_TYPES[c.ctype] ? c.ctype : '');
   document.getElementById('chargeSubmitBtn').textContent = 'Guardar cambios';
   document.getElementById('chargeFormTitle').textContent = 'Editar carga';
   document.getElementById('chargeDeleteBtn').style.display = 'block';
@@ -3664,6 +3691,7 @@ function editCharge(id){
 function cancelChargeEdit(){
   editingChargeId = null;
   document.getElementById('chargeForm').reset();
+  setChargeTypeField('lenta');
   document.getElementById('c_date').valueAsDate = new Date();
   document.getElementById('c_location_other_wrap').style.display = 'none';
   document.getElementById('chargeSubmitBtn').textContent = 'Registrar carga';
@@ -3754,7 +3782,7 @@ function normalizeState(){
   // Cargas en casa guardadas con coste 0 solo porque no había kWh (solo % de batería): se estima el coste real.
   (state.charges || []).forEach(c=>{
     if(c.location === 'Casa' && c.kwh == null && c.cost === 0 && c.socStart != null && c.socEnd != null){
-      const est = homeEstCost(c.socStart, c.socEnd, homeRateOf(c)); if(est != null){ c.cost = est; changed = true; }
+      const est = homeEstCost(c.socStart, c.socEnd, homeRateOf(c), c.eff); if(est != null){ c.cost = est; changed = true; }
     }
   });
   const old = Array.isArray(state.maintenance) ? state.maintenance : [];
@@ -4660,7 +4688,7 @@ function readingInterval(r1, r2){
   const km = r2.km - r1.km, kwh = (r2.aec * r2.km - r1.aec * r1.km) / 100;
   if(!(km >= 1) || !(kwh > 0)) return { km, kwh, ok: false };
   const cons = kwh / km * 100;
-  return { km, kwh, cons, wall: cons / CHARGE_EFF, ok: cons >= 5 && cons <= 60 };
+  return { km, kwh, cons, wall: cons / avgEff(state.charges), ok: cons >= 5 && cons <= 60 };
 }
 let rdFromId = null, rdToId = null;
 function setReadingRange(reset){
@@ -4849,7 +4877,7 @@ function renderReadings(){
       '<label>Hasta <select id="rdTo" onchange="setReadingRange()">' + list.map((r,i)=>opt(r, i === ib)).join('') + '</select></label>' +
       (rdFromId != null ? '<button type="button" class="btn btn-ghost" onclick="setReadingRange(true)">Últimas dos</button>' : '') + '</div>';
     bt.innerHTML = '<span class="rd-lbl">Tramo entre lecturas</span>' + sels + (iv.ok ?
-      '<div class="rd-iv"><b>' + fmtNum(iv.km) + ' km</b> · <b>' + nf(iv.kwh, 1) + ' kWh</b> de batería · <b>' + nf(iv.cons, 1) + ' kWh/100 km</b> · ' + estSpan(nf(iv.wall, 1) + ' kWh/100 km de red', 'Estimado: ' + nf(iv.cons, 1) + ' kWh/100 km de batería ÷ ' + nf(CHARGE_EFF, 1) + ' de rendimiento de carga') + '</div>'
+      '<div class="rd-iv"><b>' + fmtNum(iv.km) + ' km</b> · <b>' + nf(iv.kwh, 1) + ' kWh</b> de batería · <b>' + nf(iv.cons, 1) + ' kWh/100 km</b> · ' + estSpan(nf(iv.wall, 1) + ' kWh/100 km de red', 'Estimado: ' + nf(iv.cons, 1) + ' kWh/100 km de batería ÷ ' + nf(avgEff(state.charges), 2) + ' de rendimiento de carga') + '</div>'
       : '<div class="rd-iv muted">' + (iv.km >= 1 ? 'Las lecturas no son coherentes (la energía no puede bajar): revisa los datos.' : 'Faltan km entre las lecturas para calcular el consumo.') + '</div>');
   } else bt.innerHTML = '';
   renderDailyChart();
@@ -4924,6 +4952,7 @@ function commitSetting(key, raw){
   }
   const snap = JSON.stringify(state);
   state.config[key] = v;
+  if(key === 'currentKm') state.config.currentKmDate = isoToday();
   if(!saveOrUndo(snap)) return;
   renderSettings(); renderDashboard(); renderAlerts();
   toast('Guardado · las cargas ya registradas no cambian', 'success');
@@ -5119,12 +5148,24 @@ function setPlaceSort(key){
   renderStats();
 }
 
-// Puntos del odómetro (cargas y mantenimiento con km), de antiguo a reciente.
+// Puntos del odómetro (cargas, taller, lecturas del coche y el cuentakilómetros escrito a mano), de antiguo a reciente.
+// km nunca baja: un registro con menos km que otro anterior no resta.
 function odoPoints(){
   const p = [];
   state.charges.forEach(c=>{ if(Number(c.km) > 0 && c.date) p.push({ ts: chargeTs(c), date: c.date, km: Number(c.km) }); });
   maintList().forEach(m=>{ if(Number(m.km) > 0 && m.date) p.push({ ts: new Date(m.date + 'T12:00:00').getTime(), date: m.date, km: Number(m.km) }); });
-  return p.filter(x=>!isNaN(x.ts)).sort((a,b)=> a.ts - b.ts);
+  readingList().forEach(x=>{ if(Number(x.km) > 0 && x.date) p.push({ ts: Number(x.ts), date: x.date, km: Number(x.km) }); });
+  const out = p.filter(x=>!isNaN(x.ts)).sort((a,b)=> a.ts - b.ts);
+  // km escritos en Configuración por encima de lo registrado: cuentan el día en que se escribieron
+  const cur = Number(state.config.currentKm) || 0, lastPt = out[out.length - 1];
+  if(cur > Math.max(0, ...out.map(x=>x.km))){
+    const date = state.config.currentKmDate || (lastPt ? lastPt.date : isoToday());
+    out.push({ ts: new Date(date + 'T23:59:00').getTime(), date, km: cur });
+    out.sort((a,b)=> a.ts - b.ts);
+  }
+  let top = 0;
+  out.forEach(x=>{ x.km = top = Math.max(top, x.km); });
+  return out;
 }
 function kmDriven(from, to){
   if(!from) return getCurrentKm();
@@ -5135,7 +5176,7 @@ function kmDriven(from, to){
   return Math.max(0, end - start);
 }
 
-// Consumo de cada tramo entre dos cargas: con el % de batería si lo hay; si no, kWh de la carga entre los km recorridos.
+// Consumo de batería de cada tramo entre dos cargas: con el % de batería si lo hay; si no, kWh de la carga entre los km recorridos.
 function consumptionByTrip(){
   // Cada tramo se mide con sus propios datos (por % de batería si ambos extremos lo tienen; si no, por los kWh y km de la carga),
   // así que añadir cargas con % de batería no cambia el valor de los tramos anteriores.
@@ -5147,14 +5188,14 @@ function consumptionByTrip(){
     socIds.add(c.id);
     const km = Number(c.km) - Number(p.km), drop = Number(p.socEnd) - Number(c.socStart);
     if(km < 20 || drop < 5) continue;                       // tramos muy cortos dan ruido
-    items.push({ ts: chargeTs(c), date: c.date, label: shortDate(c.date), value: drop / 100 * VEHICLE_BATTERY_KWH / km * 100 / CHARGE_EFF });
+    items.push({ ts: chargeTs(c), date: c.date, label: shortDate(c.date), value: drop / 100 * VEHICLE_BATTERY_KWH / km * 100 });
   }
   const list = all.filter(c=>Number(c.km) > 0);
   for(let i = 1; i < list.length; i++){
     if(socIds.has(list[i].id)) continue;
     const km = Number(list[i].km) - Number(list[i-1].km), kwh = kwhOf(list[i]);
     if(km < 20 || kwh <= 0) continue;
-    const v = kwh / km * 100;
+    const v = kwh * effOf(list[i]) / km * 100;
     if(v >= 5 && v <= 60) items.push({ ts: chargeTs(list[i]), date: list[i].date, label: shortDate(list[i].date), value: v });
   }
   items.sort((a,b)=> a.ts - b.ts);
@@ -5167,8 +5208,9 @@ function monthSeries(from, to){
   const E = {}, M = {}, K = {}, Q = {}, add = (o,k,v)=>{ o[k] = (o[k] || 0) + v; };
   state.charges.forEach(c=>{ if(inRange(c.date, from, to)){ const k = c.date.slice(0, 7); add(E, k, chargeCostOf(c)); add(K, k, kwhOf(c)); } });
   maintList().forEach(m=>{ if(inRange(m.date, from, to)) add(M, m.date.slice(0, 7), Number(m.cost || 0)); });
+  // los km cuentan en el mes del registro en que aparecen; los del primer registro, desde 0, para que los meses sumen el total
   const pts = odoPoints();
-  for(let i = 1; i < pts.length; i++){ const d = pts[i].km - pts[i-1].km; if(d > 0 && inRange(pts[i].date, from, to)) add(Q, pts[i].date.slice(0, 7), d); }
+  for(let i = 0; i < pts.length; i++){ const d = pts[i].km - (i ? pts[i-1].km : 0); if(d > 0 && inRange(pts[i].date, from, to)) add(Q, pts[i].date.slice(0, 7), d); }
   const keys = [...Object.keys(E), ...Object.keys(M), ...Object.keys(K), ...Object.keys(Q)].sort();
   if(!keys.length) return [];
   const nowKey = isoLocal(new Date()).slice(0, 7);
@@ -5181,6 +5223,17 @@ function monthSeries(from, to){
     if(++m > 12){ m = 1; y++; }
   }
   return out.slice(-24);
+}
+
+// Consumo de un periodo según el propio coche: entre la última lectura anterior (o la primera del periodo) y la última del periodo.
+// El AEC viene con un decimal: si se ha recorrido poco respecto al total, el redondeo falsea el resultado y no se usa.
+function readingsConsumption(from, to){
+  const l = readingList().filter(x=>!to || x.date <= to), end = l[l.length - 1];
+  if(!end || (from && end.date < from)) return null;
+  const start = l.filter(x=>from && x.date < from).pop() || l[0];
+  if(start === end) return null;
+  const iv = readingInterval(start, end);
+  return iv.ok && iv.km >= Math.max(50, end.km * 0.1) ? iv.cons : null;
 }
 
 // Todas las cifras de un periodo (from = null: todo el historial).
@@ -5196,13 +5249,15 @@ function periodMetrics(from, to){
   const km = kmDriven(from, to), total = eCost + mCost;
   // mismo método que «Todo»: batería gastada entre los km de los tramos del periodo (cada km pesa igual)
   const segs = socSegments().filter(x=>inRange(x.date, from, to)), segKm = segs.reduce((a,x)=>a + x.km, 0);
-  const socCons = segKm > 0 ? segs.reduce((a,x)=>a + x.kwhBattery, 0) / segKm * 100 / CHARGE_EFF : null;
+  const socCons = segKm > 0 ? segs.reduce((a,x)=>a + x.kwhBattery, 0) / segKm * 100 : null;
+  const rdCons = readingsConsumption(from, to);
   return {
     ch, mt, kwh, eCost, mCost, total, km, trips, kwhS, kmEq, fuelEst,
     saved: kwhS > 0 ? gas - elec : null, gas, elec, consAvg: kmEq > 0 ? kwhS / kmEq * 100 : null, refAvg: kmEq > 0 ? refKm / kmEq : null,
     price: pk > 0 ? pc / pk : null,
     costKm: km > 0 ? total / km : null, eKm: km > 0 ? eCost / km : null, mKm: km > 0 ? mCost / km : null,
-    cons: socCons != null ? socCons : (trips.length ? trips.reduce((s,t)=>s + t.value, 0) / trips.length : null),
+    cons: rdCons != null ? rdCons : socCons != null ? socCons : (trips.length ? trips.reduce((s,t)=>s + t.value, 0) / trips.length : null),
+    consSrc: rdCons != null ? 'aec' : socCons != null ? 'soc' : trips.length ? 'window' : null,
     co2: kmEq > 0 ? refKm / 100 * CO2_PETROL - kwhS * CO2_GRID : null,   // litros de cada carga, con el consumo del León que tenía al registrarse
     free: ch.filter(c=>c.cost != null && c.cost !== '' && Number(c.cost) === 0 && kwhOf(c) > 0)
   };
@@ -5297,10 +5352,13 @@ function renderStats(){
   set('st_costPerKm', cpk != null ? nf(cpk, 3) + ' €' : '—');
   set('st_costPerKmSub', cpk != null ? nf(cpk * 100, 2) + ' €/100 km · ' + fmtNum(m.km) + ' km' : 'Anota los km en tus registros');
   document.getElementById('dl_costKm').innerHTML = deltaHtml(cpk, pm && pm.costKm, false);
-  const allCons = computeAvgConsumption(state.config), cons = full ? (allCons > 0 ? allCons : null) : m.cons;
+  const car = carConsumption(), cons = full ? (car.value > 0 ? car.value : null) : m.cons, consSrc = full ? car.source : m.consSrc;
   set('st_cons', cons != null ? nf(cons, 1) : '—');
-  set('st_consSub', full ? 'kWh / 100 km · ' + ({soc:'por % de batería',aec:'AEC del coche',window:'por kWh y km',config:'configurado'}[consumptionSource()]) : (m.trips.length ? 'kWh / 100 km · ' + m.trips.length + (m.trips.length === 1 ? ' tramo' : ' tramos') : 'Sin tramos en este periodo'));
-  document.getElementById('dl_cons').innerHTML = deltaHtml(full ? null : m.cons, pm && pm.cons, false);
+  // lo que se paga: el consumo del coche más las pérdidas de las cargas del periodo
+  const eff = avgEff(m.ch), socAll = full && consSrc === 'aec' ? getSocConsumption() : null;
+  const wallTip = 'Estimado: ' + nf(cons || 0, 1) + ' kWh/100 km del coche ÷ ' + nf(eff, 2) + ' de rendimiento de carga. Es lo que sale del enchufe, contando lo que se pierde al cargar.' + (socAll ? ' Calculado con el % de batería de tus cargas, el coche gastaría ' + nf(socAll.battery, 1) + ': es menos exacto, porque el % no tiene decimales.' : '');
+  document.getElementById('st_consSub').innerHTML = cons == null ? 'Sin tramos en este periodo' : 'kWh / 100 km · ' + CONS_SOURCES[consSrc] + (consSrc === 'config' ? '' : ' · ' + estSpan(nf(cons / eff, 1) + ' de la red', wallTip));
+  document.getElementById('dl_cons').innerHTML = pm && !full && pm.consSrc === m.consSrc ? deltaHtml(m.cons, pm.cons, false) : '';
 
   // gasto mensual
   const series = monthSeries(from, to);
@@ -5310,9 +5368,9 @@ function renderStats(){
   const monthlyAvg = days ? m.total / (days / 30.44) : null;
   // Previsión anual de energía: km al ritmo del periodo × consumo del coche × precio medio real del kWh (mezcla de casa, trabajo gratis y otros).
   // No incluye mantenimiento (es irregular) y necesita al menos 30 días de datos.
-  const cons100 = savingsConsumption(), kmYear = days >= 30 && m.km > 0 ? m.km / days * 365 : null;
+  const cons100 = savingsConsumption() * CHARGE_EFF / avgEff(state.charges), kmYear = days >= 30 && m.km > 0 ? m.km / days * 365 : null;
   const yearProj = kmYear != null && cons100 > 0 && m.price != null ? kmYear * cons100 / 100 * m.price : null;
-  const yearTip = yearProj != null ? 'Estimado: ' + fmtNum(kmYear) + ' km/año (a tu ritmo) × ' + nf(cons100, 1) + ' kWh/100 km × ' + nf(m.price, 4) + ' €/kWh (precio medio real, con la carga gratis incluida). No incluye mantenimiento.' : '';
+  const yearTip = yearProj != null ? 'Estimado: ' + fmtNum(kmYear) + ' km/año (a tu ritmo) × ' + nf(cons100, 1) + ' kWh/100 km de la red × ' + nf(m.price, 4) + ' €/kWh (precio medio real, con la carga gratis incluida). No incluye mantenimiento.' : '';
   const p100 = (v) => m.kwhS > 0 && m.kmEq > 0 ? fmtEUR(v / m.kmEq * 100) : '—', leonTip = 'SEAT León FR 2018 125 CV: solo combustible, al precio de la gasolina de cada día de carga.';
   const grp = (title, bl, bv, bs, rows) => '<div class="sum-grp"><h3>' + title + '</h3><div class="sum-big"><div class="l">' + bl + '</div><div class="n">' + bv + '</div>' + (bs ? '<div class="s">' + bs + '</div>' : '') + '</div>' + rows + '</div>';
   document.getElementById('blkSummary').innerHTML =
@@ -5334,7 +5392,7 @@ function renderStats(){
   const mtb = document.getElementById('tblMonths'), rowsM = series.filter(x=>x.energy + x.maint + x.kwh + x.km > 0).reverse().slice(0, 12);
   document.getElementById('monthTblHint').textContent = series.length > rowsM.length && rowsM.length ? 'últimos ' + rowsM.length + ' meses' : '';
   mtb.innerHTML = rowsM.length ?
-    '<thead><tr><th>Mes</th><th class="num">kWh</th><th class="num">Energía</th><th class="num hide-sm">Mant.</th><th class="num">Total</th><th class="num">Km</th></tr></thead><tbody>' +
+    '<thead><tr><th>Mes</th><th class="num">kWh</th><th class="num">Energía</th><th class="num hide-sm">Mant.</th><th class="num">Total</th><th class="num" title="Cuentan en el mes de la carga, lectura o visita al taller en que los anotaste">Km</th></tr></thead><tbody>' +
     rowsM.map(x=>'<tr><td style="font-weight:700">' + x.label + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.energy > 0 ? fmtEUR(x.energy) : '—') + '</td><td class="num hide-sm">' + (x.maint > 0 ? fmtEUR(x.maint) : '—') + '</td><td class="num" style="font-weight:700">' + (x.energy + x.maint > 0 ? fmtEUR(x.energy + x.maint) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td></tr>').join('') + '</tbody>' :
     '<tbody><tr><td><div class="empty-mini">Sin datos en este periodo</div></td></tr></tbody>';
 
@@ -5497,7 +5555,7 @@ function setupEventListeners(){
       pricePerKwh = homeRateOf(editingChargeId != null ? state.charges.find(x=>x.id === editingChargeId) : null);
       placeholder = trimNum(pricePerKwh, 4) + ' €/kWh (tarifa Casa)';
       const s0 = document.getElementById('c_soc0').value, s1 = document.getElementById('c_soc1').value;
-      const est = kwh > 0 ? null : (s0 !== '' && s1 !== '' ? homeEstCost(Number(s0), Number(s1), pricePerKwh) : null);
+      const est = kwh > 0 ? null : (s0 !== '' && s1 !== '' ? homeEstCost(Number(s0), Number(s1), pricePerKwh, CHARGE_TYPES[document.getElementById('c_ctype').value]) : null);
       costInput.value = kwh > 0 ? (kwh * pricePerKwh).toFixed(2) : (est != null ? est.toFixed(2) : '');
       if(kwh <= 0) placeholder = est != null ? '≈ estimado con el % de batería' : 'Indica kWh o % de batería';
     } else if(locationType === 'Trabajo'){
@@ -5520,6 +5578,7 @@ function setupEventListeners(){
   });
 
   ['c_soc0','c_soc1'].forEach(id=>{ const el = document.getElementById(id); el.addEventListener('input', updateChargePriceDefault); el.addEventListener('change', updateChargePriceDefault); });
+  document.getElementById('c_ctype').addEventListener('change', updateChargePriceDefault);
   document.getElementById('c_kwh').addEventListener('input', updateChargePriceDefault);
   document.getElementById('c_kwh').addEventListener('change', updateChargePriceDefault);
 
@@ -5550,17 +5609,22 @@ function setupEventListeners(){
     const socEnd = socRaw1==='' ? null : Math.min(100, Math.max(0, Number(socRaw1)));
     if(socStart!=null && socEnd!=null && socEnd < socStart){ toast('La batería al terminar no puede ser menor que al empezar', 'warning'); return; }
     const data = { date:document.getElementById('c_date').value, time:document.getElementById('c_time').value, kwh, cost, km, location, socStart, socEnd };
+    const ctype = document.getElementById('c_ctype').value, eff = CHARGE_TYPES[ctype];
+    if(eff){ data.ctype = ctype; data.eff = eff; }
     const wasEditing = editingChargeId!=null, snap = JSON.stringify(state);
     if(wasEditing){
       const idx = state.charges.findIndex(c=>c.id===editingChargeId);
       if(idx>-1){
         const prev = state.charges[idx];
         // se conserva el precio guardado; solo se recalcula si cambia la fecha
+        if(eff && ctype === prev.ctype) data.eff = effOf(prev);   // mismo tipo: conserva el rendimiento que guardó
         state.charges[idx] = { ...prev, ...data };
+        // otro tipo de carga: el consumo del coche es el que era, solo cambian las pérdidas
+        if(Number(prev.cons) > 0 && effOf(prev) !== effOf(data)) state.charges[idx].cons = Number(prev.cons) * effOf(prev) / effOf(data);
         if(!(prev.fuelPrice && prev.date === data.date)) fuelStamp(state.charges[idx]);
       }
     } else {
-      const nc = { id:uid(), ...data, ...chargeFrozenValues() };
+      const nc = { id:uid(), ...data, ...chargeFrozenValues(eff) };
       fuelStamp(nc);
       state.charges.push(nc);
     }
@@ -5865,6 +5929,7 @@ function mergeStates(L, R, base, prefer){
       if(lc && rc){
         if(g === 'carDaily' || g === 'linkCatColors') mine = newer === 'local';
         else if(k === 'currentKm'){ res[k] = Math.max(Number(lo[k]) || 0, Number(ro[k]) || 0); return; }
+        else if(k === 'currentKmDate'){ const w = (Number(ro.currentKm) || 0) > (Number(lo.currentKm) || 0) ? ro : lo; if(w[k]) res[k] = w[k]; else delete res[k]; return; }
         else if(k === 'carAec'){ const last = (out.carReadings || []).slice().sort((p,q)=>p.ts - q.ts).pop(); res[k] = last ? last.aec : lo[k]; return; }
         else mine = clash('Ajuste: ' + (names[k] || k));
       }

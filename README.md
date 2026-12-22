@@ -56,6 +56,8 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 ### 📊 Estadísticas
 - Selector de periodo (Todo, 12 meses, Este año, Este mes) con variación frente al periodo anterior
 - Destacadas: ahorro vs gasolina, coste por km y consumo
+- Consumo: el mismo que en Inicio (el que mide el coche; si no hay lecturas, por % de batería), con el equivalente de la red al lado
+- Km por mes: salen de cargas, taller, lecturas del coche y cuentakilómetros, y suman los km totales
 - Gasto mensual apilado (energía + mantenimiento) con media y proyección anual
 - Bloques de Energía, Dinero y Vehículo (km recorridos, CO₂ evitado, antigüedad)
 - kWh y km por mes, consumo por tramo y ahorro acumulado
@@ -119,6 +121,8 @@ Al seleccionar ubicación de carga:
 | Casa | 0,114 €/kWh (editable) |
 | Trabajo | 0,00 € (GRATIS) |
 | Otros | Manual (editable) |
+
+**Tipo de carga:** lenta (10 % de pérdidas) o rápida en corriente continua (5 %, estimado a partir de las [pruebas del ADAC](https://presse.adac.de/meldungen/adac-ev/technik/e-auto-am-schnelllader-so-viel-energie-geht-zwischen-ladesaeule-und-akku-verloren.html)). Cada carga guarda sus pérdidas al registrarse; las anteriores a esta opción siguen con el 10 %.
 
 El precio se calcula automáticamente:
 ```
@@ -203,3 +207,13 @@ Proyecto personal e independiente. **No está afiliado, patrocinado ni respaldad
 **Última actualización:** Noviembre 2026
 
 Hecho con ❤️ para propietarios del BYD Atto 3 EVO
+
+## 🧪 Pruebas
+
+Comprueban los cálculos (km, consumo, pérdidas de carga y ahorro) con las funciones reales de `index.html`. No instalan nada; hace falta Node 20 o posterior:
+
+```bash
+node --test tests/*.test.js
+```
+
+GitHub las ejecuta en cada subida.

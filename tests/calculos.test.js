@@ -1,0 +1,90 @@
+// Pruebas de los cálculos con las funciones reales de index.html (sin navegador ni dependencias): node --test tests/*.test.js
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+// Saca una declaración de primer nivel: hasta la primera línea en que el código compila por sí solo.
+function decl(name){
+  const m = new RegExp('^(?:function ' + name + '\\(|(?:const|let) ' + name + ' ?=)', 'm').exec(html);
+  assert.ok(m, 'no existe ' + name + ' en index.html');
+  const lines = html.slice(m.index, m.index + 20000).split('\n');
+  for(let i = 1; i <= lines.length; i++){
+    const src = lines.slice(0, i).join('\n');
+    try{ new vm.Script(src); return src.replace(/^(const|let) /, 'var '); }catch(e){ /* sigue con la línea siguiente */ }
+  }
+  throw new Error('no se pudo leer ' + name);
+}
+const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO2_PETROL','effOf','avgEff','kwhIsEst','kwhPerPercentWall','kwhOf','currentHomeRate','homeRateOf','homeEstCost',
+  'chargeCostOf','chargeCostIsAuto','getCurrentKm','consumptionIsReliable','getChargeWindow','socSegments','getSocConsumption','carConsumption','consumptionSource','computeAvgConsumption',
+  'savingsConsumption','currentFuelPrice','fuelPriceInfo','fuelPriceForDate','chargeFuelIsEst','chargeFrozenValues','chargeWorkSaving','chargeSavingParts','computeSavings','readingList','readingInterval',
+  'inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','monthSeries','readingsConsumption','periodMetrics'];
+const CODE = NAMES.map(decl).join('\n');
+
+const HOY = '2026-12-22';
+function app(state){
+  const ctx = vm.createContext({
+    state: { charges: [], carReadings: [], ...state, config: { avgConsumption: 17, electricRate: 0.15, refConsumption: 6.5, fuelPrice: 1.35, ...(state.config || {}) } }, fuelAuto: null,
+    chargeTs: c => new Date(c.date + 'T' + (c.time || '00:00')).getTime(), maintList: () => state.taller || [],
+    isoToday: () => HOY, isoLocal: () => HOY, shortDate: d => d
+  });
+  vm.runInContext(CODE, ctx);
+  return ctx;
+}
+const cerca = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, a + ' no es ' + b);
+const carga = (id, date, km, s0, s1, kwh, cost, location, extra) => ({ id, date, time: '20:00', km, socStart: s0, socEnd: s1, kwh, cost, location, cons: 18, refL: 6.5, rate: 0.15, homeRate: 0.114, fuelPrice: 1.4, fuelEst: false, ...extra });
+const CARGAS = [carga(1, '2026-10-05', 500, 40, 90, 41, 4.67, 'Casa'), carga(2, '2026-11-05', 900, 20, 80, 50, 0, 'Trabajo'), carga(3, '2026-12-05', 1300, 15, 85, 58, 25, 'Ionity')];
+const lectura = (date, km, aec) => ({ id: +new Date(date), ts: +new Date(date + 'T10:00'), date, time: '10:00', km, aec });
+const suma = l => l.reduce((s, x) => s + x.km, 0);
+
+test('los km de los meses suman el cuentakilómetros', () => {
+  const a = app({ charges: CARGAS, carReadings: [lectura('2026-12-20', 1500, 15)], config: { currentKm: 1500 } });
+  const m = a.monthSeries(null, null);
+  assert.equal(m.map(x => x.key + ':' + x.km).join(' '), '2026-10:500 2026-11:400 2026-12:600');
+  assert.equal(suma(m), a.getCurrentKm());
+  assert.equal(a.kmDriven('2026-12-01', '2026-12-31'), 600);
+});
+test('los km escritos a mano cuentan el día en que se escribieron', () => {
+  const a = app({ charges: CARGAS.slice(0, 2), config: { currentKm: 1200, currentKmDate: '2026-12-10' } });
+  assert.equal(a.monthSeries(null, null).map(x => x.km).join(), '500,400,300');
+});
+test('un registro con menos km que otro anterior no resta ni cuenta dos veces', () => {
+  const a = app({ charges: [...CARGAS, carga(4, '2026-12-10', 1100, null, null, 10, 1, 'Casa'), carga(5, '2026-12-15', 1400, null, null, 10, 1, 'Casa')] });
+  assert.equal(suma(a.monthSeries(null, null)), 1400);
+  assert.equal(a.kmDriven('2026-12-01', '2026-12-31'), 500);
+});
+test('manda el consumo del coche; sin lecturas, el del % de batería, y después el configurado', () => {
+  const s = { charges: CARGAS, carReadings: [lectura('2026-12-20', 1500, 15)] };
+  let c = app(s).carConsumption();
+  assert.equal(c.source, 'aec'); assert.equal(c.value, 15); cerca(c.wall, 15 / 0.9);
+  const a = app({ charges: CARGAS }); c = a.carConsumption();
+  assert.equal(c.source, 'soc'); cerca(c.value, (70 + 65) / 100 * a.VEHICLE_BATTERY_KWH / 800 * 100);
+  c = app({}).carConsumption();
+  assert.equal(c.source, 'config'); assert.equal(c.value, 17); assert.equal(c.wall, 17);
+});
+test('consumo de un periodo: entre lecturas si hay km suficientes; si no, por % de batería', () => {
+  const l = [lectura('2026-11-30', 1000, 16), lectura('2026-12-20', 1500, 15)];
+  let m = app({ charges: CARGAS, carReadings: l }).periodMetrics('2026-12-01', '2026-12-31');
+  assert.equal(m.consSrc, 'aec'); cerca(m.cons, (15 * 1500 - 16 * 1000) / 500);
+  m = app({ charges: CARGAS, carReadings: [lectura('2026-11-30', 1400, 16), lectura('2026-12-20', 1500, 15.9)] }).periodMetrics('2026-12-01', '2026-12-31');
+  assert.equal(m.consSrc, 'soc');
+});
+test('las cargas sin tipo conservan el 10 % de pérdidas', () => {
+  const a = app({}), c = { socStart: 20, socEnd: 80, kwh: null };
+  cerca(a.kwhOf(c), 0.6 * a.VEHICLE_BATTERY_KWH / 0.9);
+  cerca(a.kwhOf({ ...c, ctype: 'lenta', eff: 0.9 }), a.kwhOf(c));
+  cerca(a.kwhOf({ ...c, ctype: 'rapida', eff: 0.95 }), 0.6 * a.VEHICLE_BATTERY_KWH / 0.95);
+  assert.equal(a.effOf({ eff: 'x' }), 0.9); assert.equal(a.effOf({ eff: 9 }), 0.9);
+});
+test('la misma energía en la batería da los mismos km en carga lenta y rápida', () => {
+  const a = app({ carReadings: [lectura('2026-12-20', 1500, 15)] });
+  const km = eff => a.chargeSavingParts({ kwh: 45 / eff, cost: 10, date: HOY, fuelPrice: 1.4, ...a.chargeFrozenValues(eff) }).km;
+  cerca(km(0.9), 300); cerca(km(0.95), 300);
+});
+test('el pasado no cambia: ajustes, lecturas o cargas nuevas no reescriben el ahorro registrado', () => {
+  const antes = app({ charges: CARGAS }).computeSavings();
+  // cifras fijas: 149 kWh a 18 kWh/100 km frente a 6,5 l/100 km a 1,40 €/l
+  cerca(antes.gas, 149 / 18 * 6.5 * 1.4); cerca(antes.elec, 29.67); cerca(antes.work, 50 * 0.114);
+  const nueva = carga(9, '2026-12-21', 1700, 10, 80, 60, 30, 'Ionity', { cons: 17, ctype: 'rapida', eff: 0.95 });
+  const b = app({ charges: [...CARGAS, nueva], carReadings: [lectura('2026-12-20', 1500, 13)], config: { avgConsumption: 25, refConsumption: 9, electricRate: 0.9, homeRate: 0.5, fuelPrice: 3 } });
+  const solo = b.chargeSavingParts(nueva), total = b.computeSavings();
+  cerca(total.gas - solo.gas, antes.gas); cerca(total.elec - solo.cost, antes.elec); cerca(total.work, antes.work);
+});
