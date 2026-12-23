@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="EV Manager Evo — gestor integral del BYD Atto 3 EVO: cargas, mantenimiento, revisiones y notas.">
 <meta name="theme-color" content="#070b14">
-<script>try{var _t=localStorage.getItem("evManagerEvo:theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("evManagerEvo:theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}
+try{document.documentElement.setAttribute("data-home",localStorage.getItem("evManagerEvo:home")==="clasico"?"clasico":"moderno")}catch(e){document.documentElement.setAttribute("data-home","moderno")}</script>
 <style>html.framed body{display:none!important}</style>
 <script>
 // Metida en otra página podrían engañarte para pulsar algo sin verlo: ahí no se muestra, solo un enlace para abrirla aparte.
@@ -1673,7 +1674,7 @@ html.car .mc-detail b{font-size:22px}html.car .mc-plot{height:230px}
   .hg-q .ql-tile{container-type:size;flex-direction:column;justify-content:center;gap:clamp(2px,2cqh,8px);min-height:0;padding:4px 3px;border-radius:clamp(14px,20cqh,22px);overflow:hidden;text-align:center}
   .hg-q .ql-tile-icon,.hg-q .ql-tile-icon svg{width:clamp(22px,min(40cqh,34cqw),46px);height:clamp(22px,min(40cqh,34cqw),46px)}
   .hg-q .ql-tile-icon .logomask,.hg-q .ql-tile-icon .logoimg{width:auto;height:100%;aspect-ratio:4/3;max-width:100%}
-  .hg-q .ql-tile-label{font-size:clamp(10px,min(17cqh,11.5cqw),19px);line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:break-word;word-break:normal}
+  .hg-q .ql-tile-label{font-size:clamp(10px,min(17cqh,11.5cqw),19px);line-height:1.24;flex-shrink:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:break-word;word-break:normal}
   .hg-q .ql-tile-edit,.hg-q .ql-tile-delete{top:6px}.hg-q .ql-tile-edit{left:6px}.hg-q .ql-tile-delete{right:6px}
 }
 
@@ -1950,6 +1951,7 @@ html.car .hg-a .hga-c b{font-size:clamp(20px,min(13cqh,11cqw),38px);line-height:
 html.car .hg-cap{font-size:clamp(14px,7cqh,17px)}
 html.car .hl-foot{font-size:clamp(18px,10cqh,24px)}
 html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
+@container (max-height:66px){html.car .hg-q .ql-tile-label{-webkit-line-clamp:1;word-break:break-all}}
 
 /* Tableta y ventana estrecha: que quepan la tabla de cargas entera y los rótulos de Inicio */
 @media(min-width:821px) and (max-width:1150px){
@@ -1960,6 +1962,89 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
   html:not(.car) #page-charges .chg-table td .act-bar{gap:8px;min-width:210px}
   html:not(.car) .chg-table .act-bar .rb-tx{flex-basis:118px}
 }
+
+/* ================= Inicio moderno: la foto manda y las cifras van abajo, sin tarjetas (se elige en «Tema») ================= */
+.hm{display:none}
+html[data-home="moderno"] .home-grid{display:none!important}
+html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
+.hm-photo{display:none}
+.hm-clock{text-shadow:0 2px 14px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5);pointer-events:none}
+.hm-clock b{display:block;font:300 clamp(56px,12vh,122px)/1 var(--font-display);letter-spacing:2px;font-variant-numeric:tabular-nums}
+.hm-clock span{display:block;font-size:clamp(16px,2.3vh,22px);margin-top:6px}
+.hm-clock span::first-letter{text-transform:uppercase}
+.hm-rev{display:inline-flex;margin-top:14px;padding:9px 16px;border-radius:99px;background:rgba(18,22,30,.78);border:1px solid rgba(255,255,255,.2);color:#ffd27a;font:700 15px var(--font);cursor:pointer}
+.hm-rev[hidden]{display:none}
+.hm-links a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:6px;border-radius:18px;background:rgba(18,22,30,.72);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;text-align:center;text-decoration:none}
+.hm-links a:hover{background:rgba(30,37,49,.86)}
+.hm-ic{display:grid;place-items:center;height:32px;max-width:100%;color:#7fe3f3}
+.hm-ic svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:2}
+.hm-ic .logomask,.hm-ic .logoimg{width:46px;height:30px}
+.hm-links b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:700;line-height:1.3;max-width:100%;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.hm-none{font-size:14px;color:#dbe2ea;max-width:220px}
+.hm-s{display:flex;flex-direction:column;min-width:0;color:#fff;text-decoration:none}
+.hm-s .k{font-size:clamp(16px,2vh,19px);font-weight:600;color:#dbe2ea;white-space:nowrap}
+.hm-s .n{font:700 clamp(34px,min(6.4vh,3.7vw),64px)/1.1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-s .n small{font-size:max(.34em,14px);font-weight:600;color:#c9d2de;margin-left:.25em}
+.hm-g{height:clamp(22px,4.6vh,46px);margin:clamp(6px,1vh,10px) 0;max-width:330px;display:flex;align-items:flex-end;gap:6px}
+.hm-g svg{width:100%;height:100%;overflow:visible}
+.hm-g .bar{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(0deg,#0cc0df,#3ecf8e);min-height:4px}
+.hm-g .cel{flex:1;height:55%;align-self:center;border-radius:6px;background:rgba(255,255,255,.16)}
+.hm-g .cel.pre{background:rgba(255,255,255,.42)}.hm-g .cel.on{background:linear-gradient(0deg,#3ecf8e,#0cc0df)}
+.hm-g .trk{flex:1;height:10px;align-self:center;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.hm-g .trk i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#0cc0df,#3ecf8e)}
+.hm-s .d{font-size:clamp(14px,1.75vh,16px);font-weight:600;color:#dbe2ea;line-height:1.3}
+.hm-s .d b{color:#6fe6b0;font-weight:700}
+.hm-ver{color:rgba(255,255,255,.55);font-size:12px;font-weight:500;letter-spacing:.5px;font-variant-numeric:tabular-nums;pointer-events:none}
+@media(min-width:821px){
+  html[data-home="moderno"][data-page="dashboard"]{--veil:linear-gradient(180deg,rgba(5,7,12,.5) 0,rgba(5,7,12,.08) 26%,rgba(5,7,12,.05) 58%,rgba(5,7,12,.82) 80%,rgba(5,7,12,.95) 100%)}
+  html[data-home="moderno"] .hm{height:calc(100dvh - 130px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto;column-gap:20px;padding:clamp(6px,2vh,26px) 0 0}
+  html.car[data-home="moderno"] .hm{flex:1;height:auto;min-height:0}
+  .hm-top{padding-left:clamp(8px,1.6vw,30px)}
+  .hm-links{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--hm-rows,5),minmax(0,1fr));gap:9px;align-self:start;height:min(100%,calc(var(--hm-rows,5) * 103px));grid-auto-columns:clamp(92px,6.8vw,116px)}
+  .hm-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,44px);padding:clamp(10px,2vh,22px) clamp(8px,1.6vw,30px) 0;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .hm-ver{grid-column:1/-1;justify-self:center;margin-top:clamp(2px,.8vh,8px)}
+  html.car .hm-ver{font-size:14px}
+  html.car .hm-links{grid-auto-columns:clamp(104px,9vw,128px)}
+  html.car .hm-links b{font-size:16px;line-height:1.2}
+  html.car .hm-s .d{font-size:16px}
+  html.car .hm-s .k{font-size:18px}
+}
+@media(min-width:821px) and (max-height:760px){.hm-links a{gap:3px;padding:3px 5px;border-radius:15px}.hm-ic{height:26px}.hm-ic svg{width:26px;height:26px}.hm-ic .logomask,.hm-ic .logoimg{height:24px}}
+@media(min-width:821px) and (max-height:680px){.hm-links a{gap:1px;padding:2px 4px}.hm-ic{height:20px}.hm-ic svg{width:20px;height:20px}.hm-ic .logomask,.hm-ic .logoimg{height:20px}html.car .hm-links b{line-height:1.1}}
+@media(max-width:820px){
+  html[data-home="moderno"] .hm{color:var(--text)}
+  /* fondo liso debajo de la foto: al desplazar, el texto no se mezcla con ella */
+  .hm-top,.hm-stats,.hm-links{position:relative;background:var(--bg);margin:0 -16px;padding:0 16px 24px}
+  .hm-stats::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:34px;background:linear-gradient(0deg,var(--bg),transparent);pointer-events:none}
+  .hm-photo{display:block;height:calc(var(--banner) - 100px)}
+  .hm-clock,.hm-ver{display:none}
+  .hm-top:not(:has(.hm-rev:not([hidden]))){display:none}
+  .hm-rev{margin:0}
+  .hm-stats{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+  .hm-s{color:var(--text)}.hm-s .k,.hm-s .d,.hm-s .n small{color:var(--text-muted)}.hm-s .k{font-size:15px}.hm-s .d{font-size:13px}.hm-s .d b{color:var(--accent-2)}
+  .hm-s .n{font-size:clamp(26px,9vw,44px)}
+  .hm-g{height:38px;gap:4px}
+  .hm-g .cel,.hm-g .trk{background:color-mix(in srgb,var(--text) 14%,transparent)}.hm-g .cel.pre{background:color-mix(in srgb,var(--text) 36%,transparent)}
+  .hm-links{order:3;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+  .hm-links a{min-height:84px;background:var(--glass);border-color:var(--glass-bd);color:var(--text)}
+  .hm-ic{color:var(--accent)}.hm-none{color:var(--text-muted);grid-column:1/-1;max-width:none}
+}
+@media(max-width:360px){.hm-stats{gap:24px 14px}.hm-s .k{font-size:14px}.hm-s .n small{font-size:12px;margin-left:.15em}}
+/* Fondos de estudio: luz detrás y el coche recortado encima */
+.bg-est{position:absolute;left:50%;bottom:22%;width:min(52vw,88vh);transform:translateX(-50%)}
+.bg-est img{display:block;width:100%;height:auto;position:relative}
+.bg-est::before{content:"";position:absolute;left:0;right:-2%;bottom:-7%;height:32%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.95) 40%,transparent)}
+@media(min-width:821px) and (min-aspect-ratio:5/4){html[data-home="moderno"] .bg-est{width:min(52vw,88vh,max(36vw,100vw - var(--hm-cols,1)*2*max(9.4vw,128px)))}}
+@media(max-width:820px){.bg-est{bottom:13%;width:70%}}
+/* Selector de diseño, junto a los temas */
+.home-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 16px}
+.home-pick button{display:flex;flex-direction:column;gap:8px;padding:8px;border:2px solid var(--border);border-radius:12px;background:var(--bg-2);color:var(--text);cursor:pointer;text-align:left;min-width:0;font:inherit}
+.home-pick button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hp-prev{position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:5px;height:74px;padding:8px;border-radius:8px;background:radial-gradient(circle at 50% 45%,#1f56cc,#070b14 70%)}
+.hp-prev i{display:block;height:9px;border-radius:3px;background:#e8eef5}
+.hp-prev .k{position:absolute;left:8px;top:8px;width:26%;height:12px}.hp-prev .l{position:absolute;right:8px;top:8px;width:9px;height:34px;opacity:.6}
+.hp-prev.c{grid-template-columns:24% 24%;justify-content:space-between;align-items:stretch}.hp-prev.c i{height:auto;opacity:.75}
+.hp-t{padding:0 2px 2px}.hp-t b{display:block;font-size:14px}.hp-t small{display:block;font-size:12px;color:var(--text-muted);line-height:1.35}
 </style>
 </head>
 <body>
@@ -2031,6 +2116,13 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
 
       <!-- DASHBOARD -->
       <section class="page" id="page-dashboard">
+        <div class="hm" id="homeModern">
+          <div class="hm-photo"></div>
+          <div class="hm-top"><div class="hm-clock" id="hmClock"><b></b><span></span></div><button type="button" class="hm-rev" id="hmRev" hidden></button></div>
+          <nav class="hm-links" id="hmLinks" aria-label="Accesos"></nav>
+          <div class="hm-stats" id="hmStats"></div>
+          <div class="hm-ver" id="hmVersion"></div>
+        </div>
         <div class="home-grid">
           <div class="hg-photo"></div>
           <div class="hg-clock" id="homeClock"><b></b><span></span></div>
@@ -2153,7 +2245,7 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
 
         <div class="card set-card" id="bgCard">
           <div class="card-head"><h2>Fondo de pantalla</h2></div>
-          <p class="set-help">Automático muestra uno al azar cada vez que abres o recargas la web y lo cambia solo cada 4-7 minutos. O fija el que más te guste.</p>
+          <p class="set-help">Al azar muestra uno distinto cada vez que abres o recargas la web y lo cambia solo cada 4-7 minutos. O fija el que más te guste.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="bgMode" class="input" aria-label="Fondo" style="min-width:200px"></select><button type="button" class="btn btn-ghost btn-sm" id="bgNext">Otro al azar</button></div>
         </div>
 
@@ -2385,8 +2477,12 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
 <!-- Import confirm modal -->
 <div class="overlay" id="themeOverlay">
   <div class="modal" style="max-width:520px">
-    <h3>Elegir tema</h3>
-    <p>El tema se guarda en este dispositivo.</p>
+    <h3>Tema y diseño de Inicio</h3>
+    <p>El tema y el diseño se guardan en este dispositivo.</p>
+    <div class="home-pick" id="homePick" role="group" aria-label="Diseño de Inicio">
+      <button type="button" data-home-set="moderno"><span class="hp-prev"><i class="k"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></span><span class="hp-t"><b>Moderno</b><small>El coche a la vista y las cifras abajo</small></span></button>
+      <button type="button" data-home-set="clasico"><span class="hp-prev c"><i></i><i></i><i></i><i></i></span><span class="hp-t"><b>Clásico</b><small>Tarjetas a los dos lados</small></span></button>
+    </div>
     <div class="theme-grid" id="themeGrid"></div>
     <div class="modal-actions"><button type="button" class="btn btn-primary" id="themeClose">Listo</button></div>
   </div>
@@ -2666,7 +2762,7 @@ html.car .hg-q .ql-tile-label{font-size:clamp(16px,9cqh,20px)}
    ============================================================ */
 
 const STORAGE_KEY = 'evManagerEvo:v1';
-const THEME_KEY = 'evManagerEvo:theme';
+const THEME_KEY = 'evManagerEvo:theme', HOME_KEY = 'evManagerEvo:home';
 
 const ICONS = {
   dots: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
@@ -2758,7 +2854,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230745';   // AAAAMMDDHHMM
+const APP_VERSION = '202612230808';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -2972,7 +3068,16 @@ function applyTheme(theme){
   try{ renderFunTiles(getCurrentKm(), state.charges.reduce((a,x)=>a+kwhOf(x),0)); }catch(e){}
   refreshCharts();
 }
+// Diseño de Inicio: «moderno» (la foto y cuatro cifras) o «clasico» (tarjetas). Se guarda en este dispositivo, como el tema.
+const homeStyle = () => document.documentElement.getAttribute('data-home') === 'clasico' ? 'clasico' : 'moderno';
+function applyHomeStyle(v){
+  document.documentElement.setAttribute('data-home', v === 'clasico' ? 'clasico' : 'moderno');
+  try{ localStorage.setItem(HOME_KEY, homeStyle()); }catch(e){}
+  markHomeStyle();
+}
+function markHomeStyle(){ document.querySelectorAll('[data-home-set]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.homeSet === homeStyle()))); }
 function buildThemePicker(){
+  markHomeStyle();
   const grid = document.getElementById('themeGrid'); if(!grid || grid.children.length) return;
   grid.innerHTML = THEMES.map(t=>
     '<button type="button" class="theme-card" data-theme="' + t.id + '" aria-label="' + t.name + '">' +
@@ -3320,6 +3425,7 @@ function tickClock(){
   const d = new Date();
   el.firstElementChild.textContent = d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
   el.lastElementChild.textContent = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
+  const m = document.getElementById('hmClock'); m.firstElementChild.textContent = el.firstElementChild.textContent; m.lastElementChild.textContent = el.lastElementChild.textContent;
 }
 setInterval(tickClock, 15000);
 function renderHomeCards(){
@@ -3361,6 +3467,23 @@ function renderHomeCards(){
         '<polyline fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="' + line + '"/>';
     } else sp.innerHTML = '<line x1="0" y1="28" x2="200" y2="28" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>';
   }
+}
+/* Inicio moderno: las mismas cifras que el clásico, en cuatro bloques sin tarjeta */
+function renderHomeModern(){
+  const box = document.getElementById('hmStats'); if(!box) return;
+  const from = id => document.getElementById(id), cls = q => [...document.querySelectorAll(q)];
+  const block = (href, k, n, u, g, d) => '<a class="hm-s" href="' + href + '"><span class="k">' + k + '</span><span class="n">' + n + (u ? '<small>' + u + '</small>' : '') + '</span><span class="hm-g" aria-hidden="true">' + g + '</span><span class="d">' + d + '</span></a>';
+  const last = [...state.charges].sort(chargeCmpDesc)[0], v = last ? chargeView(last) : null;
+  const sv = computeSavings(), has = sv.kwhTotal > 0, total = state.charges.reduce((x,c)=>x + kwhOf(c), 0), cols = cls('#homeCount .hg-cols i'), n = cols.length;
+  const paid = has && sv.gas > 0 ? Math.max(0, Math.min(100, sv.saved / sv.gas * 100)) : 0;
+  box.innerHTML =
+    block('#datos', 'Consumo real', escapeHtml(from('sideConsumption').textContent), 'kWh/100 km', '<svg viewBox="0 0 200 50" preserveAspectRatio="none">' + from('homeSpark').innerHTML.replace(/spG/g, 'hmG') + '</svg>', '<b>' + fmtNum(getCurrentKm()) + '</b> km recorridos') +
+    block('#cargas', 'Última carga', v && v.kwh > 0 ? (v.kwhEst ? '≈ ' : '') + nf(v.kwh, 2) : '—', v && v.kwh > 0 ? 'kWh' : '', cls('#homeLast .hl-cells i').map(i=>'<i class="cel ' + i.className + '"></i>').join(''), v ? escapeHtml(chargeDateLabel(last)) + (v.free ? ' · <b>Gratis</b>' : v.cost != null ? ' · <b>' + fmtEUR(v.cost) + '</b>' : '') : 'Aún sin cargas') +
+    block('#cargas', 'Cargas · ' + state.charges.length, nf(total, 1), 'kWh', cols.map(i=>'<i class="bar" style="height:' + i.style.height + '"></i>').join(''), n > 1 ? 'Tus ' + n + ' últimas cargas' : n ? 'Tu primera carga' : 'Aún sin cargas') +
+    block('#datos', 'Ahorro vs gasolina', has ? fmtEUR(sv.saved) : '—', '', '<span class="trk"><i style="width:' + paid.toFixed(1) + '%"></i></span>', has ? 'Pagado <b>' + fmtEUR(sv.elec) + '</b> de ' + fmtEUR(sv.gas) : 'Registra cargas para calcularlo');
+  // la revisión solo aparece cuando ya toca, igual que la tarjeta del clásico
+  const rev = from('hmRev'), soon = !document.querySelector('.home-grid').classList.contains('no-rev');
+  rev.hidden = !soon; if(soon) rev.textContent = 'Revisión: ' + from('sideNextRevision').textContent;
 }
 function renderDashboard(){
   renderQuickLinks();
@@ -3575,6 +3698,7 @@ function renderSavings(){
       q('svSave').textContent = has ? fmtEUR(r.saved) : '—'; q('svSave').style.color = r.saved < 0 ? 'var(--danger)' : '';
       q('svWork').textContent = has ? fmtEUR(r.work) : '—';
       q('svPct').textContent = has && r.gas > 0 ? '−' + Math.round((1 - r.elec / r.gas) * 100) + ' %' : ''; } }
+  renderHomeModern();
   document.querySelectorAll('[data-save="gas"]').forEach(el=>{ el.textContent = has ? fmtEUR(r.gas) : '—'; });
   document.querySelectorAll('[data-save="elec"]').forEach(el=>{ el.textContent = has ? fmtEUR(r.elec) : '—'; });
   if(document.getElementById('chgSummary')) renderChargesSummary();
@@ -4867,6 +4991,10 @@ function renderQuickLinks(){
   // en el coche no se desplaza y los accesos ocupan toda la columna derecha: 2 columnas hasta 6, 3 hasta 9, 4 hasta 12 y luego 5 (más filas)
   const cols = links.length <= 4 ? 2 : links.length <= 9 ? 3 : links.length <= 16 ? 4 : 5;
   document.getElementById('page-dashboard').dataset.qlcols = cols; grid.style.setProperty('--ql-cols', cols); grid.style.setProperty('--ql-rows', Math.max(1, Math.ceil(links.length / cols)));
+  const hm = document.getElementById('hmLinks'), hc = Math.max(1, Math.ceil(links.length / 5));   // moderno: columnas de 5 como mucho, a la derecha
+  document.documentElement.style.setProperty('--hm-cols', hc);   // el coche de los fondos de estudio les deja sitio
+  hm.style.setProperty('--hm-rows', Math.max(1, Math.ceil(links.length / hc)));
+  hm.innerHTML = links.length ? links.map(l=>'<a ' + linkAttrs(l) + ' title="' + escapeAttr(l.title) + '"><span class="hm-ic"' + (linkHasColor(l) ? ' style="color:' + linkColor(l) + '"' : '') + '>' + linkIconHtml(l) + '</span><b>' + escapeHtml(l.title) + '</b></a>').join('') : '<p class="hm-none">Marca con ★ en Enlaces los accesos que quieras ver aquí.</p>';
   grid.innerHTML = links.length ? links.map(l=>`
     <a class="ql-tile" ${linkAttrs(l)} title="${escapeAttr(l.title)}">
       <div class="ql-tile-icon${linkIconWide(l) ? ' wide' : ''}"${linkHasColor(l) ? ' style="color:' + linkColor(l) + '"' : ''}>${linkIconHtml(l)}</div>
@@ -6338,6 +6466,8 @@ function setupEventListeners(){
     tryAdd('setupTopBtn', ()=>{ navigate('setup'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
     tryAdd('reloadBtn', async()=>{ await publishedVersion(4000); location.reload(); });
     tryAdd('themeMenuBtn', ()=>{ buildThemePicker(); document.getElementById('themeOverlay').classList.add('open'); const dd = document.getElementById('moreMenuDropdown'); if(dd) dd.classList.remove('open'); });
+    tryAdd('hmRev', openRevisions);
+    tryAdd('homePick', e=>{ const b = e.target.closest('[data-home-set]'); if(b) applyHomeStyle(b.dataset.homeSet); });
     tryAdd('themeClose', ()=>document.getElementById('themeOverlay').classList.remove('open'));
 
     tryAdd('addLinkBtn', ()=>{ openQuickLinks(); document.getElementById('moreMenuDropdown').classList.remove('open'); });
@@ -6914,7 +7044,7 @@ function setupDriveAuto(){
 }
 function setupDrive(){
   const av = document.getElementById('appVersion'); if(av) av.textContent = 'Versión de la web: ' + APP_VERSION;
-  document.getElementById('homeVersion').textContent = 'v' + APP_VERSION;
+  document.getElementById('homeVersion').textContent = document.getElementById('hmVersion').textContent = 'v' + APP_VERSION;
   const syncBtn = document.getElementById('syncBtn');
   if(syncBtn){
     syncBtn.addEventListener('click', async ()=>{
@@ -7099,49 +7229,59 @@ document.addEventListener('DOMContentLoaded', init);
 (function(){
   const NAMES = ['Costa panorámica','Avenida moderna','Paisaje alpino','Bosque','Marina','Costa volcánica','Villa','Campos dorados','Tenerife · Teide','Tenerife · Los Gigantes','Frontal al atardecer','Tres cuartos trasero','Tres cuartos delantero','Perfil lateral'];
   const FILES = ['01_costa_panoramica','02_avenida_moderna','03_paisaje_alpino','04_bosque','05_marina','06_costa_volcanica','07_villa','08_campos_dorados','09_tenerife_teide','10_tenerife_los_gigantes','11_frontal_atardecer','12_tres_cuartos_trasero','13_tres_cuartos_delantero','14_perfil_lateral'];
+  // Fondos de estudio: luz de color y el coche recortado encima (images/estudio)
+  const STUDIO = [['Halos', [['halo_azul','Halo azul'],['halo_violeta','Halo violeta'],['halo_rojo','Halo rojo'],['halo_dorado','Halo dorado'],['halo_verde','Halo verde'],['halo_turquesa','Halo turquesa']]],
+    ['Puestas de sol y degradados', [['sol_ocaso','Ocaso'],['sol_flamenco','Flamenco'],['sol_brasa','Brasa'],['sol_glaciar','Glaciar'],['sol_boreal','Boreal']]],
+    ['Aros de luz', [['aro_arcoiris','Aro arcoíris'],['aro_azul','Aro azul'],['aro_violeta','Aro violeta'],['aro_rojo','Aro rojo'],['aro_dorado','Aro dorado']]]];
+  const PHOTOS = FILES.map((f, i) => String(i)), STUDIOS = STUDIO.flatMap(g => g[1].map(x => 's:' + x[0]));
+  const POOLS = { auto: [...PHOTOS, ...STUDIOS], fotos: PHOTOS, estudio: STUDIOS };
   const MODE_KEY = 'evBgMode';
-  const MIN_MS = 4 * 60 * 1000, MAX_MS = 7 * 60 * 1000, KEY = 'evBgRot';
+  const MIN_MS = 4 * 60 * 1000, MAX_MS = 7 * 60 * 1000;
   const layers = [document.getElementById('bgA'), document.getElementById('bgB')];
   if (!layers[0] || !layers[1]) return;
-  let cur = -1, front = 0, nextAt = 0;
-  const save = () => {};
-  function show(i, instant) {
-    const back = 1 - front, L = layers[back], url = 'images/fondos/' + FILES[i] + '.jpg';
-    const img = new Image();
-    img.onload = () => {
+  let cur = '', front = 0, nextAt = 0, asked = '';
+  const load = url => new Promise((ok, no) => { const m = new Image(); m.onload = ok; m.onerror = no; m.src = url; });
+  function show(id, instant) {
+    const studio = id.startsWith('s:'), url = studio ? 'images/estudio/' + id.slice(2) + '.jpg' : 'images/fondos/' + FILES[+id] + '.jpg', car = 'images/estudio/coche.webp';
+    asked = id;
+    Promise.all([load(url), studio ? load(car) : null]).then(() => {
+      if (asked !== id) return;   // mientras cargaba se eligió otro
+      const back = 1 - front, L = layers[back];
       L.style.background = 'url(' + url + ') center/cover no-repeat';
+      L.innerHTML = studio ? '<div class="bg-est"><img src="' + car + '" alt="" width="1300" height="683"></div>' : '';
       if (instant) L.style.transition = 'none';
       L.classList.add('on'); layers[front].classList.remove('on');
       if (instant) { void L.offsetWidth; L.style.transition = ''; }
       front = back;
-    };
-    img.src = url;
+    }).catch(() => {});
   }
   function change(instant) {
-    let i; do { i = Math.floor(Math.random() * FILES.length); } while (i === cur && FILES.length > 1);
+    const pool = POOLS[mode] || POOLS.auto;
+    let i; do { i = pool[Math.floor(Math.random() * pool.length)]; } while (i === cur);
     cur = i; show(i, instant);
     nextAt = Date.now() + MIN_MS + Math.random() * (MAX_MS - MIN_MS);
-    save();
   }
   let mode = 'auto'; try { mode = localStorage.getItem(MODE_KEY) || 'auto'; } catch (e) {}
-  const fixedIdx = () => { const n = parseInt(mode, 10); return mode !== 'auto' && n >= 0 && n < FILES.length ? n : -1; };
+  if (!POOLS[mode] && !POOLS.auto.includes(mode)) mode = 'auto';
+  const fixed = () => !POOLS[mode];
   window.evBg = {
-    names: NAMES, get mode() { return fixedIdx() >= 0 ? String(fixedIdx()) : 'auto'; },
+    names: NAMES, get mode() { return mode; },
     setMode(m) {
       mode = m; try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
-      if (fixedIdx() >= 0) { cur = fixedIdx(); show(cur, false); nextAt = Infinity; save(); } else change(false);
+      if (fixed()) { cur = mode; show(cur, false); nextAt = Infinity; } else change(false);
     },
     next() { change(false); }
   };
-  if (fixedIdx() >= 0) { cur = fixedIdx(); nextAt = Infinity; show(cur, true); }
+  if (fixed()) { cur = mode; nextAt = Infinity; show(cur, true); }
   else change(true);
   const bm = document.getElementById('bgMode');
   if (bm) {
-    bm.innerHTML = '<option value="auto">Automático (al azar)</option>' + NAMES.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('');
+    const opts = l => l.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join(''), group = (t, l) => '<optgroup label="' + t + '">' + opts(l) + '</optgroup>';
+    bm.innerHTML = group('Al azar', [['auto', 'Al azar: todos'], ['fotos', 'Al azar: solo fotos'], ['estudio', 'Al azar: halos, degradados y aros']]) + STUDIO.map(([t, l]) => group(t, l.map(([f, n]) => ['s:' + f, n]))).join('') + group('Fotos', NAMES.map((n, i) => [String(i), n]));
     bm.value = window.evBg.mode;
     bm.addEventListener('change', () => window.evBg.setMode(bm.value));
     const nb = document.getElementById('bgNext');
-    if (nb) nb.addEventListener('click', () => { if (window.evBg.mode !== 'auto') { bm.value = 'auto'; window.evBg.setMode('auto'); } else window.evBg.next(); });
+    if (nb) nb.addEventListener('click', () => { if (fixed()) { bm.value = 'auto'; window.evBg.setMode('auto'); } else window.evBg.next(); });
   }
   setInterval(() => { if (!document.hidden && Date.now() >= nextAt) change(false); }, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() >= nextAt) change(false); });

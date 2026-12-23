@@ -83,7 +83,8 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 ### 🎨 Interfaz Moderna
 - Diseño **multicolor con gradientes** modernos (cyan, verde neón, rosa)
 - **Completamente responsive** (escritorio, tablet, móvil)
-- Tema oscuro/claro con toggle
+- Tema y diseño de Inicio en «⋮» → «Tema»: 12 temas y dos diseños, **Moderno** (la foto a la vista, cuatro cifras abajo y accesos a la derecha) y **Clásico** (tarjetas a los dos lados). Se guarda en cada dispositivo
+- Fondo de pantalla en Configuración: fotos (`images/fondos/`) o fondos de estudio (`images/estudio/`: halos, puestas de sol y aros, con el coche recortado encima); fijo o al azar
 - Iconos grandes y claros (optimizado para pantalla de coche)
 - Transiciones suaves y efectos hover
 
