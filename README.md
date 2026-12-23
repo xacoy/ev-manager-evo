@@ -53,7 +53,7 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 - Informe para imprimir o guardar en PDF desde Datos
 
 ### ⬇️ Descargas (en Documentos)
-- Pestaña con fondos de pantalla para descargar (JPG 2560×1600, en `public/descargas/`): oscuros, minimalistas de tono medio y coloridos (incluye arcos de color), en secciones desplegables
+- Pestaña con fondos de pantalla para descargar (JPG 2560×1600, en `public/descargas/`): brillo desde abajo; halos, líneas y aros; paisajes y cielo; formas y texturas; arcos y anillos; y tonos suaves, en secciones desplegables
 - Para añadir más fondos de la web, copia el archivo a esa carpeta y añádelo a `DOWNLOADS` en `index.html`
 
 ### 📝 Notas
