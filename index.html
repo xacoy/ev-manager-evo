@@ -728,7 +728,8 @@ button{cursor:pointer}
 .dl-acts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .dl-acts .btn{margin-top:0;width:100%}
 .dl-ask{font-size:12px;font-weight:700;color:var(--text);text-align:center}
-.dl-danger{background:var(--danger);color:#fff;border:0}
+.dl-hacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dl-hacts .dl-ask{flex:1 0 100%;text-align:left;font-size:14px}
+.dl-danger{background:#c22f3a;color:#fff;border:0}
 .dl-hidden{font-size:14px}
 .dl-head{flex-wrap:wrap}.dl-head.open #dlRestore{flex:1 0 100%}
 .dl-hidden summary{cursor:pointer;color:var(--text-muted);font-weight:700;list-style:none;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-full)}
@@ -2757,7 +2758,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230742';   // AAAAMMDDHHMM
+const APP_VERSION = '202612230745';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -4166,16 +4167,13 @@ const DOWNLOADS = [
     ['fondo_07_carretera.jpg','Carretera','465 KB'],
     ['fondo_oscuro_21_estelas.jpg','Estelas','597 KB'],
     ['fondo_oscuro_20_ciudad.jpg','Ciudad de noche','194 KB'],
-    ['fondo_oscuro_15_teide_noche.jpg','Teide de noche','227 KB'],
     ['fondo_color_x_sintetica.jpg','Montañas sintéticas','1227 KB'],
     ['fondo_09_aurora.jpg','Aurora','619 KB'],
     ['fondo_oscuro_14_via_lactea.jpg','Vía Láctea','260 KB'],
-    ['fondo_10_nebulosa.jpg','Nebulosa','897 KB'],
     ['fondo_oscuro_13_eclipse.jpg','Eclipse','200 KB'],
     ['fondo_medio_07_luna.jpg','Luna','308 KB'],
     ['fondo_medio_09_montanas.jpg','Montañas','312 KB'],
-    ['fondo_medio_10_olas.jpg','Olas','313 KB'],
-    ['fondo_medio_17_desierto.jpg','Dunas','307 KB'] ] },
+    ['fondo_medio_10_olas.jpg','Olas','313 KB'] ] },
   { cat: 'formas', group: 'Formas y texturas', thumbs: true, items: [
     ['fondo_amarillo_09_circuito.jpg','Circuito dorado','393 KB'],
     ['fondo_oscuro_16_circuito.jpg','Circuito','380 KB'],
@@ -4192,9 +4190,7 @@ const DOWNLOADS = [
     ['fondo_03_hex.jpg','Panal','1120 KB'],
     ['fondo_color_oscuro_01_verde_panal.jpg','Verde panal','1139 KB'],
     ['fondo_04_blade.jpg','Blade','922 KB'],
-    ['fondo_color_oscuro_08_lima_blade.jpg','Lima blade','905 KB'],
     ['fondo_05_carga.jpg','Carga','726 KB'],
-    ['fondo_color_oscuro_04_ambar_carga.jpg','Ámbar carga','724 KB'],
     ['fondo_color_oscuro_06_naranja_topografia.jpg','Naranja topografía','899 KB'],
     ['fondo_11_topografia.jpg','Topografía','900 KB'],
     ['fondo_02_velocidad.jpg','Velocidad','844 KB'],
@@ -4202,44 +4198,50 @@ const DOWNLOADS = [
     ['fondo_color_x_cubos_rojos.jpg','Cubos rojos','711 KB'],
     ['fondo_oscuro_22_lava.jpg','Lava','279 KB'],
     ['fondo_oscuro_x_ondas_negras.jpg','Ondas negras','592 KB'],
-    ['fondo_medio_x_ondas_arena.jpg','Ondas arena','767 KB'],
-    ['fondo_color_x_esferas.jpg','Esferas','441 KB'] ] },
+    ['fondo_medio_x_ondas_arena.jpg','Ondas arena','767 KB'] ] },
   { cat: 'arcos', group: 'Arcos y anillos', thumbs: true, items: [
-    ['fondo_arcos_01_arcos_abajo.jpg','Arco iris','263 KB'],
     ['fondo_arcos_00_arcoiris_clasico.jpg','Arco iris clásico','308 KB'],
     ['fondo_arcos_02_arcos_neon.jpg','Arcos neón','269 KB'],
-    ['fondo_arcos_03_arcos_calidos.jpg','Arcos cálidos','252 KB'],
     ['fondo_arcos_06_arcos_arriba.jpg','Arcos invertidos','594 KB'],
     ['fondo_arcos_04_arcos_lateral.jpg','Arcos laterales','603 KB'],
     ['fondo_arcos_05_arcos_esquina.jpg','Arcos esquina','626 KB'],
-    ['fondo_arcos_07_arcos_esmeralda.jpg','Arcos esmeralda','614 KB'],
-    ['fondo_arcos_08_anillos_color.jpg','Anillos de color','719 KB'] ] }
+    ['fondo_arcos_07_arcos_esmeralda.jpg','Arcos esmeralda','614 KB'] ] }
 ];
 const DL_CATS = DOWNLOADS.map(g=>[g.cat, g.group]);
 const dlOpen = new Set();
+// «archivo.jpg»: eliminado, se puede restaurar. «!archivo.jpg»: eliminado definitivamente, no vuelve a salir ni en «Eliminados».
 function wallHidden(){ return state.hiddenWalls || []; }
+function wallGone(){ return new Set(wallHidden().filter(f=>f[0] === '!').map(f=>f.slice(1))); }
 function renderDownloads(){
-  const hidden = new Set(wallHidden());
+  const gone = wallGone(), hidden = new Set(wallHidden().map(f=>f.replace(/^!/, '')));
   const item = (g,[f,t,sz])=>{
     const url = 'public/descargas/' + f, th = g.thumbs ? 'public/descargas/thumbs/' + f : url;
     return '<div class="dl-item" data-f="' + f + '"><a href="' + url + '" target="_blank" rel="noopener"><img src="' + th + '" alt="' + t + '" loading="lazy"></a><div class="dl-info"><b>' + t + '</b><small>' + f.split('.').pop().toUpperCase() + ' · ' + sz + '</small><div class="dl-acts"><a class="btn btn-primary btn-sm" href="' + url + '" download="' + f + '">Descargar</a><button type="button" class="btn btn-ghost btn-sm dl-del" data-f="' + f + '" title="Eliminar este fondo">Eliminar</button></div></div></div>';
   };
   const det = (c,label,count,body)=>'<details class="dl-cat" data-cat="' + c + '"' + (dlOpen.has(c) ? ' open' : '') + '><summary><span>' + label + '</span><small>' + count + '</small></summary>' + body + '</details>';
-  const total = DOWNLOADS.reduce((a,g)=>a + g.items.length, 0), shown = DOWNLOADS.reduce((a,g)=>a + g.items.filter(i=>!hidden.has(i[0])).length, 0);
   const names = {}; DOWNLOADS.forEach(g=>g.items.forEach(i=>names[i[0]] = i[1] + ' (' + (DL_CATS.find(c=>c[0] === g.cat) || ['', g.cat])[1] + ')'));
   document.getElementById('dlRestore').parentElement.classList.remove('open');
-  document.getElementById('dlRestore').innerHTML = total > shown ? '<details class="dl-hidden"><summary>Eliminados (' + (total - shown) + ')</summary><ul>' + [...hidden].filter(f=>names[f]).map(f=>'<li>' + names[f] + '</li>').join('') + '</ul><button type="button" class="btn btn-ghost btn-sm" id="dlRestoreBtn">Restaurar todos</button></details>' : '';
+  const back = [...hidden].filter(f=>names[f] && !gone.has(f));
+  document.getElementById('dlRestore').innerHTML = back.length ? '<details class="dl-hidden"><summary>Eliminados (' + back.length + ')</summary><ul>' + back.map(f=>'<li>' + names[f] + '</li>').join('') + '</ul><div class="dl-hacts"><button type="button" class="btn btn-ghost btn-sm" id="dlRestoreBtn">Restaurar todos</button><button type="button" class="btn btn-sm dl-danger" id="dlPurgeBtn">Eliminar definitivamente</button></div></details>' : '';
   document.getElementById('dlList').innerHTML = DL_CATS.map(([c,label])=>{
     const gs = DOWNLOADS.filter(g=>g.cat === c).map(g=>({...g, items:g.items.filter(i=>!hidden.has(i[0]))})).filter(g=>g.items.length);
     const n = gs.reduce((a,g)=>a + g.items.length, 0), sub = gs.length > 1;
     if(!n) return '';
     return det(c, label, n + ' fondos', gs.map(g=>(sub ? '<div class="dl-group">' + g.group + '</div>' : '') + '<div class="dl-grid">' + g.items.map(i=>item(g,i)).join('') + '</div>').join(''));
-  }).join('') || '<p class="dl-empty">No queda ningún fondo. Pulsa «Restaurar eliminados» para recuperarlos.</p>';
+  }).join('') || '<p class="dl-empty">No queda ningún fondo a la vista.</p>';
 }
 /* Eliminar pide confirmación en la propia ficha; los fondos quitados se pueden restaurar y la lista se sincroniza con el resto de datos. */
 function wallAskDelete(f){
   const card = document.querySelector('.dl-item[data-f="' + f + '"] .dl-acts'); if(!card) return;
   card.innerHTML = '<div class="dl-ask">¿Eliminar este fondo?</div><button type="button" class="btn btn-ghost btn-sm" data-wallcancel="' + f + '">Cancelar</button><button type="button" class="btn btn-sm dl-danger" data-wallok="' + f + '">Eliminar</button>';
+}
+function wallAskPurge(){
+  const n = document.querySelectorAll('.dl-hidden li').length, a = document.querySelector('.dl-hacts'); if(!a) return;
+  a.innerHTML = '<div class="dl-ask" role="alert">¿Eliminar definitivamente ' + (n === 1 ? 'este fondo? No podrás restaurarlo.' : 'estos ' + n + ' fondos? No podrás restaurarlos.') + '</div><button type="button" class="btn btn-ghost btn-sm" id="dlPurgeNo">Cancelar</button><button type="button" class="btn btn-sm dl-danger" id="dlPurgeOk">Eliminar</button>';
+  document.getElementById('dlPurgeNo').focus();
+}
+function wallPurge(){
+  state.hiddenWalls = Array.from(new Set(wallHidden().map(f=>f[0] === '!' ? f : '!' + f))); saveState(); renderDownloads(); toast('Fondos eliminados definitivamente', 'info');
 }
 function wallDelete(f){
   state.hiddenWalls = Array.from(new Set([...wallHidden(), f])); saveState(); renderDownloads(); toast('Fondo eliminado', 'info');
@@ -4445,7 +4447,10 @@ function setupDocs(){
     if(d) wallAskDelete(d.dataset.f); else if(ok) wallDelete(ok.dataset.wallok); else if(no) renderDownloads();
   });
   document.getElementById('dlRestore').addEventListener('toggle', e=>e.currentTarget.parentElement.classList.toggle('open', e.target.open), true);
-  document.getElementById('dlRestore').addEventListener('click', e=>{ if(e.target.closest('#dlRestoreBtn')){ state.hiddenWalls = []; saveState(); renderDownloads(); toast('Fondos restaurados', 'success'); } });
+  document.getElementById('dlRestore').addEventListener('click', e=>{ if(e.target.closest('#dlRestoreBtn')){ state.hiddenWalls = wallHidden().filter(f=>f[0] === '!'); saveState(); renderDownloads(); toast('Fondos restaurados', 'success'); }
+    else if(e.target.closest('#dlPurgeBtn')) wallAskPurge();
+    else if(e.target.closest('#dlPurgeOk')) wallPurge();
+    else if(e.target.closest('#dlPurgeNo')){ renderDownloads(); document.querySelector('.dl-hidden').open = true; document.getElementById('dlPurgeBtn').focus(); } });
   document.getElementById('dlList').addEventListener('toggle', e=>{ const d = e.target; if(d.dataset && d.dataset.cat){ d.open ? dlOpen.add(d.dataset.cat) : dlOpen.delete(d.dataset.cat); } }, true);
   document.getElementById('docTabs').addEventListener('click', e=>{ const b = e.target.closest('[data-tab]'); if(b) setDocTab(b.dataset.tab); });
   document.getElementById('docCatBar').addEventListener('click', e=>{ const b = e.target.closest('[data-cat]'); if(!b) return; docFilterCat = b.dataset.cat; docFilterSub = ''; renderDocs(); });
