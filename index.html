@@ -2131,10 +2131,10 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
             <div class="hga-head"><div class="info-label">Resumen de gasto</div><span class="hga-pill" id="svPct"></span></div>
             <div class="info-value" data-save="value" style="display:none">—</div>
             <div class="hga-grid">
-              <div class="hga-c gas"><div><span>Gasolina</span><b id="svGas">—</b></div></div>
+              <div class="hga-c gas"><div><span data-fuel="cap">Gasolina</span><b id="svGas">—</b></div></div>
               <div class="hga-c wrk"><div><span>Electricidad</span><b id="svWork">—</b></div></div>
               <div class="hga-c ele"><div><span>Costo real</span><b id="svElec">—</b></div></div>
-              <div class="hga-c dep"><div><span>Ahorro vs gasolina</span><b id="svSave">—</b></div></div>
+              <div class="hga-c dep"><div><span>Ahorro vs <span data-fuel="low">gasolina</span></span><b id="svSave">—</b></div></div>
             </div>
             <div class="hga-hide"><div data-save="sub"></div><div data-save="price"></div></div>
           </div>
@@ -2254,7 +2254,8 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
           <div class="set-actions">
             <div class="set-action">
               <div class="set-action-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-11.6-1.7A4.5 4.5 0 0 0 7 18h11a4 4 0 0 0 0-8z"/></svg></span><b>Google Drive</b></div>
-              <p class="set-help">Mantén tus datos iguales en el móvil y en el coche. Gana siempre la versión más reciente.</p>
+              <p class="set-help">Mantén tus datos iguales en el móvil y en el coche. Entras con <b>tu propia cuenta de Google</b> y se guardan en una carpeta privada de tu Drive: nadie más los ve.</p>
+              <p class="set-help" id="driveAccount" hidden></p>
               <div class="set-btns">
                 <button class="btn btn-primary" id="driveSyncBtn" type="button">Sincronizar ahora</button>
                 <button class="btn btn-ghost" id="driveDisconnectBtn" type="button">Desconectar</button>
@@ -2284,7 +2285,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
         </header>
         <div class="chg-sum" id="chgSummary"></div>
         <div class="chg-side">
-          <div class="chg-list-head"><h3>Historial de cargas</h3><button type="button" class="st-q" id="chgHelpBtn" aria-label="Qué significa: datos estimados y precio de la gasolina" aria-expanded="false" aria-controls="chgLegend"><i aria-hidden="true">?</i></button><span class="chg-count" id="chgCount"></span></div>
+          <div class="chg-list-head"><h3>Historial de cargas</h3><button type="button" class="st-q" id="chgHelpBtn" aria-label="Qué significa: datos estimados y precio del combustible" aria-expanded="false" aria-controls="chgLegend"><i aria-hidden="true">?</i></button><span class="chg-count" id="chgCount"></span></div>
           <div class="chg-stale" id="chgStale" hidden></div>
           <div class="chg-legend" id="chgLegend" hidden></div>
           <div class="chg-list" id="chgList"></div>
@@ -2358,7 +2359,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Gasto</div><span id="dl_total"></span></div><div class="value" id="st_total">—</div><div class="sub" id="st_totalSub"></div><p class="what">Todo lo pagado en el periodo: cargas, taller, seguro, ITV y otras facturas, sin la compra del coche. En la media al mes, el seguro y la ITV se reparten hasta su caducidad.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Cada 100 km</div><span id="dl_costKm"></span></div><div class="value" id="st_costPerKm">—</div><div class="sub" id="st_costPerKmSub"></div><p class="what">Todos los gastos entre los km reales del cuentakilómetros. El seguro y la ITV se reparten hasta su caducidad.</p></div>
           <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Consumo</div><span id="dl_cons"></span></div><div class="value" id="st_cons">—</div><div class="sub" id="st_consSub">kWh / 100 km</div><p class="what">Energía de la batería que gasta el coche cada 100 km, igual que en Inicio. «De la red» suma lo que se pierde al cargar.</p></div>
-          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub"></div><p class="what">Gasolina que habría gastado el SEAT León menos lo que han costado las cargas. El detalle está en «Frente al León».</p></div>
+          <div class="card stat-card tone-accent"><div class="label-row"><div class="label">Ahorro</div><span id="dl_saved"></span></div><div class="value" id="st_saved">—</div><div class="sub" id="st_savedSub"></div><p class="what">Lo que habría costado el combustible <span data-ref="de">de tu coche anterior</span> menos lo que han costado las cargas. El detalle está en «Frente <span data-ref="al">a tu coche anterior</span>».</p></div>
         </div>
 
         <div class="card st-card" id="rangeCard">
@@ -2385,10 +2386,10 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
 
         <div class="st-two">
           <div class="card st-card">
-            <div class="card-head"><h2>Frente al León</h2></div>
-            <p class="what">Aquí los km salen de los kWh cargados y del consumo guardado con cada carga, no del cuentakilómetros: así cada carga se compara con la gasolina de su día. Por eso el coste cada 100 km no es el mismo que el de arriba.</p>
+            <div class="card-head"><h2 data-ref="frente">Frente a tu coche anterior</h2></div>
+            <p class="what">Aquí los km salen de los kWh cargados y del consumo guardado con cada carga, no del cuentakilómetros: así cada carga se compara con el precio del combustible de su día. Por eso el coste cada 100 km no es el mismo que el de arriba.</p>
             <div class="vsb" id="chAhorro"></div>
-            <div id="blkLeon" class="st-kv"></div>
+            <div id="blkPrev" class="st-kv"></div>
           </div>
           <div class="card st-card">
             <div class="card-head"><h2>Casa, trabajo y fuera</h2></div>
@@ -2854,7 +2855,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230812';   // AAAAMMDDHHMM
+const APP_VERSION = '202612230929';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3414,7 +3415,7 @@ function renderFunTiles(km, totalKwh){
   // Coste cada 100 km: electricidad y gasolina equivalente, con lo que guardó cada carga
   const r = sv;
   set('funPerKmNum', r.kmEq > 0 ? fmtEUR(r.elec / r.kmEq * 100) : '—');
-  set('funPerKmSub', r.kmEq > 0 ? 'Lo que gastas en luz (gasolina: ' + fmtEUR(r.gas / r.kmEq * 100) + ')' : 'Aún sin cargas', 'Coste de la electricidad cada 100 km, comparado con lo que costaría en gasolina');
+  set('funPerKmSub', r.kmEq > 0 ? 'Lo que gastas en luz (' + r.word + ': ' + fmtEUR(r.gas / r.kmEq * 100) + ')' : 'Aún sin cargas', 'Coste de la electricidad cada 100 km, comparado con lo que costaría en ' + r.word);
   // Baterías cargadas
   set('funBatNum', totalKwh > 0 ? nf(totalKwh / VEHICLE_BATTERY_KWH, 1) : '—', nf(totalKwh, 1) + ' kWh cargados ÷ ' + nf(VEHICLE_BATTERY_KWH, 1) + ' kWh de batería');
   set('funBatSub', 'Veces que has llenado la batería');
@@ -3480,7 +3481,7 @@ function renderHomeModern(){
     block('#datos', 'Consumo real', escapeHtml(from('sideConsumption').textContent), 'kWh/100 km', '<svg viewBox="0 0 200 50" preserveAspectRatio="none">' + from('homeSpark').innerHTML.replace(/spG/g, 'hmG') + '</svg>', '<b>' + fmtNum(getCurrentKm()) + '</b> km recorridos') +
     block('#cargas', 'Última carga', v && v.kwh > 0 ? (v.kwhEst ? '≈ ' : '') + nf(v.kwh, 2) : '—', v && v.kwh > 0 ? 'kWh' : '', cls('#homeLast .hl-cells i').map(i=>'<i class="cel ' + i.className + '"></i>').join(''), v ? escapeHtml(chargeDateLabel(last)) + (v.free ? ' · <b>Gratis</b>' : v.cost != null ? ' · <b>' + fmtEUR(v.cost) + '</b>' : '') : 'Aún sin cargas') +
     block('#cargas', 'Cargas · ' + state.charges.length, nf(total, 1), 'kWh', cols.map(i=>'<i class="bar" style="height:' + i.style.height + '"></i>').join(''), n > 1 ? 'Tus ' + n + ' últimas cargas' : n ? 'Tu primera carga' : 'Aún sin cargas') +
-    block('#datos', 'Ahorro vs gasolina', has ? fmtEUR(sv.saved) : '—', '', '<span class="trk"><i style="width:' + paid.toFixed(1) + '%"></i></span>', has ? 'Pagado <b>' + fmtEUR(sv.elec) + '</b> de ' + fmtEUR(sv.gas) : 'Registra cargas para calcularlo');
+    block('#datos', 'Ahorro vs ' + sv.word, has ? fmtEUR(sv.saved) : '—', '', '<span class="trk"><i style="width:' + paid.toFixed(1) + '%"></i></span>', has ? 'Pagado <b>' + fmtEUR(sv.elec) + '</b> de ' + fmtEUR(sv.gas) : 'Registra cargas para calcularlo');
   // la revisión solo aparece cuando ya toca, igual que la tarjeta del clásico
   const rev = from('hmRev'), soon = !document.querySelector('.home-grid').classList.contains('no-rev');
   rev.hidden = !soon; if(soon) rev.textContent = 'Revisión: ' + from('sideNextRevision').textContent;
@@ -3564,23 +3565,42 @@ function renderDashboard(){
   buildRecentActivity();
 }
 
-// Precio medio de la gasolina 95 en Canarias, actualizado a diario por una acción de GitHub (data/fuel-canarias.json).
+// ---- coche anterior: nombre y combustible (Configuración). Cada carga guarda el combustible con el que se comparó (refFuel; las antiguas, sin él, gasolina).
+const FUEL_WORD = { gasolina:'gasolina', diesel:'diésel' }, FUEL_CAP = { gasolina:'Gasolina', diesel:'Diésel' }, FUEL_FULL = { gasolina:'gasolina 95', diesel:'gasóleo A' };
+const refFuel = () => state.config.refFuel === 'diesel' ? 'diesel' : 'gasolina';
+const chargeFuel = c => c.refFuel === 'diesel' ? 'diesel' : 'gasolina';
+// Cómo se llama lo que habrían gastado unas cargas: si unas se compararon con gasolina y otras con diésel, «combustible».
+function fuelWordOf(list){ const k = new Set(list.map(chargeFuel)); return k.size > 1 ? 'combustible' : FUEL_WORD[k.size ? [...k][0] : refFuel()]; }
+const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+function refCar(){ const n = String(state.config.refName || '').trim(); return n ? { el:'el ' + n, de:'del ' + n, al:'al ' + n, name:n } : { el:'tu coche anterior', de:'de tu coche anterior', al:'a tu coche anterior', name:'Tu coche anterior' }; }
+function renderRefTexts(){
+  const c = refCar(), w = fuelWordOf(state.charges); c.frente = 'Frente ' + c.al;
+  document.querySelectorAll('[data-ref]').forEach(e=>{ e.textContent = c[e.dataset.ref]; });
+  document.querySelectorAll('[data-fuel]').forEach(e=>{ e.textContent = e.dataset.fuel === 'cap' ? capFirst(w) : w; });
+}
+// Precio medio de la gasolina 95 y del gasóleo A en Canarias, actualizado a diario por una acción de GitHub (data/fuel-canarias.json).
 let fuelAuto = null;
 try{ fuelAuto = JSON.parse(localStorage.getItem('fuelCache') || 'null'); }catch(e){}
 function loadFuelPrice(){
   fetch('data/fuel-canarias.json', { cache: 'no-cache' }).then(r=>r.ok ? r.json() : null).then(d=>{
     if(d && Number(d.price) > 0.8 && Number(d.price) < 3.5){
-      fuelAuto = { price: Number(d.price), updated: d.updated, via: d.via || '', stations: d.stations || '', history: (d.history || []).slice(-800) };
+      const pick = x => ({ price: Number(x.price), updated: x.updated, via: x.via || '', stations: x.stations || '', history: (x.history || []).slice(-800) });
+      fuelAuto = pick(d);
+      if(d.diesel && Number(d.diesel.price) > 0.8 && Number(d.diesel.price) < 3.5) fuelAuto.diesel = pick(d.diesel);
       try{ localStorage.setItem('fuelCache', JSON.stringify(fuelAuto)); }catch(e){}
       freezeFuelPrices();
       renderSavings();
     }
   }).catch(()=>{});
 }
+// Datos publicados de un combustible (null si no hay).
+const fuelSrc = fuel => (fuel === 'diesel' ? fuelAuto && fuelAuto.diesel : fuelAuto) || null;
+const fuelHas = fuel => { const s = fuelSrc(fuel); return !!s && (Number(s.price) > 0 || (s.history || []).length > 0); };
 // Días desde el último precio publicado; con más de 2 se avisa de que el dato no es de hoy.
 function fuelStaleDays(){
-  if(!fuelAuto || !fuelAuto.updated) return 0;
-  const d = Math.round((new Date(isoToday() + 'T12:00:00') - new Date(String(fuelAuto.updated).slice(0, 10) + 'T12:00:00')) / 864e5);
+  const s = fuelSrc(refFuel());
+  if(!s || !s.updated) return 0;
+  const d = Math.round((new Date(isoToday() + 'T12:00:00') - new Date(String(s.updated).slice(0, 10) + 'T12:00:00')) / 864e5);
   return d > 2 ? d : 0;
 }
 // Consumo del coche eléctrico para convertir kWh en km: el real medido si es plausible, o el configurado.
@@ -3588,46 +3608,47 @@ function savingsConsumption(){
   const real = computeAvgConsumption();
   return (real >= 12 && real <= 35) ? real : (Number(state.config.avgConsumption) || 17);
 }
-// Precio de la gasolina 95 en una fecha: último dato del histórico diario anterior o igual a ese día
+// Precio del combustible en una fecha: último dato del histórico diario anterior o igual a ese día
 // (si la fecha es anterior al primer dato, el primero; sin histórico, el precio actual o el de respaldo).
-function currentFuelPrice(){
-  return (fuelAuto && Number(fuelAuto.price) > 0) ? Number(fuelAuto.price) : (Number(state.config.fuelPrice) || 1.35);
+function currentFuelPrice(fuel){
+  const s = fuelSrc(fuel || refFuel());
+  return (s && Number(s.price) > 0) ? Number(s.price) : (Number(state.config.fuelPrice) || 1.35);
 }
 // Precio de la gasolina de una fecha y si es estimado (est) o el dato real de ese día.
-function fuelPriceInfo(date){
-  const hist = (fuelAuto && fuelAuto.history) || [];
+function fuelPriceInfo(date, fuel){
+  fuel = fuel || refFuel();
+  const src = fuelSrc(fuel), hist = (src && src.history) || [];
   const today = isoToday();
   const exact = date ? hist.find(e=>e.date === date && Number(e.price) > 0) : null;
   if(exact) return { price: Number(exact.price), est: false };
   // hoy (o futuro) sin dato todavía: el último precio conocido, como estimación hasta que llegue el del día
-  if(date && date >= today && fuelAuto && Number(fuelAuto.price) > 0) return { price: Number(fuelAuto.price), est: true };
-  if(!hist.length || !date) return { price: currentFuelPrice(), est: true };
+  if(date && date >= today && src && Number(src.price) > 0) return { price: Number(src.price), est: true };
+  if(!hist.length || !date) return { price: currentFuelPrice(fuel), est: true };
   // Sin precio real de ese día: media de los últimos 7 días con dato (si es anterior al histórico, de los 7 primeros).
   const upTo = hist.filter(e=>e.date <= date);
   const pool = (upTo.length ? upTo.slice(-7) : hist.slice(0, 7)).filter(e=>Number(e.price) > 0);
-  return { price: pool.length ? pool.reduce((s,e)=>s + Number(e.price), 0) / pool.length : currentFuelPrice(), est: true };
+  return { price: pool.length ? pool.reduce((s,e)=>s + Number(e.price), 0) / pool.length : currentFuelPrice(fuel), est: true };
 }
-function fuelPriceForDate(date){ return fuelPriceInfo(date).price; }
-// Guarda en la carga el precio de gasolina de su fecha y si es estimado (fuelEst). Sin ningún dato de precio no guarda nada.
+function fuelPriceForDate(date, fuel){ return fuelPriceInfo(date, fuel).price; }
+// Guarda en la carga el precio de su combustible en su fecha y si es estimado (fuelEst). Sin ningún dato de precio no guarda nada.
 function fuelStamp(c){
-  if(!(fuelAuto && (Number(fuelAuto.price) > 0 || (fuelAuto.history || []).length))){ delete c.fuelPrice; delete c.fuelEst; return; }
-  const i = fuelPriceInfo(c.date); c.fuelPrice = i.price; c.fuelEst = i.est;
+  if(!fuelHas(chargeFuel(c))){ delete c.fuelPrice; delete c.fuelEst; return; }
+  const i = fuelPriceInfo(c.date, chargeFuel(c)); c.fuelPrice = i.price; c.fuelEst = i.est;
 }
-// ¿El precio de gasolina de esta carga es estimado?
+// ¿El precio del combustible de esta carga es estimado?
 function chargeFuelIsEst(c){
   if(c.fuelEst === true) return true;
   if(c.fuelEst === false && Number(c.fuelPrice) > 0) return false;
-  return fuelPriceInfo(c.date).est;
+  return fuelPriceInfo(c.date, chargeFuel(c)).est;
 }
 // El pasado no cambia, salvo para pasar de un precio estimado al real cuando ya existe el dato de ese día.
 function freezeFuelPrices(){
-  if(!(fuelAuto && (Number(fuelAuto.price) > 0 || (fuelAuto.history || []).length))) return;
   let changed = false;
   state.charges.forEach(c=>{
-    if(!c.date) return;
+    if(!c.date || !fuelHas(chargeFuel(c))) return;
     const had = Number(c.fuelPrice) > 0;
     if(c.fuelEst === false && had) return;                   // precio real ya fijado
-    const i = fuelPriceInfo(c.date);
+    const i = fuelPriceInfo(c.date, chargeFuel(c));
     if(!had){ c.fuelPrice = i.price; c.fuelEst = i.est; changed = true; }                                        // sin precio: se fija (real o estimado)
     else if(!i.est){ if(c.fuelPrice !== i.price || c.fuelEst !== false){ c.fuelPrice = i.price; c.fuelEst = false; changed = true; } }   // ya existe el dato real: sustituye al estimado
     else if(c.fuelEst === undefined){ c.fuelEst = true; changed = true; }                                        // guardado antes sin marca y sin dato real del día: era estimado
@@ -3639,7 +3660,7 @@ function freezeFuelPrices(){
 // Ahorro de una sola carga: kWh -> km equivalentes -> gasolina que habrían gastado, frente a lo que costó la carga.
 // Valores de los ajustes que se guardan con cada carga al registrarla.
 function chargeFrozenValues(eff){
-  return { cons: savingsConsumption() * CHARGE_EFF / (eff || CHARGE_EFF), refL: Number(state.config.refConsumption) || 6.5, rate: Number(state.config.electricRate) || 0.15, homeRate: currentHomeRate() };
+  return { cons: savingsConsumption() * CHARGE_EFF / (eff || CHARGE_EFF), refL: Number(state.config.refConsumption) || 6.5, refFuel: refFuel(), rate: Number(state.config.electricRate) || 0.15, homeRate: currentHomeRate() };
 }
 // Ahorro por cargar gratis en el trabajo: lo que esa carga habría costado en casa (kWh × tarifa de casa guardada con la carga).
 function chargeWorkSaving(ch){
@@ -3652,7 +3673,7 @@ function chargeFreeHomeEquiv(ch){
   return kwhOf(ch) * homeRateOf(ch);
 }
 function chargeSavingParts(ch, cons, refL, rate){
-  // Cada carga conserva el consumo, el consumo del León y la tarifa de cuando se registró: cambiar los ajustes o añadir cargas no reescribe el pasado.
+  // Cada carga conserva el consumo, el consumo y el combustible del coche anterior y la tarifa de cuando se registró: cambiar los ajustes o añadir cargas no reescribe el pasado.
   cons = Number(ch.cons) > 0 ? Number(ch.cons) : cons;
   refL = Number(ch.refL) > 0 ? Number(ch.refL) : refL;
   rate = Number(ch.rate) > 0 ? Number(ch.rate) : rate;
@@ -3661,14 +3682,14 @@ function chargeSavingParts(ch, cons, refL, rate){
   if(kwh <= 0 && cost > 0) kwh = cost / rate;                 // sin kWh pero con coste: se estima
   if(kwh <= 0) return null;
   const km = kwh / cons * 100;
-  const p = Number(ch.fuelPrice) > 0 ? Number(ch.fuelPrice) : fuelPriceForDate(ch.date);  // precio guardado el día de la carga
-  return { kwh, km, cost, gas: km * refL / 100 * p, refL, cons };
+  const p = Number(ch.fuelPrice) > 0 ? Number(ch.fuelPrice) : fuelPriceForDate(ch.date, chargeFuel(ch));  // precio guardado el día de la carga
+  return { kwh, km, cost, gas: km * refL / 100 * p, refL, cons, co2: km * refL / 100 * CO2_FUEL[chargeFuel(ch)] };
 }
 function computeSavings(){
   const c = state.config;
   const cons = savingsConsumption();
   const refL = Number(c.refConsumption) || 6.5;
-  const auto = !!(fuelAuto && Number(fuelAuto.price) > 0);
+  const auto = Number((fuelSrc(refFuel()) || {}).price) > 0;
   const price = currentFuelPrice();
   const rate = Number(c.electricRate) || 0.15;
   let gas = 0, elec = 0, work = 0, kmEq = 0, kwhTotal = 0, refKm = 0, fuelEst = 0;
@@ -3679,19 +3700,20 @@ function computeSavings(){
     kmEq += r.km; kwhTotal += r.kwh; gas += r.gas; elec += r.cost; refKm += r.refL * r.km; if(chargeFuelIsEst(ch)) fuelEst++;
   });
   // consumos medios reales de las cargas (cada una conserva los suyos), no los ajustes de ahora
-  return { gas, elec, work, saved: gas - elec, kmEq, kwhTotal, cons: kmEq > 0 ? kwhTotal / kmEq * 100 : cons, refL: kmEq > 0 ? refKm / kmEq : refL, fuelEst, price, auto, measured: consumptionSource() !== 'config', source: consumptionSource() };
+  return { gas, elec, work, saved: gas - elec, kmEq, kwhTotal, cons: kmEq > 0 ? kwhTotal / kmEq * 100 : cons, refL: kmEq > 0 ? refKm / kmEq : refL, fuelEst, word: fuelWordOf(state.charges), price, auto, measured: consumptionSource() !== 'config', source: consumptionSource() };
 }
 function renderSavings(){
   const vals = document.querySelectorAll('[data-save="value"]');
   if(!vals.length) return;
   const r = computeSavings();
   const has = r.kwhTotal > 0;
-  const stale = fuelStaleDays();
-  const priceText = (stale ? '⚠️ Gasolina sin actualizar desde el ' + fmtDate(fuelAuto.updated.slice(0, 10)) + ': ' : 'Precio medio de hoy: ') + nf(r.price, 3) + '€/l' + (r.auto ? '' : ' (manual)') + (r.fuelEst ? ' · gasolina estimada en ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') : '');
-  const title = 'SEAT León FR 2018 125 CV (' + nf(r.refL, 1) + ' l/100 km) · gasolina 95 a ' + nf(r.price, 3) + ' €/l' + (r.auto ? ' (media Canarias' + (fuelAuto.updated ? ', ' + fuelAuto.updated.slice(0,10) : '') + ')' : ' (precio manual)')
-    + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km de la red; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio de la gasolina es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
+  renderRefTexts();
+  const stale = fuelStaleDays(), src = fuelSrc(refFuel()) || {};
+  const priceText = (stale ? '⚠️ ' + FUEL_CAP[refFuel()] + ' sin actualizar desde el ' + fmtDate(src.updated.slice(0, 10)) + ': ' : 'Precio medio de hoy: ') + nf(r.price, 3) + '€/l' + (r.auto ? '' : ' (manual)') + (r.fuelEst ? ' · precio estimado en ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') : '');
+  const title = refCar().name + ' (' + nf(r.refL, 1) + ' l/100 km) · ' + FUEL_FULL[refFuel()] + ' a ' + nf(r.price, 3) + ' €/l' + (r.auto ? ' (media Canarias' + (src.updated ? ', ' + src.updated.slice(0,10) : '') + ')' : ' (precio manual)')
+    + ' · cada carga usa el precio del día en que se hizo · ' + Math.round(r.kmEq) + ' km equivalentes a ' + nf(r.kwhTotal, 1) + ' kWh (media de ' + nf(r.cons, 1) + ' kWh/100 km de la red; cada carga conserva el consumo que tenía al registrarse)' + (r.fuelEst ? '. En ' + r.fuelEst + (r.fuelEst === 1 ? ' carga' : ' cargas') + ' el precio del combustible es estimado (media de 7 días o último conocido) y se sustituirá por el real cuando exista.' : '');
   vals.forEach(el=>{ el.textContent = has ? fmtEUR(r.saved) : '—'; el.style.color = r.saved < 0 ? 'var(--danger)' : 'var(--accent)'; });
-  document.querySelectorAll('[data-save="sub"]').forEach(el=>{ el.textContent = has ? 'Gasolina: ' + fmtEUR(r.gas) + ' - Pagado real: ' + fmtEUR(r.elec) : 'Gasolina: — - Pagado real: —'; el.title = title; });
+  document.querySelectorAll('[data-save="sub"]').forEach(el=>{ el.textContent = capFirst(r.word) + (has ? ': ' + fmtEUR(r.gas) + ' - Pagado real: ' + fmtEUR(r.elec) : ': — - Pagado real: —'); el.title = title; });
   document.querySelectorAll('[data-save="price"]').forEach(el=>{ el.textContent = priceText; el.title = title; });
   { const q = id => document.getElementById(id); if(q('svGas')){
       q('svGas').textContent = has ? fmtEUR(r.gas) : '—'; q('svElec').textContent = has ? fmtEUR(r.elec) : '—';
@@ -3841,7 +3863,7 @@ function chargeView(c){
   const priceEst = price != null && !free && (kwhEst || costEst);   // coste 0 anotado (gratis) => 0 €/kWh exacto
   const pts = (c.socStart != null && c.socEnd != null) ? Number(c.socEnd) - Number(c.socStart) : null;
   return {
-    c, work: chargeFreeHomeEquiv(c), gas: (r=>r ? r.gas : null)(chargeSavingParts(c, savingsConsumption(), Number(state.config.refConsumption) || 6.5, Number(state.config.electricRate) || 0.15)), time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
+    c, work: chargeFreeHomeEquiv(c), fuel: FUEL_WORD[chargeFuel(c)], gas: (r=>r ? r.gas : null)(chargeSavingParts(c, savingsConsumption(), Number(state.config.refConsumption) || 6.5, Number(state.config.electricRate) || 0.15)), time: ti.text, timeEst: ti.inferred, kwh, kwhEst, cost, costEst, free, price, priceEst,
     soc: (c.socStart != null && c.socEnd != null) ? { a: Number(c.socStart), b: Number(c.socEnd) } : null,
     tips: {
       time: 'Estimada: no indicaste la hora; es la de cuando añadiste la carga',
@@ -3907,11 +3929,11 @@ function kmDiffChipHtml(c){
 }
 const eqIcon = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
 const EQ_HOME = eqIcon('M4 11l8-7 8 7v9H4z'), EQ_GAS = eqIcon('M4 20V4h9v16M3 20h11M4 11h9M13 9h3l3 3v5a1.5 1.5 0 0 1-3 0v-3h-3');
-// Bajo el coste: lo que habría costado en casa (si se cargó fuera) y en gasolina, con los datos guardados en la carga.
+// Bajo el coste: lo que habría costado en casa (si se cargó fuera) y en el coche anterior, con los datos guardados en la carga.
 function workChipHtml(v){
   if(v.gas == null && !(v.work > 0)) return '';
   const it = (icon, label, n)=>'<span title="' + label + '">' + icon + '<span class="sr-only">' + label + ': </span>' + fmtEUR(n) + '</span>';
-  return '<span class="chg-gas">' + (v.work > 0 ? it(EQ_HOME, 'En casa habría costado', v.work) : '') + (v.gas != null ? it(EQ_GAS, 'En gasolina habría costado', v.gas) : '') + '</span>';
+  return '<span class="chg-gas">' + (v.work > 0 ? it(EQ_HOME, 'En casa habría costado', v.work) : '') + (v.gas != null ? it(EQ_GAS, 'En ' + v.fuel + ' habría costado', v.gas) : '') + '</span>';
 }
 function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
@@ -3972,11 +3994,11 @@ function renderChargesSummary(){
   const kwhAll = views.reduce((s,v)=>s + v.kwh, 0) || 1;
   const effRate = views.reduce((s,v)=>s + v.kwh * (Number(v.c.rate) > 0 ? Number(v.c.rate) : (Number(state.config.electricRate) || 0.15)), 0) / kwhAll;
   const est = (txt, tip) => estSpan(txt, tip);
-  const base = has ? 'León ' + nf(sv.refL, 1) + ' l/100 km · EVO ' + nf(sv.cons, 1) + ' kWh/100 km de la red · gasolina ' + nf(effPrice, 3) + ' €/l' + (sv.fuelEst ? ' (estimada en ' + sv.fuelEst + (sv.fuelEst === 1 ? ' carga' : ' cargas') + ')' : '') + ' · tarifa ' + nf(effRate, 3) + ' €/kWh' : 'Registra cargas con kWh para calcular el ahorro';
+  const base = has ? escapeHtml(refCar().name) + ': ' + nf(sv.refL, 1) + ' l/100 km · EVO ' + nf(sv.cons, 1) + ' kWh/100 km de la red · ' + sv.word + ' ' + nf(effPrice, 3) + ' €/l' + (sv.fuelEst ? ' (precio estimado en ' + sv.fuelEst + (sv.fuelEst === 1 ? ' carga' : ' cargas') + ')' : '') + ' · tarifa ' + nf(effRate, 3) + ' €/kWh' : 'Registra cargas con kWh para calcular el ahorro';
   el.innerHTML =
-    '<div class="chg-save"><div class="chg-save-l"><div class="chg-lbl">Ahorro gasolina</div>' +
-      '<div class="chg-save-val"' + (has && sv.saved < 0 ? ' style="color:var(--danger)"' : '') + '>' + (has ? est(fmtEUR(sv.saved), 'Estimado: gasolina ' + fmtEUR(sv.gas) + ' − electricidad ' + fmtEUR(sv.elec)) : '—') + '</div></div>' +
-      '<div class="chg-save-r"><div>Gasolina <b>' + (has ? est(fmtEUR(sv.gas), 'Estimado: km equivalentes (kWh ÷ consumo del EVO × 100) × consumo del León ÷ 100 × precio de la gasolina de cada día') : '—') + '</b></div>' +
+    '<div class="chg-save"><div class="chg-save-l"><div class="chg-lbl">Ahorro ' + sv.word + '</div>' +
+      '<div class="chg-save-val"' + (has && sv.saved < 0 ? ' style="color:var(--danger)"' : '') + '>' + (has ? est(fmtEUR(sv.saved), 'Estimado: ' + sv.word + ' ' + fmtEUR(sv.gas) + ' − electricidad ' + fmtEUR(sv.elec)) : '—') + '</div></div>' +
+      '<div class="chg-save-r"><div>' + capFirst(sv.word) + ' <b>' + (has ? est(fmtEUR(sv.gas), 'Estimado: km equivalentes (kWh ÷ consumo del EVO × 100) × consumo ' + refCar().de + ' ÷ 100 × precio del combustible de cada día') : '—') + '</b></div>' +
       '<div>Pagado real <b>' + (has ? (nCostEst ? est(fmtEUR(sv.elec), 'Incluye ' + nCostEst + (nCostEst === 1 ? ' carga sin coste anotado' : ' cargas sin coste anotado') + ', estimado con kWh × tarifa') : fmtEUR(sv.elec)) : '—') + '</b></div>' +
       '<div>Ahorro trabajo <b>' + (has ? est(fmtEUR(sv.work), 'Lo que habrías pagado en casa por las cargas gratis del trabajo: kWh × tarifa de casa de cada carga') : '—') + '</b></div></div>' +
       '<div class="chg-base">' + base + '</div></div>' +
@@ -3999,14 +4021,14 @@ function renderCharges(){
   document.getElementById('chargesEmpty').style.display = state.charges.length ? 'none' : 'block';
   const kwhAll = views.reduce((s,v)=>s + v.kwh, 0), nEst = views.filter(v=>v.estimated).length;
   document.getElementById('chgCount').textContent = state.charges.length + (state.charges.length === 1 ? ' carga' : ' cargas') + ' · ' + nf(kwhAll, 1) + ' kWh';
-  const ap = fuelAuto && Number(fuelAuto.price) > 0;
+  const fs = fuelSrc(refFuel()) || {}, ap = Number(fs.price) > 0, fuelName = capFirst(FUEL_FULL[refFuel()]);
   document.getElementById('chgLegend').innerHTML = state.charges.length ?
     '<div class="chg-legend-main"><b>' + nEst + ' de ' + state.charges.length + (state.charges.length === 1 ? ' carga' : ' cargas') + ' con datos estimados</b> · <span class="est-key">≈ estimado</span> · sin marca = introducido por ti</div>' +
-    '<div class="chg-legend-src chg-gas-key">Debajo del coste, lo que habrías pagado por la misma energía: ' + EQ_HOME + ' en casa · ' + EQ_GAS + ' en gasolina</div>' +
-    '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? 'Gasolina 95 Canarias, último dato: ' : 'Gasolina 95 Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.via ? ' (vía ' + escapeHtml(fuelAuto.via) + ')' : '') + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
+    '<div class="chg-legend-src chg-gas-key">Debajo del coste, lo que habrías pagado por la misma energía: ' + EQ_HOME + ' en casa · ' + EQ_GAS + ' en ' + fuelWordOf(state.charges) + '</div>' +
+    '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? fuelName + ' Canarias, último dato: ' : fuelName + ' Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fs.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fs.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fs.via ? ' (vía ' + escapeHtml(fs.via) + ')' : '') + (fs.updated ? ' · ' + fmtDate(fs.updated.slice(0, 10)) : '') : FUEL_CAP[refFuel()] + ': precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
   const stale = document.getElementById('chgStale'), nStale = state.charges.length && ap ? fuelStaleDays() : 0;
   stale.hidden = !nStale;
-  stale.textContent = nStale ? 'Gasolina sin datos nuevos desde hace ' + nStale + ' días: las cargas de esos días usan un precio estimado hasta que llegue el real.' : '';
+  stale.textContent = nStale ? FUEL_CAP[refFuel()] + ' sin datos nuevos desde hace ' + nStale + ' días: las cargas de esos días usan un precio estimado hasta que llegue el real.' : '';
   document.getElementById('chgHelpBtn').style.display = state.charges.length ? '' : 'none';
   const all = document.getElementById('chgAllBtn');
   all.style.display = (car && views.length > 4) ? '' : 'none';
@@ -4054,7 +4076,7 @@ function editCharge(id){
   // Lo que habría costado la misma energía de otra forma (con los datos guardados en la propia carga)
   const v = chargeView(c), det = document.getElementById('chargeDetail');
   det.hidden = v.gas == null;
-  det.innerHTML = v.gas == null ? '' : '<div>En gasolina <b>' + fmtEUR(v.gas) + '</b></div>' + (v.work > 0 ? '<div>En casa, con tu tarifa <b>' + fmtEUR(v.work) + '</b></div>' : '');
+  det.innerHTML = v.gas == null ? '' : '<div>En ' + v.fuel + ' <b>' + fmtEUR(v.gas) + '</b></div>' + (v.work > 0 ? '<div>En casa, con tu tarifa <b>' + fmtEUR(v.work) + '</b></div>' : '');
   document.getElementById('chargeDeleteBtn').style.display = 'block';
   document.getElementById('chargeFormOverlay').classList.add('open');
 }
@@ -4096,9 +4118,9 @@ async function prepareAttachment(file){
   return { blob, name, mime, size: blob.size };
 }
 async function driveEnsureToken(){
-  if(driveHasToken()) return;
-  await driveAuth('');
-  localStorage.setItem('gdriveOn', '1');
+  if(!driveHasToken()) await driveAuth('');
+  await driveCheckAccount(true);
+  localStorage.setItem('gdriveOn', '1'); driveShowAccount();
 }
 async function driveUploadFile(blob, name, mime){
   const b = 'evoatt' + Date.now();
@@ -4153,6 +4175,8 @@ function normalizeState(){
     state.charges.forEach(c=>{ for(const k of ['cons','refL','rate']) if(!(Number(c[k]) > 0)) c[k] = fz[k]; });
     changed = true;
   }
+  // quien ya tenía cargas de antes de poder elegir el coche anterior se comparaba con el SEAT León: se le conserva el nombre
+  if(state.config.refName == null && (state.charges || []).some(c=>!c.refFuel)){ state.config.refName = 'SEAT León'; changed = true; }
   (state.charges || []).forEach(c=>{ if(!(Number(c.homeRate) > 0)){ c.homeRate = HOME_RATE; changed = true; } });   // cargas antiguas: se fija la tarifa de casa que tenían
   if(Array.isArray(state.quickLinks) && state.quickLinks.some(l=>/^#\/?manual$/.test(l.url || ''))){ state.quickLinks = state.quickLinks.filter(l=>!/^#\/?manual$/.test(l.url || '')); changed = true; }   // la sección Manual ya no existe
   if(Array.isArray(state.quickLinks)) state.quickLinks.forEach(l=>{   // categorías y «importante»: los enlaces que ya había siguen en Inicio
@@ -5480,12 +5504,14 @@ const SETTING_GROUPS = [
     { key:'homeRate', label:'Tarifa de casa', unit:'€/kWh', dec:4, min:0.001, max:5, hint: ()=>'Calcula el coste de las cargas nuevas en casa' },
     { key:'electricRate', label:'Tarifa de respaldo', unit:'€/kWh', dec:3, min:0.001, max:5, hint: ()=>'Solo para cargas sin importe anotado' },
     { key:'avgConsumption', label:'Consumo de respaldo', unit:'kWh/100 km', dec:1, min:5, max:60, hint: ()=>'Solo si aún no hay lecturas del coche' } ] },
-  { title: 'Comparativa con el León', items: [
-    { key:'refConsumption', label:'León FR 125 CV', unit:'l/100 km', dec:1, min:2, max:30, hint: ()=>'Consumo de referencia para el ahorro' },
-    { key:'refMaint', label:'Taller del León', unit:'€/año', dec:0, min:0, max:20000, hint: ()=>'Opcional: lo que gastaba al año en taller. Se ve aparte en Datos' },
-    { key:'fuelPrice', label:'Gasolina de respaldo', unit:'€/l', dec:3, min:0.5, max:4, hint: ()=>'Solo si no hay precio del día' } ] }
+  { title: 'Tu coche anterior', items: [
+    { key:'refName', label:'Qué coche era', type:'text', max:30, empty:'Sin indicar', hint: ()=>'Marca y modelo. Es con el que se compara el ahorro' },
+    { key:'refFuel', label:'Combustible', type:'select', options:{ gasolina:'Gasolina', diesel:'Diésel' }, hint: v=>'Precio medio de Canarias: ' + (v === 'diesel' ? 'gasóleo A' : 'gasolina 95') },
+    { key:'refConsumption', label:'Consumo medio', unit:'l/100 km', dec:1, min:2, max:30, hint: ()=>'Lo que gastaba de verdad, para calcular el ahorro' },
+    { key:'refMaint', label:'Taller al año', unit:'€/año', dec:0, min:0, max:20000, hint: ()=>'Opcional: lo que gastaba al año en taller. Se ve aparte en Datos' },
+    { key:'fuelPrice', label:'Combustible de respaldo', unit:'€/l', dec:3, min:0.5, max:4, hint: ()=>'Solo si no hay precio del día' } ] }
 ];
-const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, homeRate:0.114, avgConsumption:17, refConsumption:6.5, refMaint:0, fuelPrice:1.35 };
+const SETTING_DEFAULTS = { version:'design', purchaseDate:'', electricRate:0.15, homeRate:0.114, avgConsumption:17, refName:'', refFuel:'gasolina', refConsumption:6.5, refMaint:0, fuelPrice:1.35 };
 const settingDef = key => SETTING_GROUPS.flatMap(g=>g.items).find(i=>i.key === key);
 const settingValue = key => key === 'currentKm' ? getCurrentKm() : state.config[key] != null && state.config[key] !== '' ? state.config[key] : SETTING_DEFAULTS[key];
 const trimNum = (v, dec) => Number(v).toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace('.', ',');
@@ -5493,6 +5519,7 @@ function settingDisplay(it){
   const v = settingValue(it.key);
   if(it.type === 'select') return escapeHtml(it.options[v] || '—');
   if(it.type === 'date') return it.fmt(v);
+  if(it.type === 'text') return escapeHtml(v || it.empty);
   return (it.dec === 0 ? fmtNum(v) : trimNum(v, it.dec)) + '<small>' + it.unit + '</small>';
 }
 function renderSettings(){
@@ -5509,6 +5536,7 @@ function startSettingEdit(key){
   let field;
   if(it.type === 'select') field = '<select class="set-input" aria-label="' + it.label + '">' + Object.entries(it.options).map(([v,l])=>'<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
   else if(it.type === 'date') field = '<input class="set-input" type="date" aria-label="' + it.label + '" value="' + escapeAttr(String(cur || '')) + '" max="' + isoToday() + '">';
+  else if(it.type === 'text') field = '<input class="set-input" type="text" autocomplete="off" maxlength="' + it.max + '" aria-label="' + it.label + '" value="' + escapeAttr(String(cur || '')) + '">';
   else field = '<div class="set-inwrap"><input class="set-input" type="text" inputmode="decimal" aria-label="' + it.label + ' (' + it.unit + ')" value="' + trimNum(cur, it.dec) + '"><span class="set-unit">' + it.unit + '</span></div>';
   if(it.type !== 'number' && !it.unit) field = '<div class="set-inwrap">' + field + '</div>';
   tile.querySelector('.set-view').outerHTML = '<div class="set-edit">' + field + '<button type="button" class="set-ok" aria-label="Guardar">✓</button><button type="button" class="set-no" aria-label="Cancelar">✕</button></div>';
@@ -5521,6 +5549,7 @@ function startSettingEdit(key){
 function commitSetting(key, raw){
   const it = settingDef(key); let v;
   if(it.type === 'select') v = raw;
+  else if(it.type === 'text') v = String(raw).replace(/\s+/g, ' ').trim().slice(0, it.max);
   else if(it.type === 'date'){ v = raw; if(v && v > isoToday()){ toast('La fecha de compra no puede ser futura', 'warning'); return; } }
   else {
     v = it.dec === 0 ? Number(String(raw).replace(/[.\s]/g, '').replace(/,.*$/, '') || NaN) : Number(String(raw).trim().replace(',', '.'));
@@ -5841,7 +5870,7 @@ function reportHtml(o){
   let h = '<h1>Informe del BYD Atto 3 EVO</h1><p>' + (r.all ? 'Todo el historial' : 'Del ' + fmtDate(from) + ' al ' + fmtDate(to)) + ' · Hecho el ' + fmtDate(isoToday()) + ' con los datos anotados por el propietario</p>';
   h += '<h2>Coche</h2>' + kv([['Versión', { design:'Design (RWD)', excellence:'Excellence (AWD)' }[c.version]], ['Fecha de compra', c.purchaseDate ? fmtDate(c.purchaseDate) : ''], ['Kilómetros', fmtNum(km) + ' km'], o.vin && c.vin ? ['Bastidor', c.vin] : null]);
   h += '<h2>Uso</h2>' + kv([['Km recorridos', m.km > 0 ? fmtNum(m.km) + ' km' : ''], ['Consumo', cons > 0 ? nf(cons, 1) + ' kWh/100 km' : ''], ['Cargas', m.ch.length + (m.ch.length ? ' (' + (m.ch.length - fast) + ' lentas y ' + fast + ' rápidas)' : '')], ['Energía cargada', nf(m.kwh, 1) + ' kWh'],
-    ...(money ? [['Gasto total', fmtEUR(m.total)], ['En cargas', fmtEUR(m.eCost)], ['En taller', fmtEUR(m.mCost)], ['En seguro, ITV y otros', fmtEUR(m.oCost)], ['Coste cada 100 km', m.km > 0 ? fmtEUR(m.used / m.km * 100) : ''], ['Ahorro frente a gasolina', m.saved != null ? fmtEUR(m.saved) : '']] : [])]);
+    ...(money ? [['Gasto total', fmtEUR(m.total)], ['En cargas', fmtEUR(m.eCost)], ['En taller', fmtEUR(m.mCost)], ['En seguro, ITV y otros', fmtEUR(m.oCost)], ['Coste cada 100 km', m.km > 0 ? fmtEUR(m.used / m.km * 100) : ''], ['Ahorro frente ' + refCar().al, m.saved != null ? fmtEUR(m.saved) : '']] : [])]);
   const b = batteryTrend(), sign = x=>(x > 0 ? '+' : '−') + nf(Math.abs(x), 1) + ' %';
   h += '<h2>Batería</h2>' + kv([['Capacidad de fábrica', nf(VEHICLE_BATTERY_KWH, 1) + ' kWh'], ['Cambio de capacidad medido', b.ready ? (Math.abs(b.pct) > b.margin ? '≈ ' + sign(b.pct) + ' (± ' + nf(b.margin, 1) + ')' : 'Sin cambio claro (± ' + nf(b.margin, 1) + ' %)') : 'Aún sin datos suficientes (' + b.n + ' de ' + BAT_MIN_N + ' cargas válidas)'], ['Autonomía con el 100 %', ri.cons ? '≈ ' + fmtNum(rangeKm(ri.cons, 100)) + ' km' : '']]) +
     '<p>Usa todo el historial y es una estimación hecha con las cargas anotadas. No sustituye al diagnóstico del taller.</p>';
@@ -5881,7 +5910,7 @@ function shortDate(d){ const x = new Date(d); return isNaN(x) ? '' : x.getDate()
 
 
 /* ---- periodo ---- */
-const CO2_PETROL = 2.31, CO2_GRID = 0.5;   // kg CO₂ por litro de gasolina y por kWh de la red (estimación para Canarias)
+const CO2_FUEL = { gasolina: 2.31, diesel: 2.68 }, CO2_GRID = 0.5;   // kg CO₂ por litro de combustible y por kWh de la red (estimación para Canarias)
 let statsPeriod = 'all', placeSort = { key: 'kwh', dir: -1 };
 try{ statsPeriod = localStorage.getItem('statsPeriod') || 'all'; }catch(e){}
 statsPeriod = { m6:'y1', m1:'m' }[statsPeriod] || statsPeriod;   // periodos que ya no se ofrecen
@@ -6098,8 +6127,8 @@ function periodMetrics(from, to){
   const ch = state.charges.filter(c=>inRange(c.date, from, to)), mt = maintList().filter(m=>inRange(m.date, from, to));
   const kwh = ch.reduce((s,c)=>s + kwhOf(c), 0), eCost = ch.reduce((s,c)=>s + chargeCostOf(c), 0), mCost = mt.reduce((s,m)=>s + Number(m.cost || 0), 0);
   const cons = savingsConsumption(), refL = Number(state.config.refConsumption) || 6.5, rate = Number(state.config.electricRate) || 0.15;
-  let gas = 0, elec = 0, kmEq = 0, kwhS = 0, refKm = 0, fuelEst = 0;
-  ch.forEach(c=>{ const r = chargeSavingParts(c, cons, refL, rate); if(r){ gas += r.gas; elec += r.cost; kmEq += r.km; kwhS += r.kwh; refKm += r.refL * r.km; if(chargeFuelIsEst(c)) fuelEst++; } });
+  let gas = 0, elec = 0, kmEq = 0, kwhS = 0, refKm = 0, refCo2 = 0, fuelEst = 0;
+  ch.forEach(c=>{ const r = chargeSavingParts(c, cons, refL, rate); if(r){ gas += r.gas; elec += r.cost; kmEq += r.km; kwhS += r.kwh; refKm += r.refL * r.km; refCo2 += r.co2; if(chargeFuelIsEst(c)) fuelEst++; } });
   let pk = 0, pc = 0;
   ch.forEach(c=>{ const k = kwhOf(c); if(k > 0 && c.cost != null && c.cost !== ''){ pk += k; pc += Number(c.cost) || 0; } });
   const trips = consumptionByTrip().items.filter(t=>inRange(t.date, from, to));
@@ -6118,7 +6147,7 @@ function periodMetrics(from, to){
     costKm: km > 0 ? used / km : null, eKm: km > 0 ? eCost / km : null, mKm: km > 0 ? mCost / km : null,
     cons: rdCons != null ? rdCons : socCons != null ? socCons : (trips.length ? trips.reduce((s,t)=>s + t.value, 0) / trips.length : null),
     consSrc: rdCons != null ? 'aec' : socCons != null ? 'soc' : trips.length ? 'window' : null,
-    co2: kmEq > 0 ? refKm / 100 * CO2_PETROL - kwhS * CO2_GRID : null,   // litros de cada carga, con el consumo del León que tenía al registrarse
+    co2: kmEq > 0 ? refCo2 - kwhS * CO2_GRID : null,   // litros de cada carga, con el consumo y el combustible que tenía al registrarse
     free: ch.filter(c=>c.cost != null && c.cost !== '' && Number(c.cost) === 0 && kwhOf(c) > 0)
   };
 }
@@ -6212,10 +6241,10 @@ const csvText = rows => '\uFEFF' + rows.map(r=>r.map(csvCell).join(';')).join('\
 function chargesCsv(from, to){
   const n = v => v == null || v === '' ? null : Number(v);
   const c0 = savingsConsumption(), refL = Number(state.config.refConsumption) || 6.5, rate = Number(state.config.electricRate) || 0.15;
-  return csvText([['Fecha','Hora','Lugar','Tipo','Km','Batería inicial (%)','Batería final (%)','kWh','kWh estimados','Coste (€)','€/kWh','Gasolina (€/l)','Gasolina estimada','Ahorro frente al León (€)']].concat(
+  return csvText([['Fecha','Hora','Lugar','Tipo','Km','Batería inicial (%)','Batería final (%)','kWh','kWh estimados','Coste (€)','€/kWh','Combustible','Precio del combustible (€/l)','Precio estimado','Ahorro frente al coche anterior (€)']].concat(
     state.charges.filter(c=>inRange(c.date, from, to)).sort((a,b)=> chargeTs(a) - chargeTs(b)).map(c=>{
       const k = kwhOf(c), co = chargeCostOf(c), r = chargeSavingParts(c, c0, refL, rate);
-      return [c.date, c.time || '', c.location || 'Otro', isFastCharge(c) ? 'Rápida' : 'Lenta', n(c.km), n(c.socStart), n(c.socEnd), k > 0 ? k : null, kwhIsEst(c) ? 'sí' : 'no', co, k > 0 ? co / k : null, n(c.fuelPrice), chargeFuelIsEst(c) ? 'sí' : 'no', r ? r.gas - r.cost : null];
+      return [c.date, c.time || '', c.location || 'Otro', isFastCharge(c) ? 'Rápida' : 'Lenta', n(c.km), n(c.socStart), n(c.socEnd), k > 0 ? k : null, kwhIsEst(c) ? 'sí' : 'no', co, k > 0 ? co / k : null, FUEL_CAP[chargeFuel(c)], n(c.fuelPrice), chargeFuelIsEst(c) ? 'sí' : 'no', r ? r.gas - r.cost : null];
     })));
 }
 function monthsCsv(from, to){
@@ -6284,19 +6313,19 @@ function initMonthChart(){
 
 /* ---- tarjetas ---- */
 const vsbRow = (l, v, w, c) => '<div class="vsb-row"><div class="t"><span>' + l + '</span><b>' + v + '</b></div><div class="bar"><i style="width:' + Math.max(2, w) + '%;background:' + c + '"></i></div></div>';
-function renderLeon(m, days){
-  const bars = document.getElementById('chAhorro'), kv = document.getElementById('blkLeon');
+function renderPrevCar(m, days){
+  const bars = document.getElementById('chAhorro'), kv = document.getElementById('blkPrev');
   if(!(m.kwhS > 0 && m.gas > 0)){ bars.innerHTML = '<div class="empty-mini">Registra cargas con kWh para comparar.</div>'; kv.innerHTML = ''; return; }
-  const top = Math.max(m.gas, m.elec), p100 = v => fmtEUR(v / m.kmEq * 100), all = computeSavings(), since = dataStartIso();
-  bars.innerHTML = vsbRow('SEAT León, en gasolina', fmtEUR(m.gas), m.gas / top * 100, 'var(--text-faint)') + vsbRow('BYD EVO, en cargas', fmtEUR(m.elec), m.elec / top * 100, 'var(--accent)');
+  const car = refCar(), word = fuelWordOf(m.ch), top = Math.max(m.gas, m.elec), p100 = v => fmtEUR(v / m.kmEq * 100), all = computeSavings(), since = dataStartIso();
+  bars.innerHTML = vsbRow(escapeHtml(car.name) + ', en ' + word, fmtEUR(m.gas), m.gas / top * 100, 'var(--text-faint)') + vsbRow('BYD EVO, en cargas', fmtEUR(m.elec), m.elec / top * 100, 'var(--accent)');
   const age = since ? Math.max(1, dayNum(isoToday()) - dayNum(since) + 1) : 0, tanks = m.saved / (50 * currentFuelPrice());
-  const leon = (Number(state.config.refMaint) || 0) * days / 365;
-  kv.innerHTML = kvRow('Cada 100 km, el León', p100(m.gas)) + kvRow('Cada 100 km, el EVO', p100(m.elec), 'según los kWh cargados') +
+  const shop = (Number(state.config.refMaint) || 0) * days / 365;
+  kv.innerHTML = kvRow('Cada 100 km, ' + escapeHtml(car.el), p100(m.gas)) + kvRow('Cada 100 km, el EVO', p100(m.elec), 'según los kWh cargados') +
     (age >= 30 && all.saved > 0 ? kvRow('Ahorro al año, a este ritmo', '≈ ' + fmtEUR(all.saved / age * 365), 'con todo el historial') : '') +
     (m.saved > 0 && tanks >= .3 ? kvRow('Ahorro en depósitos de 50 l', nf(tanks, 1)) : '') +
     kvRow('CO₂ evitado', m.co2 != null ? '≈ ' + fmtKg(m.co2) : '—') +
-    (leon > 0 ? kvRow('Taller del León en este tiempo', '≈ ' + fmtEUR(leon), 'EVO: ' + fmtEUR(m.mCost)) + kvRow('Ahorro contando el taller', '≈ ' + fmtEUR(m.saved + leon - m.mCost)) : '') +
-    (leon > 0 ? '' : '<p class="st-note">Solo compara gasolina con electricidad. Para contar también el taller, pon en Configuración lo que gastaba el León al año.</p>');
+    (shop > 0 ? kvRow('Taller ' + escapeHtml(car.de) + ' en este tiempo', '≈ ' + fmtEUR(shop), 'EVO: ' + fmtEUR(m.mCost)) + kvRow('Ahorro contando el taller', '≈ ' + fmtEUR(m.saved + shop - m.mCost)) : '') +
+    (shop > 0 ? '' : '<p class="st-note">Solo compara ' + word + ' con electricidad. Para contar también el taller, pon en Configuración lo que gastaba al año ' + escapeHtml(car.el) + '.</p>');
 }
 function renderKinds(m){
   const box = document.getElementById('blkKinds'), K = MONTH_VIEWS.energia.parts.map(([k, name, c])=>{ const l = m.ch.filter(x=>placeKind(x) === k); return { k, name, c, n: l.length, kwh: l.reduce((s,x)=>s + kwhOf(x), 0), cost: l.reduce((s,x)=>s + chargeCostOf(x), 0) }; }).filter(x=>x.n);
@@ -6357,7 +6386,7 @@ function renderStats(){
   set('st_costPerKmSub', cpk != null ? 'solo en cargas, ' + fmtEUR((m.eKm || 0) * 100) : 'Anota los km en tus registros');
   delta('dl_costKm', cpk, pm && pm.costKm, false);
   set('st_saved', m.saved != null ? fmtEUR(m.saved) : '—');
-  set('st_savedSub', m.saved != null ? (m.gas > 0 ? Math.round(m.saved / m.gas * 100) + ' % menos que la gasolina del León' : 'frente al León') : 'Registra cargas con kWh');
+  set('st_savedSub', m.saved != null ? (m.gas > 0 ? Math.round(m.saved / m.gas * 100) + ' % menos que ' + (fuelWordOf(m.ch) === 'gasolina' ? 'la ' : 'el ') + fuelWordOf(m.ch) + ' ' + refCar().de : 'frente ' + refCar().al) : 'Registra cargas con kWh');
   delta('dl_saved', m.saved, pm && pm.saved, true);
   const car = carConsumption(), cons = full ? (car.value > 0 ? car.value : null) : m.cons, consSrc = full ? car.source : m.consSrc;
   set('st_cons', cons != null ? nf(cons, 1) : '—');
@@ -6385,7 +6414,7 @@ function renderStats(){
     rowsM.map(x=>'<tr><td style="font-weight:700;white-space:nowrap">' + x.label + '</td><td class="num" style="font-weight:700">' + eur(x.energy + x.maint + x.other) + '</td><td class="num">' + eur(x.energy) + '</td><td class="num">' + eur(x.maint) + '</td><td class="num">' + eur(x.other) + '</td><td class="num">' + (x.kwh > 0 ? nf(x.kwh, 1) : '—') + '</td><td class="num">' + (x.price != null ? nf(x.price, 3) : '—') + '</td><td class="num">' + (x.km > 0 ? fmtNum(x.km) : '—') + '</td><td class="num">' + (x.cons != null ? nf(x.cons, 1) : '—') + '</td></tr>').join('') + '</tbody>' :
     '<tbody><tr><td><div class="empty-mini">Sin datos en este periodo</div></td></tr></tbody>';
 
-  renderLeon(m, days); renderKinds(m); renderPlaces(m); renderForecast(); renderSeasons(); renderBattery();
+  renderPrevCar(m, days); renderKinds(m); renderPlaces(m); renderForecast(); renderSeasons(); renderBattery();
 }
 
 /* ---------------- export / import ---------------- */
@@ -6695,8 +6724,9 @@ function setupEventListeners(){
 /* ---------------- Google Drive sync (carpeta privada appDataFolder) ---------------- */
 const DRIVE_FILE = 'ev-manager-evo.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
-const drive = { token:null, exp:0, tokenClient:null, fileId:null, timer:null, busy:false, dirty:localStorage.getItem('gdriveDirty')==='1', gen:0, fails:0, retryAt:0, silentAt:0 };
-// El Client ID de Google es público por diseño (no es un secreto); la seguridad la dan los orígenes autorizados y los usuarios de prueba.
+const drive = { token:null, exp:0, tokenClient:null, fileId:null, timer:null, busy:false, dirty:localStorage.getItem('gdriveDirty')==='1', gen:0, fails:0, retryAt:0, silentAt:0, acc:'', okFor:null };
+// El Client ID de Google es público por diseño (no es un secreto); identifica a esta web, no a una persona.
+// Cada uno entra con su cuenta y Google solo da acceso a la carpeta privada de esa cuenta; no hay ninguna cuenta ni clave en el código.
 const DEFAULT_GDRIVE_CLIENT_ID = '458791808941-9ulp1ffnouv83o0un40n2hjdtl09hpjj.apps.googleusercontent.com';
 const driveClientId = () => DEFAULT_GDRIVE_CLIENT_ID;
 const driveEnabled = () => !!driveClientId() && localStorage.getItem('gdriveOn')==='1';
@@ -6723,26 +6753,70 @@ function driveAuth(prompt, timeoutMs){
     const hint = localStorage.getItem('gdriveHint') || '';
     drive.tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: driveClientId(), scope: DRIVE_SCOPE,
-      callback: async r => {
+      callback: r => {
         if(r.error) return rej(new Error(r.error_description || r.error));
         drive.token = r.access_token; drive.exp = Date.now() + (Number(r.expires_in)||3600)*1000;
         try{ localStorage.setItem('gdriveToken', JSON.stringify({ token: drive.token, exp: drive.exp })); }catch(e){}
-        if(!localStorage.getItem('gdriveHint')){
-          try{
-            const u = await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers:{ Authorization:'Bearer ' + drive.token } })).json();
-            if(u && u.email) localStorage.setItem('gdriveHint', u.email);
-          }catch(e){}
-        }
         res();
       },
-      error_callback: e => rej(new Error(e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google' : (e && e.type) || 'Acceso cancelado'))
+      error_callback: e => rej(new Error(e && e.type === 'popup_failed_to_open' ? 'El navegador bloqueó la ventana de Google' : 'Se cerró la ventana de Google sin dar acceso'))
     });
-    const req = { prompt: prompt };
+    const req = { prompt: hint ? prompt : 'select_account' };   // la primera vez, cada uno elige su cuenta
     if(hint) req.hint = hint;
     drive.tokenClient.requestAccessToken(req);
   }));
   if(!timeoutMs) return p;
   return Promise.race([p, new Promise((_, rej)=>setTimeout(()=>rej(new Error('No se pudo renovar el acceso a Google')), timeoutMs))]);
+}
+function driveForgetToken(){ drive.token = null; drive.okFor = null; drive.acc = ''; localStorage.removeItem('gdriveToken'); }
+// Cuenta a la que pertenecen los datos de este dispositivo. No se olvida al desconectar: así los de una persona no acaban en el Drive de otra.
+const driveOwner = () => localStorage.getItem('gdriveOwner') || localStorage.getItem('gdriveHint') || '';
+function driveShowAccount(){
+  const el = document.getElementById('driveAccount'); if(!el) return;
+  const a = driveEnabled() ? driveOwner() : ''; el.hidden = !a; el.textContent = a ? 'Cuenta conectada: ' + a : '';
+}
+const noAccess = msg => Object.assign(new Error(msg), { show:true });
+// Antes de leer o subir nada con un acceso nuevo se comprueba de quién es. Si no es la cuenta de los datos de este dispositivo, no se mezclan sin preguntar.
+async function driveCheckAccount(ask){
+  if(drive.okFor && drive.okFor === drive.token && drive.acc === driveOwner()) return;
+  const token = drive.token, u = await (await driveApi('https://www.googleapis.com/oauth2/v3/userinfo')).json();
+  const acc = String(u && u.email || '').toLowerCase(), owner = driveOwner().toLowerCase();
+  if(!acc) throw noAccess('Google no ha dicho qué cuenta es; no se ha sincronizado nada');
+  if(owner && owner !== acc){
+    if(driveContentKey(state) !== driveContentKey(normalizedCopy(JSON.parse(DEFAULT_STATE)))){
+      const c = ask ? await driveAskAccount(owner, acc) : null;
+      if(!c){ driveForgetToken(); throw noAccess('Has entrado con otra cuenta de Google. No se ha mezclado ni subido nada'); }
+      if(c === 'new'){
+        downloadState('ev-manager-evo-antes-de-cambiar-de-cuenta-' + isoToday() + '.json');
+        const snap = JSON.stringify(state);
+        state = normalizedCopy(JSON.parse(DEFAULT_STATE));
+        if(!saveState({ noSync:true, keepStamp:true })){ state = JSON.parse(snap); driveForgetToken(); throw noAccess('No se han podido guardar los cambios. Todo sigue como estaba'); }
+        applyStateToForms(); renderDashboard(); renderAlerts();
+        navigate(document.querySelector('.nav-item.active')?.dataset.page || 'dashboard');
+      }
+    }
+    ['gdriveBase','gdriveBackupLocal','gdriveBackupRemote','gdriveLast'].forEach(k=>localStorage.removeItem(k));   // eran de la otra cuenta
+    drive.fileId = null; driveSetDirty(false);
+  }
+  localStorage.setItem('gdriveOwner', acc); localStorage.setItem('gdriveHint', acc);
+  drive.acc = acc; drive.okFor = token;
+  driveShowAccount();
+}
+function driveAskAccount(owner, acc){
+  return new Promise(resolve=>{
+    const old = document.getElementById('driveConflictOverlay'); if(old) old.remove();
+    const ov = document.createElement('div');
+    ov.className = 'overlay open'; ov.id = 'driveConflictOverlay';
+    ov.innerHTML = '<div class="modal"><h3>Has entrado con otra cuenta</h3>'
+      + '<p>Los datos de este dispositivo son de <b>' + escapeHtml(owner) + '</b> y has entrado como <b>' + escapeHtml(acc) + '</b>. ¿Qué quieres hacer?</p>'
+      + '<div style="display:flex;flex-direction:column;gap:8px">'
+      + '<button type="button" class="btn btn-primary" data-r="">Cancelar y no tocar nada</button>'
+      + '<button type="button" class="btn btn-ghost" data-r="new">Usar solo los datos de ' + escapeHtml(acc) + '</button>'
+      + '<button type="button" class="btn btn-ghost" data-r="copy">Pasar estos datos a ' + escapeHtml(acc) + '</button></div>'
+      + '<p style="font-size:12px;margin:14px 0 0">«Usar solo…» quita los datos de este dispositivo, después de descargar una copia. «Pasar…» es para cuando las dos cuentas son tuyas; los archivos adjuntos se quedan en la cuenta anterior.</p></div>';
+    ov.addEventListener('click', e=>{ const r = e.target.closest('[data-r]'); if(!r) return; ov.remove(); resolve(r.dataset.r || null); });
+    document.body.appendChild(ov);
+  });
 }
 // Renovación sin intervención: si ya diste permiso, Google entrega un token nuevo sin preguntar. Se limita a un intento cada 10 min (salvo toque del usuario).
 async function driveSilentAuth(){
@@ -6755,7 +6829,7 @@ function driveSetDirty(v){ drive.dirty = v; try{ if(v) localStorage.setItem('gdr
 function driveUserBusy(){ const a = document.activeElement; return !!document.querySelector('.overlay.open') || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
 async function driveApi(url, opts){
   const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + drive.token }, (opts && opts.headers) || {}) }));
-  if(r.status === 401){ drive.token = null; localStorage.removeItem('gdriveToken'); throw new Error('Sesión de Google caducada'); }
+  if(r.status === 401){ driveForgetToken(); throw new Error('Sesión de Google caducada'); }
   if(!r.ok) throw new Error('Drive respondió ' + r.status);
   return r;
 }
@@ -6901,7 +6975,7 @@ function mergeStates(L, R, base, prefer){
       out[list] = [...new Set([...first[0].keys(), ...first[1].keys()])].filter(k=>res.has(k)).map(k=>res.get(k));
     } else out[list] = [...res.values()];
   });
-  const names = Object.fromEntries(SETTING_GROUPS.flatMap(g=>g.items).map(i=>[i.key, i.label]));
+  const names = Object.fromEntries(SETTING_GROUPS.flatMap(g=>g.items.map(i=>[i.key, g.title + ' · ' + i.label])));
   ['config','carDaily','linkCatColors'].forEach(g=>{
     const lo = local[g] || {}, ro = R[g] || {}, bo = b.keys[g] || {}, res = {};
     new Set([...Object.keys(lo), ...Object.keys(ro)]).forEach(k=>{
@@ -6970,6 +7044,8 @@ async function driveSync(mode){
     if(!driveHasToken()){
       if(mode === 'manual') await driveAuth(''); else await driveSilentAuth();
     }
+    await driveCheckAccount(mode === 'manual');
+    gen = drive.gen;
     driveStatus('Sincronizando…');
     let got = false, sent = false;
     for(let turn = 0; ; turn++){
@@ -7012,7 +7088,8 @@ async function driveSync(mode){
     return true;
   }catch(e){
     drive.fails++; drive.retryAt = Date.now() + Math.min(30000 * Math.pow(2, drive.fails - 1), 10*60000);
-    if(mode === 'manual') driveStatus('⚠️ ' + e.message + ' — pulsa "Sincronizar ahora".');
+    if(e.show) driveStatus('⚠️ ' + e.message + '.');
+    else if(mode === 'manual') driveStatus('⚠️ ' + e.message + ' — pulsa "Sincronizar ahora".');
     else driveStatus(drive.dirty ? '⚠️ Cambios sin subir — se reintentará solo; o toca Sync.' : 'Pulsa Sync para sincronizar con Drive.');
     return false;
   }finally{
@@ -7064,10 +7141,15 @@ function setupDrive(){
   });
   document.getElementById('driveDisconnectBtn').addEventListener('click', ()=>{
     if(drive.token && window.google && google.accounts) { try{ google.accounts.oauth2.revoke(drive.token, ()=>{}); }catch(e){} }
-    drive.token = null; drive.fileId = null;
-    localStorage.removeItem('gdriveOn'); localStorage.removeItem('gdriveToken'); localStorage.removeItem('gdriveHint');
-    driveStatus('Desconectado. Tus datos en Drive no se han borrado.');
+    if(driveOwner()) localStorage.setItem('gdriveOwner', driveOwner());
+    driveForgetToken(); drive.fileId = null; clearTimeout(drive.timer);
+    localStorage.removeItem('gdriveOn'); localStorage.removeItem('gdriveHint');
+    driveShowAccount();
+    driveStatus('Desconectado. No se ha borrado nada, ni en Drive ni en este dispositivo.');
   });
+  driveShowAccount();
+  // si en otra pestaña se cambia de cuenta, esta se recarga para no seguir con los datos de la anterior
+  window.addEventListener('storage', e=>{ if(e.key === 'gdriveOwner' && e.oldValue && e.newValue !== e.oldValue) location.reload(); });
   if(driveEnabled()){
     driveStatus('Pulsa "Sincronizar ahora" para actualizar con Drive.');
     // Intento silencioso al abrir; si el navegador bloquea la ventana, queda el botón manual.

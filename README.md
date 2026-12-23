@@ -75,7 +75,7 @@ Gestor integral web de tu **BYD Atto 3 EVO**: cargas, mantenimiento, revisiones 
 
 ### ⚙️ Configuración
 - Ficha destacada de **lecturas del coche** (fecha y hora de la última actualización, km, consumo acumulado y reciente) y ventana para actualizarlas
-- **Tu coche y tus precios** como fichas que se editan con un toque y se guardan al momento (sin formulario): versión, fecha de compra, tarifa, consumo de respaldo, consumo del León y gasolina de respaldo
+- **Tu coche y tus precios** como fichas que se editan con un toque y se guardan al momento (sin formulario): versión, fecha de compra, tarifa, consumo de respaldo, y tu coche anterior (marca y modelo, gasolina o diésel, consumo y taller): cambiarlo solo afecta a las cargas nuevas
 - **Tarifa de casa** editable: se aplica a las cargas nuevas; cada carga conserva la que tenía al registrarse
 - Sincronización con Drive que une los cambios de varios dispositivos registro a registro; solo pregunta si el mismo dato se cambió en dos sitios
 - Datos y copia: sincronización con Drive, exportar/importar y fecha de la última copia de seguridad
@@ -189,7 +189,7 @@ Incluye `manifest.json` básico. Para iconos PNG profesionales:
 ## 🔒 Privacidad
 
 ✅ **Todos los datos se guardan localmente en tu navegador**
-✅ No hay servidor propio ni cuentas: la sincronización con Google Drive es opcional y usa solo la carpeta privada de la app (`drive.appdata`)
+✅ No hay servidor propio ni cuentas: la sincronización con Google Drive es opcional y usa solo la carpeta privada de la app (`drive.appdata`) del Drive de **quien inicia sesión**. Si en un dispositivo entra otra cuenta, no se mezcla ni se sube nada sin preguntar
 ✅ El lector de capturas de BYD funciona en tu dispositivo; la imagen no se envía a ningún sitio
 ✅ Exporta/importa para cambiar dispositivo
 ✅ Borra los datos cuando quieras (limpia tu navegador)
@@ -243,6 +243,6 @@ GitHub las ejecuta en cada subida.
 ## 📊 Datos
 
 - Todo se calcula al mostrarse, con los valores guardados en cada carga: abrir la pestaña no modifica nada.
-- «Cada 100 km» usa los km del cuentakilómetros; «Frente al León» usa los km que salen de los kWh de cada carga.
+- «Cada 100 km» usa los km del cuentakilómetros; «Frente a tu coche anterior» usa los km que salen de los kWh de cada carga.
 - La previsión suma la energía al ritmo de los últimos 90 días y las renovaciones de seguro e ITV.
 - La batería no se valora hasta tener 20 cargas lentas válidas y 300 días de diferencia.

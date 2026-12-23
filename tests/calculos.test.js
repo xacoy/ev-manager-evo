@@ -13,7 +13,7 @@ function decl(name){
   }
   throw new Error('no se pudo leer ' + name);
 }
-const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO2_PETROL','effOf','avgEff','kwhIsEst','kwhPerPercentWall','kwhOf','currentHomeRate','homeRateOf','homeEstCost',
+const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO2_FUEL','FUEL_WORD','refFuel','chargeFuel','fuelWordOf','fuelSrc','fuelHas','fuelStamp','effOf','avgEff','kwhIsEst','kwhPerPercentWall','kwhOf','currentHomeRate','homeRateOf','homeEstCost',
   'chargeCostOf','chargeCostIsAuto','getCurrentKm','consumptionIsReliable','getChargeWindow','socSegments','getSocConsumption','carConsumption','consumptionSource','computeAvgConsumption',
   'savingsConsumption','currentFuelPrice','fuelPriceInfo','fuelPriceForDate','chargeFuelIsEst','chargeFrozenValues','chargeWorkSaving','chargeSavingParts','computeSavings','readingList','readingInterval',
   'CAR_PURCHASE_MIN','looksLikePurchase','otherCosts','dayNum','costShare','inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','placeKind','monthSeries','readingsConsumption','periodMetrics',
@@ -157,7 +157,7 @@ test('el CSV se abre bien en Excel y un lugar no puede ser una fórmula', () => 
   const l = a.chargesCsv(null, null).split('\r\n');
   assert.equal(l[0].charCodeAt(0), 0xFEFF);
   assert.match(l[1], /;"'=HYPERLINK\(""http:\/\/x"";""y""\)";/);
-  assert.match(l[1], /;58,5;no;25;0,4274;1,4;/);
+  assert.match(l[1], /;58,5;no;25;0,4274;Gasolina;1,4;/);
   assert.equal(a.csvCell(-3.5), '-3,5');
   assert.equal(a.monthsCsv(null, null).trim().split('\r\n').length, 2);
 });
@@ -168,4 +168,21 @@ test('los periodos cerrados y sus comparaciones', () => {
   assert.deepEqual(en('pm', '2027-01-31'), ['2026-12-01', '2026-12-31', '2026-11-01', '2026-11-30']);
   assert.deepEqual(en('py', '2027-03-05'), ['2026-01-01', '2026-12-31', '2025-01-01', '2025-12-31']);
   assert.deepEqual(en('y', '2027-03-05'), ['2027-01-01', '2027-03-05', '2026-01-01', '2026-03-05']);
+});
+test('cambiar el coche anterior no toca las cargas ya registradas', () => {
+  const a = app({ charges: CARGAS }), antes = JSON.stringify([a.computeSavings().gas, a.periodMetrics(null, null).co2]);
+  a.state.config.refFuel = 'diesel'; a.state.config.refConsumption = 5;
+  assert.equal(JSON.stringify([a.computeSavings().gas, a.periodMetrics(null, null).co2]), antes);
+  assert.equal(a.computeSavings().word, 'gasolina');
+});
+test('una carga nueva con coche diésel usa el precio y el CO₂ del gasóleo', () => {
+  const a = app({ charges: CARGAS, config: { refFuel: 'diesel', refConsumption: 5 } });
+  a.fuelAuto = { price: 1.4, history: [{ date: '2026-12-20', price: 1.4 }], diesel: { price: 1.6, history: [{ date: '2026-12-20', price: 1.55 }] } };
+  const c = { ...carga(9, '2026-12-20', 1600, null, null, 18, 2, 'Casa'), ...a.chargeFrozenValues(0.9), cons: 18, fuelPrice: undefined };
+  a.fuelStamp(c);
+  assert.equal(c.refFuel, 'diesel'); assert.equal(c.fuelPrice, 1.55); assert.equal(c.fuelEst, false);
+  const r = a.chargeSavingParts(c); cerca(r.gas, 5 * 1.55); cerca(r.co2, 5 * 2.68);
+  const vieja = carga(8, '2026-12-20', 1600, null, null, 18, 2, 'Casa', { fuelPrice: undefined, fuelEst: undefined });
+  a.fuelStamp(vieja); assert.equal(vieja.fuelPrice, 1.4);   // las de antes siguen con gasolina
+  a.state.charges.push(c); assert.equal(a.computeSavings().word, 'combustible');
 });
