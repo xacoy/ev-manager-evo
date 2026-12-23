@@ -2854,7 +2854,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230808';   // AAAAMMDDHHMM
+const APP_VERSION = '202612230812';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -7242,7 +7242,7 @@ document.addEventListener('DOMContentLoaded', init);
   let cur = '', front = 0, nextAt = 0, asked = '';
   const load = url => new Promise((ok, no) => { const m = new Image(); m.onload = ok; m.onerror = no; m.src = url; });
   function show(id, instant) {
-    const studio = id.startsWith('s:'), url = studio ? 'images/estudio/' + id.slice(2) + '.jpg' : 'images/fondos/' + FILES[+id] + '.jpg', car = 'images/estudio/coche.webp';
+    const studio = id.startsWith('s:'), url = studio ? 'images/estudio/' + id.slice(2) + '.jpg' : 'images/fondos/' + FILES[+id] + '.jpg', car = 'images/estudio/coche-design.webp';
     asked = id;
     Promise.all([load(url), studio ? load(car) : null]).then(() => {
       if (asked !== id) return;   // mientras cargaba se eligió otro
