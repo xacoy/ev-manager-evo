@@ -1870,8 +1870,9 @@ html.car .page:not(#page-charges) .chg-head{margin:4px 0 12px}
 .rd-tile:first-child small{display:inline;margin-left:6px}
 @media(max-width:560px){#docTabs{overflow-x:auto;scrollbar-width:none;gap:2px}#docTabs button{padding:9px 6px}.rd-when{font-size:22px}}
 @media(max-width:360px){#page-stats .stat-card .label{white-space:normal}.chg-title{font-size:22px}.chg-head .btn{padding-left:18px;padding-right:18px}}
-.chg-gas>span{display:block}
+.chg-gas{display:inline-flex;gap:12px}.chg-gas>span{display:inline-flex;align-items:center;gap:5px;position:relative}.chg-gas svg{width:1.05em;height:1.05em;flex-shrink:0}
 .chg-gas{font-size:14px;line-height:1.35;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.chg-gas-key svg{width:1.05em;height:1.05em;vertical-align:-.15em}
 .chg-stale{font-size:14px;color:var(--warning);margin-bottom:10px;line-height:1.45}
 .chg-list-head .st-q,html.car .chg-list-head .st-q{margin-right:auto}
 .chg-detail{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 14px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent);font-size:14px;color:var(--text-muted)}
@@ -2755,7 +2756,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230658';   // AAAAMMDDHHMM
+const APP_VERSION = '202612230706';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3778,10 +3779,13 @@ function kmDiffChipHtml(c){
   const d = kmSincePrev(c);
   return d == null ? '' : '<span class="chg-chip free">+' + fmtNum(d) + ' km</span>';
 }
+const eqIcon = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+const EQ_HOME = eqIcon('M4 11l8-7 8 7v9H4z'), EQ_GAS = eqIcon('M4 20V4h9v16M3 20h11M4 11h9M13 9h3l3 3v5a1.5 1.5 0 0 1-3 0v-3h-3');
 // Bajo el coste: lo que habría costado en casa (si se cargó fuera) y en gasolina, con los datos guardados en la carga.
 function workChipHtml(v){
   if(v.gas == null && !(v.work > 0)) return '';
-  return '<span class="chg-gas">' + (v.work > 0 ? '<span>En casa ' + fmtEUR(v.work) + '</span>' : '') + (v.gas != null ? '<span>En gasolina ' + fmtEUR(v.gas) + '</span>' : '') + '</span>';
+  const it = (icon, label, n)=>'<span title="' + label + '">' + icon + '<span class="sr-only">' + label + ': </span>' + fmtEUR(n) + '</span>';
+  return '<span class="chg-gas">' + (v.work > 0 ? it(EQ_HOME, 'En casa habría costado', v.work) : '') + (v.gas != null ? it(EQ_GAS, 'En gasolina habría costado', v.gas) : '') + '</span>';
 }
 function chargeCardHtml(v, withActions){
   const c = v.c, t = chargeParts(v, 1), inc = v.soc ? null : incompleteInfo(c);
@@ -3872,6 +3876,7 @@ function renderCharges(){
   const ap = fuelAuto && Number(fuelAuto.price) > 0;
   document.getElementById('chgLegend').innerHTML = state.charges.length ?
     '<div class="chg-legend-main"><b>' + nEst + ' de ' + state.charges.length + (state.charges.length === 1 ? ' carga' : ' cargas') + ' con datos estimados</b> · <span class="est-key">≈ estimado</span> · sin marca = introducido por ti</div>' +
+    '<div class="chg-legend-src chg-gas-key">Debajo del coste, lo que habrías pagado por la misma energía: ' + EQ_HOME + ' en casa · ' + EQ_GAS + ' en gasolina</div>' +
     '<div class="chg-legend-src">' + (ap ? (fuelStaleDays() ? 'Gasolina 95 Canarias, último dato: ' : 'Gasolina 95 Canarias hoy: ') + '<span class="est" role="note" tabindex="0" data-tip="Dato externo: media de ' + (fuelAuto.stations || '') + ' estaciones de Las Palmas y Santa Cruz de Tenerife" aria-label="estimado: dato externo">≈ ' + nf(fuelAuto.price, 3) + ' €/l</span> · Ministerio para la Transición Ecológica' + (fuelAuto.via ? ' (vía ' + escapeHtml(fuelAuto.via) + ')' : '') + (fuelAuto.updated ? ' · ' + fmtDate(fuelAuto.updated.slice(0, 10)) : '') : 'Gasolina: precio manual de Configuración (' + nf(Number(state.config.fuelPrice) || 1.35, 3) + ' €/l)') + '</div>' : '';
   const stale = document.getElementById('chgStale'), nStale = state.charges.length && ap ? fuelStaleDays() : 0;
   stale.hidden = !nStale;
