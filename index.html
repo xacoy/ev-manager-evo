@@ -809,7 +809,7 @@ button{cursor:pointer}
 .logoimg{display:grid;place-items:center}.logoimg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .icon-pick .logomask,.icon-pick .logoimg{width:38px;height:28px}.lk-ic .logomask,.lk-ic .logoimg{width:34px;height:26px}.qlm-ico .logomask,.qlm-ico .logoimg{width:30px;height:22px}.ql-tile-icon .logomask,.ql-tile-icon .logoimg{width:46px;height:34px}.ql-tile-icon.wide{width:auto}
 .hg-q .ql-tile-icon .logomask,.hg-q .ql-tile-icon .logoimg{width:30px;height:22px}
-.ip-upload{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.ip-upload .logomask,.ip-upload .logoimg{width:44px;height:32px;color:var(--text)}.ip-mono{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);text-transform:none;letter-spacing:0;white-space:nowrap}.ip-mono input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
+.ip-upload{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.ip-upload .logomask,.ip-upload .logoimg{width:44px;height:32px;color:var(--text)}.ip-mono input{width:22px!important;height:22px!important;min-height:0!important;flex:none}.ip-mono{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);text-transform:none;letter-spacing:0;white-space:nowrap}.ip-mono input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
 .ip-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ip-tab{border:1px solid var(--border);background:var(--bg-2);color:var(--text-muted);border-radius:99px;padding:6px 12px;font:600 12px var(--font);cursor:pointer}
 .ip-tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -2030,6 +2030,36 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
   .hm-ic{color:var(--accent)}.hm-none{color:var(--text-muted);grid-column:1/-1;max-width:none}
 }
 @media(max-width:360px){.hm-stats{gap:24px 14px}.hm-s .k{font-size:14px}.hm-s .n small{font-size:12px;margin-left:.15em}}
+/* Solo móvil: botón + en el centro del menú y tarjeta de la batería. Los enlaces pasan al menú ⋮ y a Inicio. */
+.tab-add,.only-m,.bat-card,.hm-links a.hm-all{display:none}
+@media(max-width:820px){
+  .only-m{display:flex}.dropdown #addLinkBtn{display:none}
+  html:root .tab-item[data-page="links"]{display:none}
+  .tab-add{display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:52px;padding:0;background:none;border:0;-webkit-tap-highlight-color:transparent}
+  .tab-add i{display:grid;place-items:center;width:60px;height:60px;margin-top:-30px;border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 5px var(--bg-1),0 8px 20px -4px var(--accent-glow)}
+  .tab-add svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.4}
+  .tab-add:active i{transform:scale(.94)}
+  html:root .content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .add-sheet h3{font:700 20px/1.2 var(--font-display);margin:0 14px 8px}
+  .add-sheet .sheet-item{font-size:16px;min-height:60px;padding:9px 14px}
+  .add-sheet .sheet-item svg{width:24px;height:24px;color:var(--accent);flex-shrink:0}
+  .add-sheet small{display:block;font-size:13px;font-weight:500;color:var(--text-muted);margin-top:2px}
+  .bat-card:not([hidden]){display:block;color:var(--text);text-decoration:none}
+  .hm .bat-card{position:relative;z-index:1;margin:0 -16px;padding:0 16px 24px;background:var(--bg)}
+  .home-grid .bat-card{grid-area:b}
+  .home-grid:has(.bat-card:not([hidden])){grid-template-areas:"ph ph" "b b" "a a" "km km" "r n" "l l" "q q"}
+  .bat-in{display:block}.hm .bat-in{padding:16px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-bd)}
+  .bat-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .bat-t b{font:700 40px/1 var(--font-display);font-variant-numeric:tabular-nums}.bat-t b{white-space:nowrap}.bat-t>span{font:700 20px/1.1 var(--font-display);text-align:right}
+  .bat-c{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:14px 0}
+  .bat-c i{height:22px;border-radius:5px;background:linear-gradient(90deg,var(--accent-2) var(--f,0%),color-mix(in srgb,var(--text) 14%,transparent) var(--f,0%))}
+  .bat-c.low i{background:linear-gradient(90deg,var(--danger) var(--f,0%),color-mix(in srgb,var(--text) 14%,transparent) var(--f,0%))}
+  .bat-k{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;font-weight:600;color:var(--text-muted)}
+  .bat-k b{display:block;font:700 18px/1.2 var(--font-display);color:var(--text);margin-top:2px}
+  .bat-d{display:block;font-size:13px;line-height:1.35;color:var(--text-muted);margin-top:10px}
+  .hm-links a.hm-all{display:flex}
+}
+@media(max-width:360px){.bat-t b{font-size:32px}.bat-t>span{font-size:17px}}
 /* Fondos de estudio: luz detrás y el coche recortado encima */
 .bg-est{position:absolute;left:50%;bottom:22%;width:min(52vw,88vh);transform:translateX(-50%)}
 .bg-est img{display:block;width:100%;height:auto;position:relative}
@@ -2070,7 +2100,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
       <div class="top-left" style="display:none"><button class="icon-btn" id="homeBtn" data-page="dashboard" style="display:none"></button></div>
       <div class="brand-pill"><span class="logo"><svg viewBox="0 0 24 24" stroke-width="0" style="fill:currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><div><b>BYD Atto 3 <em class="title-accent">EVO</em></b><small><span id="chipKm">— km</span> · <span id="chipBattery">— kWh</span></small></div></div>
       <h1 id="pageTitle">BYD Atto 3 <em class="title-accent">EVO</em></h1>
-      <nav class="tabs" id="topTabs"><button type="button" class="tab-item" data-page="dashboard" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" class="tab-item" data-page="charges" aria-label="Cargas"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Cargas</span></button><button type="button" class="tab-item" data-page="docs" aria-label="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Documentos</span></button><button type="button" class="tab-item" data-page="links" aria-label="Enlaces"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Enlaces</span></button><button type="button" class="tab-item" data-page="stats" aria-label="Datos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-4"/></svg><span>Datos</span></button></nav>
+      <nav class="tabs" id="topTabs"><button type="button" class="tab-item" data-page="dashboard" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" class="tab-item" data-page="charges" aria-label="Cargas"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Cargas</span></button><button type="button" class="tab-add" id="addFab" aria-label="Añadir" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></button><button type="button" class="tab-item" data-page="docs" aria-label="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Documentos</span></button><button type="button" class="tab-item" data-page="links" aria-label="Enlaces"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Enlaces</span></button><button type="button" class="tab-item" data-page="stats" aria-label="Datos"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-4"/></svg><span>Datos</span></button></nav>
       <div class="top-right">
         <button class="sync-btn" id="syncBtn" type="button" title="Sincronizar con Google Drive" aria-label="Sync: sincronizar con Google Drive">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4.8 4.8 0 0 1-.5 9.5z"/></svg>
@@ -2099,6 +2129,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
             <button class="dropdown-item" id="homeTopBtn" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Inicio</button>
             <button class="dropdown-item" id="setupTopBtn" data-page="setup"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
             <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
+            <button class="dropdown-item only-m" id="linksTopBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Enlaces</button>
             <button class="dropdown-item" id="addLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Enlaces rápidos</button>
             <a href="https://www.byd.com/es-es/service-maintenance/owners-manual.html" target="_blank" rel="noopener noreferrer" class="dropdown-item" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Manual BYD</a>
             <button class="dropdown-item" id="themeMenuBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.4-10-8.4z"/></svg><span>Tema: Oscuro</span></button>
@@ -2120,6 +2151,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
           <div class="hm-photo"></div>
           <div class="hm-top"><div class="hm-clock" id="hmClock"><b></b><span></span></div><button type="button" class="hm-rev" id="hmRev" hidden></button></div>
           <nav class="hm-links" id="hmLinks" aria-label="Accesos"></nav>
+          <a class="bat-card" data-bat href="#datos" hidden></a>
           <div class="hm-stats" id="hmStats"></div>
           <div class="hm-ver" id="hmVersion"></div>
         </div>
@@ -2127,6 +2159,7 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
           <div class="hg-photo"></div>
           <div class="hg-clock" id="homeClock"><b></b><span></span></div>
           <div class="hg-ver" id="homeVersion"></div>
+          <a class="bat-card info-card-small" data-bat href="#datos" hidden></a>
           <div class="info-card-small hg-a">
             <div class="hga-head"><div class="info-label">Resumen de gasto</div><span class="hga-pill" id="svPct"></span></div>
             <div class="info-value" data-save="value" style="display:none">—</div>
@@ -2474,6 +2507,19 @@ html[data-home="moderno"] .hm{display:grid;position:relative;color:#fff}
     </div>
   </div>
 </div>
+
+  <!-- AÑADIR (móvil): botón + del menú de abajo -->
+  <div class="more-sheet-overlay" id="addSheetOverlay">
+    <div class="more-sheet add-sheet">
+      <div class="sheet-handle"></div>
+      <h3>¿Qué quieres añadir?</h3>
+      <button type="button" class="sheet-item" data-add="chargeOpenBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Carga<small>kWh, coste y batería</small></span></button>
+      <button type="button" class="sheet-item" data-add="readingOpenBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/></svg><span>Lectura del coche<small>Km y consumo; también desde una captura</small></span></button>
+      <button type="button" class="sheet-item" data-add="docAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Documento o gasto<small>Factura, seguro, ITV, taller…</small></span></button>
+      <button type="button" class="sheet-item" data-add="noteAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Nota<small>Lo que quieras recordar</small></span></button>
+      <button type="button" class="sheet-item" data-add="lkAdd"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Enlace<small>Un acceso a otra web</small></span></button>
+    </div>
+  </div>
 
 <!-- Import confirm modal -->
 <div class="overlay" id="themeOverlay">
@@ -2855,7 +2901,7 @@ const DEFAULT_QUICK_LINKS = [
 ];
 
 /* ---------------- embedded reference data (mirrors /data/*.json) ---------------- */
-const APP_VERSION = '202612230929';   // AAAAMMDDHHMM
+const APP_VERSION = '202612281527';   // AAAAMMDDHHMM
 const VEHICLE_BATTERY_KWH = 74.8;
 const VERSION_LABELS = { design: 'Design (RWD) · 313 CV', excellence: 'Excellence (AWD) · 449 CV' };
 const REVISIONS_SCHEDULE = {
@@ -3469,6 +3515,26 @@ function renderHomeCards(){
     } else sp.innerHTML = '<line x1="0" y1="28" x2="200" y2="28" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>';
   }
 }
+// Batería ahora: el % del último registro (carga o lectura con %) menos lo gastado en los km anotados después. pct null: con esos km ya no cuadra (falta una carga).
+function batteryNow(){
+  const last = [...state.charges.filter(c=>c.socEnd != null && c.socEnd !== '' && Number(c.socEnd) > 0).map(c=>({ ts: chargeTs(c), date: c.date, km: Number(c.km) || 0, soc: Number(c.socEnd), kind: 'carga' })),
+    ...readingList().filter(r=>r.soc != null && Number(r.soc) > 0).map(r=>({ ts: r.ts, date: r.date, km: Number(r.km) || 0, soc: Number(r.soc), kind: 'lectura' }))].sort((a,b)=>a.ts - b.ts).pop();
+  if(!last) return null;
+  const cons = rangeInfo().cons, km = last.km > 0 ? Math.max(0, getCurrentKm() - last.km) : 0;
+  const pct = Math.min(100, last.soc) - (cons > 0 ? km * cons / VEHICLE_BATTERY_KWH : 0);
+  return { pct: pct > 0 ? pct : null, km, date: last.date, kind: last.kind, cons };
+}
+function renderBatCard(){
+  const b = batteryNow(), full = b && rangeKm(b.cons, 100);
+  document.querySelectorAll('[data-bat]').forEach(el=>{
+    el.hidden = !b; if(!b) return;
+    const p = b.pct == null ? null : Math.max(1, Math.round(b.pct)), of = (b.kind === 'carga' ? 'la carga' : 'la lectura') + ' del ' + new Date(b.date + 'T12:00').toLocaleDateString('es-ES', { day:'numeric', month:'short' });
+    el.innerHTML = '<span class="bat-in"><span class="bat-t"><b><span class="sr-only">Batería: </span>' + (p == null ? '—' : (b.km ? '≈ ' : '') + p + ' %') + '</b><span>' + (p != null && full ? '≈ ' + fmtNum(Math.round(full * p / 100)) + ' km reales' : '') + '</span></span>' +
+      '<span class="bat-c' + (p != null && p < 20 ? ' low' : '') + '" aria-hidden="true">' + Array.from({ length: 12 }, (_, i)=>'<i style="--f:' + Math.max(0, Math.min(100, (p || 0) * 12 - i * 100)).toFixed(0) + '%"></i>').join('') + '</span>' +
+      '<span class="bat-k"><span>Energía<b>' + (p == null ? '—' : '≈ ' + nf(VEHICLE_BATTERY_KWH * p / 100, 1) + ' kWh') + '</b></span><span>Con el 100 %<b>' + (full ? '≈ ' + fmtNum(Math.round(full)) + ' km' : '—') + '</b></span></span>' +
+      '<span class="bat-d">' + (p == null ? 'Has hecho más km de los que daba ' + of + ': falta anotar una carga.' : b.km ? 'Estimada: ' + fmtNum(b.km) + ' km anotados desde ' + of : 'Al terminar ' + of + (b.kind === 'lectura' ? '' : '. Baja al anotar km nuevos')).replace('Al terminar la lectura', 'En la lectura') + '</span></span>';
+  });
+}
 /* Inicio moderno: las mismas cifras que el clásico, en cuatro bloques sin tarjeta */
 function renderHomeModern(){
   const box = document.getElementById('hmStats'); if(!box) return;
@@ -3482,6 +3548,7 @@ function renderHomeModern(){
     block('#cargas', 'Última carga', v && v.kwh > 0 ? (v.kwhEst ? '≈ ' : '') + nf(v.kwh, 2) : '—', v && v.kwh > 0 ? 'kWh' : '', cls('#homeLast .hl-cells i').map(i=>'<i class="cel ' + i.className + '"></i>').join(''), v ? escapeHtml(chargeDateLabel(last)) + (v.free ? ' · <b>Gratis</b>' : v.cost != null ? ' · <b>' + fmtEUR(v.cost) + '</b>' : '') : 'Aún sin cargas') +
     block('#cargas', 'Cargas · ' + state.charges.length, nf(total, 1), 'kWh', cols.map(i=>'<i class="bar" style="height:' + i.style.height + '"></i>').join(''), n > 1 ? 'Tus ' + n + ' últimas cargas' : n ? 'Tu primera carga' : 'Aún sin cargas') +
     block('#datos', 'Ahorro vs ' + sv.word, has ? fmtEUR(sv.saved) : '—', '', '<span class="trk"><i style="width:' + paid.toFixed(1) + '%"></i></span>', has ? 'Pagado <b>' + fmtEUR(sv.elec) + '</b> de ' + fmtEUR(sv.gas) : 'Registra cargas para calcularlo');
+  renderBatCard();
   // la revisión solo aparece cuando ya toca, igual que la tarjeta del clásico
   const rev = from('hmRev'), soon = !document.querySelector('.home-grid').classList.contains('no-rev');
   rev.hidden = !soon; if(soon) rev.textContent = 'Revisión: ' + from('sideNextRevision').textContent;
@@ -5019,6 +5086,7 @@ function renderQuickLinks(){
   document.documentElement.style.setProperty('--hm-cols', hc);   // el coche de los fondos de estudio les deja sitio
   hm.style.setProperty('--hm-rows', Math.max(1, Math.ceil(links.length / hc)));
   hm.innerHTML = links.length ? links.map(l=>'<a ' + linkAttrs(l) + ' title="' + escapeAttr(l.title) + '"><span class="hm-ic"' + (linkHasColor(l) ? ' style="color:' + linkColor(l) + '"' : '') + '>' + linkIconHtml(l) + '</span><b>' + escapeHtml(l.title) + '</b></a>').join('') : '<p class="hm-none">Marca con ★ en Enlaces los accesos que quieras ver aquí.</p>';
+  hm.insertAdjacentHTML('beforeend', '<a class="hm-all" href="#enlaces"><span class="hm-ic">' + ICONS.link + '</span><b>Todos los enlaces</b></a>');   // móvil: Enlaces no está en el menú de abajo
   grid.innerHTML = links.length ? links.map(l=>`
     <a class="ql-tile" ${linkAttrs(l)} title="${escapeAttr(l.title)}">
       <div class="ql-tile-icon${linkIconWide(l) ? ' wide' : ''}"${linkHasColor(l) ? ' style="color:' + linkColor(l) + '"' : ''}>${linkIconHtml(l)}</div>
@@ -6546,6 +6614,14 @@ function setupEventListeners(){
     if(!e.target.closest('.menu-wrap')) document.getElementById('moreMenuDropdown').classList.remove('open');
   });
 
+  const addSheet = document.getElementById('addSheetOverlay');
+  document.getElementById('addFab').addEventListener('click', ()=>addSheet.classList.add('open'));
+  addSheet.addEventListener('click', e=>{
+    const b = e.target.closest('[data-add]');
+    if(b || e.target === addSheet) addSheet.classList.remove('open');
+    if(b) document.getElementById(b.dataset.add).click();
+  });
+  document.getElementById('linksTopBtn').addEventListener('click', ()=>{ document.getElementById('moreMenuDropdown').classList.remove('open'); navigate('links'); });
   document.getElementById('moreNavBtn').addEventListener('click', ()=>document.getElementById('moreSheetOverlay').classList.add('open'));
   document.getElementById('moreSheetOverlay').addEventListener('click', e=>{
     if(e.target.id==='moreSheetOverlay') document.getElementById('moreSheetOverlay').classList.remove('open');
@@ -7214,7 +7290,7 @@ const OVERLAY_CLOSE = { themeOverlay:'themeClose', chargeFormOverlay:'chargeCanc
 const openLayers = [];   // la última es la que está encima
 function closeLayer(ov){
   if(ov.id === 'rangeOverlay') return closeRangePicker();
-  if(ov.id === 'moreSheetOverlay') return ov.classList.remove('open');
+  if(ov.id === 'moreSheetOverlay' || ov.id === 'addSheetOverlay') return ov.classList.remove('open');
   if(ov.id === 'driveConflictOverlay') return ov.querySelector('[data-r=""]').click();
   const id = ov.id === 'addLinkOverlay' ? (document.getElementById('quickLinkFormModal').style.display === 'none' ? 'qlClose' : 'addLinkCancel') : OVERLAY_CLOSE[ov.id];
   if(id) document.getElementById(id).click();
