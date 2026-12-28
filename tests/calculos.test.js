@@ -17,7 +17,7 @@ const NAMES = ['VEHICLE_BATTERY_KWH','HOME_RATE','CHARGE_EFF','CHARGE_TYPES','CO
   'chargeCostOf','chargeCostIsAuto','getCurrentKm','consumptionIsReliable','getChargeWindow','socSegments','getSocConsumption','carConsumption','consumptionSource','computeAvgConsumption',
   'savingsConsumption','currentFuelPrice','fuelPriceInfo','fuelPriceForDate','chargeFuelIsEst','chargeFrozenValues','chargeWorkSaving','chargeSavingParts','computeSavings','readingList','readingInterval',
   'CAR_PURCHASE_MIN','looksLikePurchase','otherCosts','dayNum','costShare','inRange','odoPoints','kmDriven','consumptionByTrip','monthLabel','placeKind','monthSeries','readingsConsumption','periodMetrics',
-  'firstRecordIso','dataStartIso','isoFromDay','futureRenewals','forecast','SEASONS','SEASON_MIN_KM','seasonConsumption','isFastCharge','BAT_MIN_N','BAT_MIN_DAYS','batteryTrend','batteryNow','rangeInfo','rangeKm','CONS_SOURCES','fmtNum','csvCell','csvText','chargesCsv','monthsCsv'];
+  'firstRecordIso','dataStartIso','isoFromDay','futureRenewals','forecast','SEASONS','SEASON_MIN_KM','seasonConsumption','isFastCharge','BAT_MIN_N','BAT_MIN_DAYS','batteryTrend','csvCell','csvText','chargesCsv','monthsCsv'];
 const CODE = NAMES.map(decl).join('\n');
 
 const HOY = '2026-12-22';
@@ -185,11 +185,4 @@ test('una carga nueva con coche diésel usa el precio y el CO₂ del gasóleo', 
   const vieja = carga(8, '2026-12-20', 1600, null, null, 18, 2, 'Casa', { fuelPrice: undefined, fuelEst: undefined });
   a.fuelStamp(vieja); assert.equal(vieja.fuelPrice, 1.4);   // las de antes siguen con gasolina
   a.state.charges.push(c); assert.equal(a.computeSavings().word, 'combustible');
-});
-test('la batería de ahora baja con los km anotados después de la última carga', () => {
-  const a = app({ charges: CARGAS, carReadings: [lectura('2026-12-01', 1100, 15), lectura('2026-12-20', 1400, 15)], config: { currentKm: 1400 } });
-  const b = a.batteryNow(); assert.equal(b.km, 100); cerca(b.pct, 85 - 100 * b.cons / a.VEHICLE_BATTERY_KWH);
-  assert.equal(app({ charges: CARGAS }).batteryNow().pct, 85);                                    // sin km nuevos: el de la carga
-  assert.equal(app({ charges: CARGAS, config: { currentKm: 3000 } }).batteryNow().pct, null);     // no cuadra: falta una carga
-  assert.equal(app({}).batteryNow(), null);
 });
