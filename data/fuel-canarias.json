@@ -3,7 +3,7 @@
   "area": "Canarias (Las Palmas + Santa Cruz de Tenerife)",
   "source": "Ministerio para la Transición Ecológica - Geoportal de gasolineras",
   "via": "Precioil",
-  "updated": "2026-12-31T19:55:20Z",
+  "updated": "2026-12-31T23:37:02Z",
   "price": 1.369,
   "stations": 503,
   "provinces": {
@@ -12,7 +12,7 @@
       "stations": 259
     },
     "tenerife": {
-      "price": 1.401,
+      "price": 1.4,
       "stations": 244
     }
   },
@@ -538,8 +538,8 @@
   "diesel": {
     "fuel": "Gasóleo A",
     "via": "Precioil",
-    "updated": "2026-12-31T19:55:20Z",
-    "price": 1.533,
+    "updated": "2026-12-31T23:37:02Z",
+    "price": 1.532,
     "stations": 502,
     "provinces": {
       "laspalmas": {
@@ -594,7 +594,7 @@
       },
       {
         "date": "2026-12-31",
-        "price": 1.533,
+        "price": 1.532,
         "via": "Precioil"
       }
     ]
